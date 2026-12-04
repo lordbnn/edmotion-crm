@@ -196,3 +196,4 @@ table.t{background:transparent}
  .kpis{gap:20px}
  .kpis .big{font-size:22px}
 }
+.qinp{width:9.5em;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;text-align:right;background:var(--panel)}

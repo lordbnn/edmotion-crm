@@ -78,6 +78,7 @@ alter table public.org_members add column if not exists profile text not null de
 alter table public.org_members add column if not exists role_id text;
 alter table public.org_members add column if not exists marketing_user boolean not null default false;
 alter table public.org_members add column if not exists active boolean not null default true;
+alter table public.org_members add column if not exists quota numeric check (quota is null or quota >= 0);  -- personal quarterly revenue target
 -- upgrade from the older owner/admin/manager/member roles: remove old rules that depend on the old columns
 drop policy if exists members_delete on public.org_members;
 drop policy if exists members_update on public.org_members;
@@ -398,6 +399,13 @@ begin
     if (new.profile, coalesce(new.role_id,''), new.marketing_user, new.active) is distinct from (old.profile, coalesce(old.role_id,''), old.marketing_user, old.active)
        and not is_admin(old.org_id) then
       raise exception 'Only a System Administrator can change profiles, roles or user settings';
+    end if;
+    -- personal target: admins set anyone's; a user may set their own unless the company turned that off
+    if new.quota is distinct from old.quota and not is_admin(old.org_id) then
+      if old.user_id <> auth.uid() or coalesce((select (r.data->>'selfGoals')::boolean from records r
+           where r.org_id = old.org_id and r.coll = 'settings' and r.id = 'main' and not r.deleted), true) = false then
+        raise exception 'Only a System Administrator can set this target';
+      end if;
     end if;
     if old.profile = 'System Administrator' and (new.profile <> 'System Administrator' or not new.active)
        and not exists (select 1 from org_members where org_id = old.org_id and user_id <> old.user_id and profile = 'System Administrator' and active) then

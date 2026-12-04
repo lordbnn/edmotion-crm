@@ -202,7 +202,21 @@ Everyone in an organisation sees the same records. What makes the work personal 
 
 **The team's combined work**
 - **All** views and the **Kanban** show every record, with an Owner column.
-- Home and Analytics show team totals by default, against the team's quarterly target.
+- Home and Analytics show team totals by default. Click **Show only mine** to see just your deals against your personal target.
+
+### Quarterly targets
+
+| Who | Target used on Home |
+|---|---|
+| You, in "Show only mine" | Your personal target |
+| A manager (someone with roles below theirs), team view | Their target plus the targets of everyone in roles below them |
+| A System Administrator, or anyone without roles below them, team view | The company target |
+
+**Setting targets**
+- **Your own:** on Home, switch to **Show only mine** and click **Set my target**. This works the way Salesforce's Quarterly Performance goal does.
+- **Anyone's (System Administrators):** **Setup → Users**, type the figure in the **Quarterly target** column. It saves when you leave the box.
+- **Company target (System Administrators):** **Setup → Company**. Leave it empty to use everyone's targets added up.
+- **Lock it down:** in **Setup → Company**, untick **Let users set their own quarterly target**. Then only System Administrators can change targets, and the database enforces it.
 - Timelines show who did what; each record's **History** shows who created and last changed it.
 
 **A simple team rhythm**

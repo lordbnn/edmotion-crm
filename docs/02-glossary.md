@@ -109,7 +109,7 @@ Each term has a plain-English meaning, an **edMotion example**, and **where you 
 **Example:** a ₦8,400,000 deal at 75% counts as ₦6,300,000; a ₦5,000,000 deal at 10% counts as ₦500,000.
 
 ### Quota / Target
-**Meaning:** the revenue the team aims to win in a period. The Home gauge shows *Closed Won this quarter ÷ quarterly target*. Admins set it in **Setup**.
+**Meaning:** the revenue a person or team aims to win in a quarter. Each person has a **personal target**; a manager's target is their own plus everyone in roles below them; the **company target** is a figure the admin sets, or everyone's targets added up. Home shows *Closed Won this quarter ÷ the target* for whichever view you pick (only mine, my team, whole company).
 
 ### Win rate
 **Meaning:** of the deals we closed (won + lost), the share we won. 4 won and 1 lost = 80%.
