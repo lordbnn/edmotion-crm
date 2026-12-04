@@ -73,10 +73,11 @@ edMotion CRM is closed to the public: nobody can create an account by themselves
 
 ## 4. Run your organisation
 
-### Invite your team
-1. **Setup → Users → Invite your team.** Enter their work email, choose a **Profile** (Standard User or System Administrator), a **Role** and, if they run campaigns, **Marketing User**. Click **Send Invitation**.
-2. The invite is saved, not emailed. Send them the CRM link and tell them to **Create account** with that exact email.
-3. When they sign in, they join automatically and appear in **Team**.
+### Add your team
+1. **Setup → Users → New User.** Enter their **full name** and work email, choose a **Profile** (Standard User or System Administrator), a **Role** if you use them, and tick **Marketing User** if they run campaigns. Click **Send Invitation**.
+2. They get an edMotion email that greets them by name ("Hi Tola,") with a button to set their password. The set-password screen welcomes them by first name, and they join with the name you entered (they can change it).
+3. Pending invitations are listed under the form with the person's name; **Revoke** cancels one.
+4. Super Admins can also add someone to any organisation from **Super Admin → Users → Add user**, and create a new customer with its first administrator (name and email) from **Super Admin → Organisations**.
 
 ### Profiles, roles and sharing (copied from Salesforce)
 
