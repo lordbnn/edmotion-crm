@@ -269,3 +269,19 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 2. **Sales → Price Books → New** → name it (e.g. "Standard Price Book"), tick **Active** and **Is Standard Price Book**.
 3. On the price book, **Add Products**: pick a product, enter its **List Price** in Naira, Save. Repeat.
 4. For special pricing (partners, NGOs), create another price book with different list prices. Choose it on the deal via **Products → Actions → Choose Price Book**.
+
+## 14. Passwords
+
+**Change your own password** (while signed in)
+1. Click your initial at the top right and choose **Change password**. You can also find it in **Setup → Company → Your user details**.
+2. Type your current password, then the new one twice. It must be at least 8 characters.
+3. Click **Save**. You stay signed in.
+
+**Forgot your password?** On the sign-in page, type your email and click **Forgot password?**. A link to choose a new one arrives by email.
+
+**Reset a teammate's password** (System Administrators)
+1. Go to **Setup → Users**.
+2. Click **Reset Password** next to the person, then **Send reset email**.
+3. They get an email with a link to choose a new password. Their old password keeps working until they do.
+
+Nobody, including administrators, can see or type another person's password. This matches Salesforce.

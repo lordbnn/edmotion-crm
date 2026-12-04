@@ -3,6 +3,8 @@
 //   action "invite":     a System Administrator of an organisation invites a teammate to it.
 //   action "create_org": an edMotion platform administrator creates a new organisation
 //                        and invites its first System Administrator.
+//   action "reset_password": a System Administrator emails a password-reset link to a user
+//                        of their organisation (Salesforce: Setup > Users > Reset Password).
 // It sends Supabase's invitation email (the invitee clicks the link and sets a password).
 // If the person already has an account, the invitation is saved and accepted at their next sign-in.
 // Deploy: Supabase Dashboard > Edge Functions > Deploy a new function > Via Editor, name it "invite-user".
@@ -34,6 +36,25 @@ Deno.serve(async (req) => {
     const caller = who.user;
 
     const body = await req.json();
+    const redirect = typeof body.redirectTo === "string" ? body.redirectTo : undefined;
+
+    if (body.action === "reset_password") {
+      const org = String(body.org_id || ""), target = String(body.user_id || "");
+      const { data: m } = await admin.from("org_members").select("profile, active").eq("org_id", org).eq("user_id", caller.id).maybeSingle();
+      const { data: g } = await admin.from("orgs").select("status").eq("id", org).maybeSingle();
+      if (!m || !m.active || m.profile !== "System Administrator" || !g || g.status !== "active") {
+        return json({ error: "Only a System Administrator of this organisation can reset passwords." }, 403);
+      }
+      const { data: t } = await admin.from("org_members").select("email").eq("org_id", org).eq("user_id", target).maybeSingle();
+      if (!t) return json({ error: "That person isn't a user of this organisation." }, 404);
+      let to = t.email as string | null;
+      if (!to) { const { data: u } = await admin.auth.admin.getUserById(target); to = u?.user?.email ?? null; }
+      if (!to) return json({ error: "That user has no email address." }, 400);
+      const { error } = await admin.auth.resetPasswordForEmail(to, { redirectTo: redirect });
+      if (error) throw error;
+      return json({ ok: true, email: to });
+    }
+
     const email = String(body.email || "").trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) return json({ error: "Enter a valid email." }, 400);
     const redirectTo = typeof body.redirectTo === "string" ? body.redirectTo : undefined;
