@@ -233,6 +233,9 @@ declare new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
   if not is_platform_admin() then raise exception 'Only edMotion platform administrators can create organisations.'; end if;
+  -- a repeated click within a minute returns the organisation just created instead of making a copy
+  select id into new_id from orgs where created_by = auth.uid() and lower(name) = lower(org_name) and created_at > now() - interval '1 minute' order by created_at limit 1;
+  if new_id is not null then return new_id; end if;
   insert into orgs(name, created_by) values (org_name, auth.uid()) returning id into new_id;
   insert into org_members(org_id, user_id, profile, display_name, email, marketing_user)
     values (new_id, auth.uid(), 'System Administrator', member_name, (select email from auth.users where id = auth.uid()), true);
