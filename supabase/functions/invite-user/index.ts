@@ -20,7 +20,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
-    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // Legacy service_role key, or the default key of the newer secret-key system
+    let service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (!service) {
+      try { const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); service = keys.default || Object.values(keys)[0] || ""; } catch (_) { /* ignore */ }
+    }
+    if (!service) return json({ error: "The function has no service key configured." }, 500);
     const admin = createClient(url, service, { auth: { persistSession: false } });
 
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
