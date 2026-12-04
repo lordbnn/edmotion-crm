@@ -197,7 +197,7 @@ Everyone in an organisation sees the same records. What makes the work personal 
 - Records you create are yours. Hand one over with **Change Owner** (or tick several rows in a list → **Change Owner**).
 - Every list has **My** views: *My Leads*, *My Accounts*, *My Contacts*, *My Opportunities*, *My Open Cases*.
 - The **To Do List** shows only tasks assigned to you, with **Today**, **Overdue** and **Completed** filters.
-- **Home → Show only mine** turns the revenue gauge, pipeline and key deals into your numbers.
+- **Home → Show only mine** turns the revenue progress bar, pipeline and key deals into your numbers, measured against your personal target.
 - **Analytics → Show: My records** turns every report into your personal report.
 
 **The team's combined work**
