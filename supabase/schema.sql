@@ -129,7 +129,7 @@ create table if not exists public.records (
 );
 create index if not exists records_org_idx on public.records(org_id) where not deleted;
 
-create or replace function public.touch_record() returns trigger language plpgsql as $$
+create or replace function public.touch_record() returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at := now(); new.updated_by := auth.uid(); return new; end $$;
 drop trigger if exists records_touch on public.records;
 create trigger records_touch before insert or update on public.records for each row execute function public.touch_record();
@@ -155,7 +155,7 @@ language sql stable security definer set search_path = public as $$
                  where m.org_id = o and m.user_id = auth.uid() and m.active and m.profile = 'System Administrator' and g.status = 'active') $$;
 
 -- Salesforce defaults, as configured in the edMotion org
-create or replace function public.owd_default(k text) returns text language sql immutable as $$
+create or replace function public.owd_default(k text) returns text language sql immutable set search_path = public as $$
   select case k
     when 'lead' then 'Public Read/Write/Transfer' when 'account' then 'Public Read/Write'
     when 'contact' then 'Controlled by Parent' when 'opp' then 'Public Read/Write'
@@ -166,7 +166,7 @@ create or replace function public.owd_default(k text) returns text language sql 
     when 'article' then 'Public Read/Write' else null end $$;
 
 -- Standard User profile object permissions
-create or replace function public.obj_perms(prof text, mkt boolean, c text) returns text language sql immutable as $$
+create or replace function public.obj_perms(prof text, mkt boolean, c text) returns text language sql immutable set search_path = public as $$
   select case when prof = 'System Administrator' then 'CRED'
     when c in ('campaign','segment') and mkt then 'CRED'
     else coalesce((select p from (values
@@ -343,9 +343,11 @@ create policy platform_admin_emails_read on public.platform_admin_emails for sel
 alter table public.platform_settings enable row level security;
 alter table public.platform_secrets enable row level security;
 drop policy if exists platform_settings_read on public.platform_settings;
-create policy platform_settings_read on public.platform_settings for select using (is_public or is_platform_admin());
+create policy platform_settings_read on public.platform_settings for select using (is_public);
+drop policy if exists platform_settings_admin_read on public.platform_settings;
+create policy platform_settings_admin_read on public.platform_settings for select to authenticated using (is_platform_admin());
 drop policy if exists platform_settings_write on public.platform_settings;
-create policy platform_settings_write on public.platform_settings for all using (is_platform_admin()) with check (is_platform_admin());
+create policy platform_settings_write on public.platform_settings for all to authenticated using (is_platform_admin()) with check (is_platform_admin());
 revoke all on public.platform_secrets from anon, authenticated;
 alter table public.orgs enable row level security;
 alter table public.org_members enable row level security;
@@ -382,7 +384,7 @@ drop policy if exists invites_delete on public.invites;
 create policy invites_delete on public.invites for delete using (is_admin(org_id));
 
 drop policy if exists records_all on public.records;
-create policy records_select on public.records for select using (not deleted and access_level(org_id, coll, data) >= 1);
+create policy records_select on public.records for select to authenticated using (not deleted and access_level(org_id, coll, data) >= 1);
 drop policy if exists records_insert on public.records;
 drop policy if exists records_update on public.records;
 drop policy if exists records_delete on public.records;
@@ -420,3 +422,24 @@ drop function if exists public.sees_all(uuid);
 do $$ begin
   alter publication supabase_realtime add table public.records;
 exception when duplicate_object then null; end $$;
+
+-- ---------- function privileges ----------
+-- Nobody signed out may call these. Signed-in users may call only what the app needs; each function
+-- checks the caller itself. Trigger functions are not callable through the API at all.
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'public.is_member(uuid)','public.is_admin(uuid)','public.is_platform_admin()',
+    'public.role_is_above(uuid,text,text)','public.access_level(uuid,text,jsonb,integer)',
+    'public.create_org(text,text)','public.accept_invites(text)','public.put_records(uuid,jsonb)',
+    'public.platform_orgs()','public.platform_set_status(uuid,text)',
+    'public.owd_default(text)','public.obj_perms(text,boolean,text)'
+  ] loop
+    execute format('revoke execute on function %s from public, anon', f);
+    execute format('grant execute on function %s to authenticated', f);
+  end loop;
+  foreach f in array array['public.touch_record()','public.guard_member()','public.grant_platform_admin()'] loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
