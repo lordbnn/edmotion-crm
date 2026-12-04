@@ -92,9 +92,9 @@ function CloudStore(cfg){
    const ch=sb.channel('rec-'+org).on('postgres_changes',{event:'*',schema:'public',table:'records',filter:'org_id=eq.'+org},p=>{if(p.new&&p.new.id){apply(p.new);emit(false)}}).subscribe();
    return ()=>{alive=false;sb.removeChannel(ch);document.removeEventListener('visibilitychange',onVis)};
   },
-  async put(org,coll,id,data){chk(await sb.from('records').upsert({org_id:org,coll,id,data,deleted:false},{onConflict:'org_id,coll,id'}))},
-  async putMany(org,items){for(let i=0;i<items.length;i+=200)chk(await sb.from('records').upsert(items.slice(i,i+200).map(([coll,id,data])=>({org_id:org,coll,id,data,deleted:false})),{onConflict:'org_id,coll,id'}))},
-  async del(org,coll,id){chk(await sb.from('records').update({deleted:true,data:{}}).eq('org_id',org).eq('coll',coll).eq('id',id))}
+  async put(org,coll,id,data){chk(await sb.rpc('put_records',{o:org,items:[{coll,id,data}]}))},
+  async putMany(org,items){for(let i=0;i<items.length;i+=200)chk(await sb.rpc('put_records',{o:org,items:items.slice(i,i+200).map(([coll,id,data])=>({coll,id,data}))}))},
+  async del(org,coll,id){chk(await sb.rpc('put_records',{o:org,items:[{coll,id,data:{},deleted:true}]}))}
  };
  return api;
 }

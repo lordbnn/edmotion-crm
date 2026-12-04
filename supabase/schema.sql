@@ -4,7 +4,7 @@
 --
 -- Multi-tenancy model
 --   orgs         one row per organisation (tenant)
---   org_members  who belongs to which org, with a role: owner, admin or member
+--   org_members  who belongs to which org, with a role: owner, admin, manager or member
 --   invites      pending invitations by email; accepted automatically when that email signs in
 --   records      every CRM record (lead, account, opportunity, case ...) as JSON, tagged with org_id
 -- Row-level security makes sure a signed-in user can only see and change rows of orgs they belong to.
@@ -160,6 +160,26 @@ drop policy if exists records_update on public.records;
 create policy records_update on public.records for update using (can_see(org_id, coll, data)) with check (is_member(org_id));
 drop policy if exists records_delete on public.records;
 create policy records_delete on public.records for delete using (is_admin(org_id));
+
+-- Save records. Checks access itself, so a rep in Private mode can hand a record to a colleague
+-- (a plain upsert would be refused because the new owner's row is not visible to the rep).
+create or replace function public.put_records(o uuid, items jsonb) returns integer
+language plpgsql security definer set search_path = public as $$
+declare it jsonb; ex record; n integer := 0;
+begin
+  if not is_member(o) then raise exception 'You are not a member of this organisation'; end if;
+  for it in select * from jsonb_array_elements(items) loop
+    select * into ex from records where org_id = o and coll = it->>'coll' and id = it->>'id';
+    if found and not ex.deleted and not can_see(o, ex.coll, ex.data) then
+      raise exception 'You do not have access to this record';
+    end if;
+    insert into records(org_id, coll, id, data, deleted)
+      values (o, it->>'coll', it->>'id', coalesce(it->'data', '{}'::jsonb), coalesce((it->>'deleted')::boolean, false))
+      on conflict (org_id, coll, id) do update set data = excluded.data, deleted = excluded.deleted;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
 
 -- A member may only change their own display name, not their role
 create or replace function public.guard_role() returns trigger language plpgsql as $$
