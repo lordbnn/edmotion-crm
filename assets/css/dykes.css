@@ -131,3 +131,25 @@
 .hero-sm h1{font-size:clamp(22px,2.4vw,28px)}
 .hero-sm p{font-size:14px}
 .note{color:var(--head)}
+
+/* ---------- click feedback ---------- */
+button,.btn,.rail a,.tabs a,.anav nav a{transition:transform .08s ease,background-color .15s,box-shadow .15s,opacity .15s}
+button:active:not(:disabled),.btn:active,.rail a:active,.tabs a:active{transform:scale(.96)}
+.btn.p:active{box-shadow:inset 0 2px 4px #0003}
+.btn.pressed{transform:scale(.96)}
+.btn.busy,button.busy{position:relative;pointer-events:none;color:transparent!important}
+.btn.busy::after,button.busy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-color:var(--brand) var(--brand) transparent transparent;animation:spin .7s linear infinite}
+.btn.p.busy::after{border-color:#fff #fff transparent transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.didit{animation:didit .9s ease}
+.btn.didit::before{content:"✓ ";font-weight:800}
+@keyframes didit{0%{box-shadow:0 0 0 0 #0077e366}60%{box-shadow:0 0 0 8px #0077e300}}
+.btn.shake{animation:shake .4s ease}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.btn.didit,.btn.shake,.btn.busy::after{animation:none}button:active,.btn:active{transform:none}}
+/* modal and form buttons wired outside the shared handler get the same treatment */
+.btn[disabled]{opacity:.6;cursor:progress}
+#workbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;overflow:hidden;background:#0077e322}
+#workbar::before{content:"";position:absolute;top:0;bottom:0;width:35%;background:var(--brand);animation:workbar 1s ease-in-out infinite}
+@keyframes workbar{0%{left:-35%}100%{left:100%}}
+#workbar[hidden]{display:none}

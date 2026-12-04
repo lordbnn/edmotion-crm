@@ -129,7 +129,14 @@ async function put(c,rec){
  try{await Store.put(S.org,c,id,d);return {id,...d}}catch(e){if(prev)a[a.findIndex(r=>r.id===id)]=prev;else S.d[c]=a.filter(r=>r.id!==id);sched();flash('Could not save: '+(e&&e.message||'try again'));throw e}
 }
 async function del(c,id){const before=S.d[c];{const old=get(c,id);const err=old?AX.check(cx(),c,old,null,get):'';if(err){flash(err);return}}S.d[c]=before.filter(r=>r.id!==id);sched();try{await Store.del(S.org,c,id)}catch(e){S.d[c]=before;sched();flash('Could not delete: '+(e&&e.message||''))}}
-function flash(t,ok){const n=$('#note');n.textContent=t;n.style.display='block';n.style.background=ok?'var(--okbg)':'';clearTimeout(flash.t);flash.t=setTimeout(()=>{n.style.display='none'},4500)}
+/* click feedback: buttons show a spinner while their action runs, then a tick (or a shake on error) */
+/* a thin progress bar at the top while anything is being saved or sent */
+(function(){const bar=document.createElement('div');bar.id='workbar';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Working');bar.hidden=true;document.body.appendChild(bar);let n=0;
+ const W=/^(put|del|create|rename|delete|update|remove|invite|revoke|save|set|accept|change|reset|signIn|signUp|signOut|pa(Set|Clear|Auth|Resend|Send|Add|Remove)|platformSet|createOrgInvite)/;
+ for(const k of Object.keys(Store)){const f=Store[k];if(typeof f!=='function'||!W.test(k))continue;Store[k]=function(...args){const r=f.apply(Store,args);if(!r||typeof r.then!=='function')return r;n++;bar.hidden=false;return r.finally(()=>{if(--n<=0){n=0;bar.hidden=true}})}}})();
+function busyStart(x){if(!(x.tagName==='BUTTON'||x.classList.contains('btn'))||x.tagName==='SELECT')return null;const st={x,t:setTimeout(()=>{x.classList.add('busy');x.setAttribute('aria-busy','true')},120)};x.classList.add('pressed');return st}
+function busyEnd(st,bad){if(!st)return;clearTimeout(st.t);const x=st.x;x.classList.remove('busy','pressed');x.removeAttribute('aria-busy');if(!x.isConnected)return;x.classList.add(bad?'shake':'didit');setTimeout(()=>x.classList.remove('didit','shake'),bad?500:900)}
+function flash(t,ok){flash.count=(flash.count||0)+1;flash.lastBad=!ok;const n=$('#note');n.textContent=t;n.style.display='block';n.style.background=ok?'var(--okbg)':'';clearTimeout(flash.t);flash.t=setTimeout(()=>{n.style.display='none'},4500)}
 const nextNo=(c,pre,width,start)=>{let mx=start-1;for(const r of S.d[c]){const n=parseInt(String(r.number||'').replace(/\D/g,''),10);if(n>mx)mx=n}return pre+String(mx+1).padStart(width,'0')};
 const acctOf=k=>{if(!k)return '';const [c,id]=k.split(':');const r=get(c,id);if(!r)return '';if(c==='account')return id;return r.accountId||''};
 const linesTotal=o=>(o.lines||[]).reduce((a,l)=>a+num(l.qty)*num(l.price),0);
@@ -743,7 +750,7 @@ document.addEventListener('click',async e=>{
  const x=e.target.closest('[data-x],[data-a],[data-go]');if(!x)return;const d=x.dataset;
  if(d.x==='close'){closeM();if(x.tagName!=='A')return}
  if(d.go&&!d.a){location.hash=d.go;return}
- const a=d.a;if(!a)return;
+ const a=d.a;if(!a)return;const fb=busyStart(x);let failed=false;const nf=flash.count||0;try{
  if(['sel','selall','done','auto'].includes(a))return; // handled on change
  if(x.tagName==='SELECT'||(x.tagName==='INPUT'&&a!=='calday'))return;
  const c=d.c,id=d.id;
@@ -834,7 +841,7 @@ document.addEventListener('click',async e=>{
  case 'todoclose':$('#todo').classList.remove('on');break;
  case 'todof':S.todoF=d.v;todoRender();break;
  }
-});
+}catch(err){failed=true;throw err}finally{busyEnd(fb,failed||(flash.count||0)>nf&&flash.lastBad)}});
 document.addEventListener('change',async e=>{const x=e.target;const d=x.dataset||{};const a=d.a;if(!a)return;
  if(a==='view'){const ls=LS(d.c);ls.view=x.value;ls.sel.clear();render()}
  else if(a==='sel'){const ls=LS(d.c);x.checked?ls.sel.add(d.id):ls.sel.delete(d.id);render()}
