@@ -79,7 +79,8 @@ function LocalStore(){
 function CloudStore(cfg){
  let sb=null,session=null;const authCbs=new Set();
  const chk=({error,data})=>{if(error)throw new Error(error.message);return data};
- const call=async(name,body)=>{const {data,error}=await sb.functions.invoke(name,{body});if(error){let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw new Error(msg)}if(data&&data.error&&!data.ok)throw new Error(data.error);return data||{}};
+ const call=async(name,body)=>{const {data,error}=await sb.functions.invoke(name,{body});if(error){let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw new Error(friendly(msg))}if(data&&data.error&&!data.ok)throw new Error(friendly(data.error));return data||{}};
+ const friendly=m=>/missing_permissions|Missing required permission/.test(m||'')?'The saved Supabase token is missing a permission this needs. Generate a new token with Project settings and Auth config both set to "Read and write", then replace it under Super Admin → Connection.':m;
  const fn=body=>call('invite-user',body);
  const pa=body=>call('platform-admin',{...body,redirectTo:location.origin+location.pathname});
  const api={

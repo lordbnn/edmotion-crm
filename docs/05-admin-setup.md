@@ -50,7 +50,7 @@ edMotion CRM is closed to the public: nobody can create an account by themselves
 | **Sign-up & Sign-in** | Public sign-up on/off (keep it off), email confirmation, the site address used in email links. |
 | **Bot Protection** | Cloudflare Turnstile: paste the Site Key and Secret Key, switch it on. |
 | **Email** | Your own SMTP sender (needed before real customers: Supabase's built-in sender allows only a few emails an hour) and the invitation and password-reset email templates, with a one-click edMotion branded design. |
-| **Connection** | Paste a Supabase personal access token once, so the console can change the settings above. |
+| **Connection** | Paste a Supabase personal access token once, so the console can change the settings above. Make the token for the edmotion-crm project only, preset "No access", then **Project settings: Read and write** and **Auth config: Read and write**. |
 
 **How customers get in:** Super Admin → Organisations → *Create and invite* → their administrator gets an email, sets a password, becomes System Administrator, and invites their team from Setup → Users.
 
