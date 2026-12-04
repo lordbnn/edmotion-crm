@@ -217,7 +217,9 @@ async function openOrg(id){
  S.loaded=false;S.unsub=Store.subscribe(id,(out,full,err)=>{clearTimeout(late);S.loaded=true;if(err){flash('Could not load records: '+err.message);return}COLS.forEach(c=>S.d[c]=out[c]||[]);sched()});
 }
 async function loadMembers(){try{S.members=await Store.members(S.org)}catch(e){S.members=[]}S.cx=null}
-async function refreshMeta(){if(!S.org)return;try{S.orgs=await Store.myOrgs();const o=S.orgs.find(x=>x.id===S.org);if(!o){S.org=null;await afterAuth();return}S.profile=o.profile;S.myRole=o.roleId;S.mkt=o.marketingUser;S.sharing=o.sharing||{};S.roles=await Store.roles(S.org)}catch(e){}await loadMembers();render()}
+async function refreshMeta(){if(!S.org)return;try{S.orgs=await Store.myOrgs();const o=S.orgs.find(x=>x.id===S.org);if(!o){S.org=null;await afterAuth();return}S.profile=o.profile;S.myRole=o.roleId;S.mkt=o.marketingUser;S.sharing=o.sharing||{};S.roles=await Store.roles(S.org)}catch(e){}await loadMembers();if(!formDirty())render()}
+/* don't wipe what someone is typing when they come back from another tab */
+function formDirty(){return [...document.querySelectorAll('#app input,#app textarea,#app select')].some(e=>e.type==='checkbox'||e.type==='radio'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.selected!==o.defaultSelected):e.value!==e.defaultValue)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshMeta()});
 async function loadSample(){const items=window.EDM_SEED(S.me);flash('Loading sample data…',1);try{await Store.putMany(S.org,items);flash('Sample data loaded.',1)}catch(e){flash('Could not load sample data: '+e.message)}}
 async function boot(){
