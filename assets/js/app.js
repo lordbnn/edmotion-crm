@@ -219,7 +219,7 @@ async function openOrg(id){
 async function loadMembers(){try{S.members=await Store.members(S.org)}catch(e){S.members=[]}S.cx=null}
 async function refreshMeta(){if(!S.org)return;try{S.orgs=await Store.myOrgs();const o=S.orgs.find(x=>x.id===S.org);if(!o){S.org=null;await afterAuth();return}S.profile=o.profile;S.myRole=o.roleId;S.mkt=o.marketingUser;S.sharing=o.sharing||{};S.roles=await Store.roles(S.org)}catch(e){}await loadMembers();if(!formDirty())render()}
 /* don't wipe what someone is typing when they come back from another tab */
-function formDirty(){return [...document.querySelectorAll('#app input,#app textarea,#app select')].some(e=>e.type==='checkbox'||e.type==='radio'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.selected!==o.defaultSelected):e.value!==e.defaultValue)}
+function formDirty(){return [...document.querySelectorAll('#app .fld input,#app .fld textarea,#app .fld select')].filter(e=>!e.dataset.a&&!e.disabled).some(e=>e.type==='checkbox'||e.type==='radio'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.selected!==o.defaultSelected):e.value!==e.defaultValue)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshMeta()});
 async function loadSample(){const items=window.EDM_SEED(S.me);flash('Loading sample data…',1);try{await Store.putMany(S.org,items);flash('Sample data loaded.',1)}catch(e){flash('Could not load sample data: '+e.message)}}
 async function boot(){
@@ -228,7 +228,7 @@ async function boot(){
  Store.onAuth(u=>{if(!u){if(S.unsub){S.unsub();S.unsub=null}S.org=null;authScreen()}else if(!S.org)afterAuth()});
  await afterAuth();
 }
-let rq=0;function sched(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(S.org)render()})}
+let rq=0;function sched(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(S.org&&!formDirty())render();else if(S.org)S.cx=null})}
 
 /* ================= routing ================= */
 function route(){const h=location.hash.slice(1);const p=h.split('-');let ws=WS[p[0]]?p[0]:'home';let r={ws,tab:WS[ws][1][0]};
