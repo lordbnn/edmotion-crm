@@ -140,7 +140,8 @@ Deno.serve(async (req) => {
       }
       case "resend_invite": {
         const email = String(body.email || "").trim().toLowerCase();
-        const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
+        const { data: iv } = await admin.from("invites").select("full_name").eq("email", email).not("full_name", "is", null).limit(1).maybeSingle();
+        const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo, data: iv?.full_name ? { name: iv.full_name } : undefined });
         if (error) {
           if (/already|registered|exists/i.test(error.message)) {
             const { error: e2 } = await admin.auth.resetPasswordForEmail(email, { redirectTo });

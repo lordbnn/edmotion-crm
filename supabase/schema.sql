@@ -114,6 +114,7 @@ create table if not exists public.invites (
 alter table public.invites add column if not exists profile text not null default 'Standard User';
 alter table public.invites add column if not exists role_id text;
 alter table public.invites add column if not exists marketing_user boolean not null default false;
+alter table public.invites add column if not exists full_name text;  -- so emails and the app can greet people by name
 alter table public.invites drop column if exists role;
 alter table public.invites drop constraint if exists invites_profile_check;
 alter table public.invites add constraint invites_profile_check check (profile in ('System Administrator','Standard User'));
@@ -251,7 +252,7 @@ begin
   if my_email is null then return 0; end if;
   for inv in select * from invites where lower(email) = my_email loop
     insert into org_members(org_id, user_id, profile, role_id, marketing_user, display_name, email)
-      values (inv.org_id, auth.uid(), inv.profile, inv.role_id, inv.marketing_user, member_name, my_email)
+      values (inv.org_id, auth.uid(), inv.profile, inv.role_id, inv.marketing_user, coalesce(nullif(trim(member_name), ''), inv.full_name), my_email)
       on conflict (org_id, user_id) do nothing;
     delete from invites where id = inv.id;
     n := n + 1;

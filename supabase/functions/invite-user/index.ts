@@ -63,6 +63,7 @@ Deno.serve(async (req) => {
     let profile = body.profile === "System Administrator" ? "System Administrator" : "Standard User";
     let marketing = !!body.marketing_user;
     const roleId = body.role_id || null;
+    const fullName = String(body.full_name || "").trim().slice(0, 120) || null;
 
     if (body.action === "create_org") {
       const { data: pa } = await admin.from("platform_admins").select("user_id").eq("user_id", caller.id).maybeSingle();
@@ -86,13 +87,14 @@ Deno.serve(async (req) => {
     }
 
     const { error: invErr } = await admin.from("invites").upsert(
-      { org_id: orgId, email, profile, role_id: roleId, marketing_user: marketing, invited_by: caller.id },
+      { org_id: orgId, email, profile, role_id: roleId, marketing_user: marketing, invited_by: caller.id, full_name: fullName },
       { onConflict: "org_id,email" },
     );
     if (invErr) throw invErr;
 
     let emailed = true, existing = false;
-    const { error: mailErr } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
+    // the name goes into the user's profile, so the email template can say "Hi Tola" ({{ .Data.name }})
+    const { error: mailErr } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo, data: fullName ? { name: fullName } : undefined });
     if (mailErr) {
       if (/already|registered|exists/i.test(mailErr.message)) { emailed = false; existing = true; }
       else return json({ ok: false, org_id: orgId, error: "Invitation saved, but the email could not be sent: " + mailErr.message }, 200);
