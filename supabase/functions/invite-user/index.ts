@@ -77,7 +77,10 @@ Deno.serve(async (req) => {
     } else {
       const { data: m } = await admin.from("org_members").select("profile, active").eq("org_id", orgId).eq("user_id", caller.id).maybeSingle();
       const { data: g } = await admin.from("orgs").select("status").eq("id", orgId).maybeSingle();
-      if (!m || !m.active || m.profile !== "System Administrator" || !g || g.status !== "active") {
+      // edMotion platform administrators may add a user to any organisation (Super Admin > Users > Add user)
+      const { data: pa } = await admin.from("platform_admins").select("user_id").eq("user_id", caller.id).maybeSingle();
+      if (!g) return json({ error: "That organisation doesn't exist." }, 404);
+      if (!pa && (!m || !m.active || m.profile !== "System Administrator" || g.status !== "active")) {
         return json({ error: "Only a System Administrator of this organisation can invite users." }, 403);
       }
     }
