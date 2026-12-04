@@ -1,0 +1,133 @@
+/* =====================================================================
+   edMotion CRM: "Effective Data Storytelling" layer (after Brent Dykes)
+   Sits on top of swd.css. Data + Narrative + Visuals:
+   - Every key page follows a story arc: the situation (hook) ->
+     what stands out (the aha moment) -> what to do next (action).
+   - Visuals engage: brand colour, warm surfaces, tinted bars with
+     the insight in full blue, annotations that point at the insight.
+   - Narrative copy explains the "so what" next to every number.
+   ===================================================================== */
+:root{
+ --bg:light-dark(#f3f7fc,#0d1218);
+ --panel:light-dark(#ffffff,#151c25);
+ --ink:light-dark(#2b3440,#e6ebf1);
+ --head:light-dark(#0f1b2d,#f5f8fc);
+ --mut:light-dark(#66758a,#97a5b6);
+ --line:light-dark(#e3eaf3,#263140);
+ --soft:light-dark(#eef4fb,#1a2430);
+ --bar:light-dark(#bcd8f6,#2c4a6b);       /* context bars: light brand tint */
+ --brand2:#0b4f9c;                        /* deep brand for gradients */
+ --sun:#ffb020;                           /* one warm accent for the aha moment */
+ --sunbg:light-dark(#fff6e3,#3a2c0c);
+ --ok:light-dark(#178a52,#5fd39a);
+ --okbg:light-dark(#e5f6ee,#10301f);
+ --rail:var(--brand);
+}
+
+/* ---------- frame: brand presence is back ---------- */
+.rail{background:linear-gradient(180deg,var(--brand),var(--brand2));border-right:0;color:#fff}
+.rail a{color:#dcebfb}
+.rail a:hover{color:#fff;background:#ffffff1f;border-radius:10px}
+.rail a[aria-current=page]{color:var(--brand);background:#fff;border-radius:10px}
+.rail a[aria-current=page]::before{display:none}
+.top,.tabbar{background:var(--panel)}
+.brand b{color:var(--brand)}
+.umenu>button{background:var(--brand);color:#fff}
+.tabs a[aria-current=page]{color:var(--brand)}
+.mode{background:var(--brandbg);color:var(--brand);padding:2px 10px;border-radius:99px}
+
+/* ---------- surfaces: friendly cards again ---------- */
+.card,.rhead,.pathc{background:var(--panel);border:0;border-radius:16px;padding:20px 22px;margin-bottom:22px;box-shadow:0 1px 2px #0f1b2d0d,0 6px 20px #0f1b2d0a}
+.anav nav.card{padding:10px;border-radius:16px}
+.rcards>a{background:var(--panel);border:0;border-radius:14px;padding:18px;box-shadow:0 1px 2px #0f1b2d0d,0 6px 20px #0f1b2d0a;transition:transform .15s}
+.rcards>a:hover{transform:translateY(-2px)}
+.hgrid,.rgrid{gap:22px}
+.rcards{gap:20px}
+.card h3 .sub,.kick{color:var(--brand)}
+.ic{background:var(--brandbg)!important;color:var(--brand)!important;border:0}
+.tli .ti{background:var(--brandbg)!important;color:var(--brand)!important}
+.btn{border-radius:99px}
+.btns .btn:first-child{border-radius:99px 0 0 99px}.btns .btn:last-child{border-radius:0 99px 99px 0}.btns .btn:only-child{border-radius:99px}
+.pill.g{color:var(--ok)}
+.path button.won{background:var(--ok);color:#fff}
+.path button.done{background:var(--brandbg);color:var(--brand)}
+.kcol{background:var(--soft)}
+.kcard{box-shadow:0 1px 3px #0f1b2d14}
+.cal .ev{background:var(--brandbg);border-left-color:var(--brand);color:var(--head)}
+.t tr:hover td{background:var(--soft)}
+
+/* ---------- story arc ---------- */
+.step{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.step::before{content:"";width:18px;height:3px;border-radius:2px;background:currentColor}
+
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 30px 18px;margin-bottom:22px;color:#fff;
+ background:radial-gradient(circle at 92% -10%,#ffffff2e 0 22%,transparent 23%),radial-gradient(circle at 105% 110%,#ffffff1f 0 30%,transparent 31%),linear-gradient(120deg,var(--brand),var(--brand2))}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hero .eyebrow{font-size:12px;font-weight:600;color:#d6e8fb}
+.hero .eyebrow .lnk{color:#fff;text-decoration-color:#ffffff99}
+.hero h1{color:#fff;font-size:clamp(24px,3vw,36px);font-weight:800;margin:0 0 6px}
+.hero h1 .num{font-size:1.25em;letter-spacing:-.02em}
+.hero p{margin:0 0 6px;color:#e6f1fc;font-size:16px;max-width:44em}
+.hero p b{color:#fff}
+.hero .btn.ghost{background:#ffffff1f;border-color:#ffffff55;color:#fff}
+.hero .btn.ghost:hover{background:#ffffff33}
+.hero .bullet{max-width:760px}
+.hero .bullet rect:first-of-type{fill:#ffffff33}
+.hero .bullet rect:nth-of-type(2){fill:#fff}
+.hero .bullet line{stroke:var(--sun)}
+.hero .bullet text{fill:#d6e8fb}
+
+.arc{align-items:start;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;margin-bottom:26px}
+@media(max-width:900px){.arc{grid-template-columns:minmax(0,1fr)}}
+.aha,.next{border-radius:16px;padding:20px 22px}
+.aha{background:var(--sunbg);border:1px solid light-dark(#ffe1a3,#5a4513);position:relative}
+.aha .step{color:light-dark(#9a6200,var(--sun))}
+.aha p{font-size:18px;line-height:1.45;color:var(--head);margin:10px 0 0;font-weight:500}
+.aha p b{font-weight:800;background:linear-gradient(transparent 62%,light-dark(#ffd77a,#7a5a12) 62%)}
+.next{background:var(--panel);box-shadow:0 1px 2px #0f1b2d0d,0 6px 20px #0f1b2d0a}
+.next ol{list-style:none;counter-reset:n;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.next li{counter-increment:n;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;align-items:start}
+.next li::before{content:counter(n);grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.next li b{color:var(--head);font-weight:600}
+.next li small{color:var(--mut);display:block}
+.next a{color:var(--brand);text-decoration:none;font-weight:600}
+.next p{margin:10px 0 0;color:var(--mut)}
+.story-h{margin:6px 0 14px}
+
+/* takeaway headlines: the insight is highlighted like a marker pen */
+.take b{color:var(--head);background:linear-gradient(transparent 60%,light-dark(#cfe5fb,#1d3d61) 60%);padding:0 2px}
+.rep-h h1.take{font-size:clamp(22px,2.5vw,30px)}
+.nextbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--brandbg);border-radius:12px;padding:12px 16px;margin:4px 0 18px;color:var(--head);font-weight:500}
+.nextbar .btn{margin-left:auto}
+
+/* ---------- charts: tinted context, blue insight, annotated ---------- */
+.bars .b i{border-radius:0 6px 6px 0;height:22px}
+.bars .b.hi i{background:linear-gradient(90deg,var(--brand),#2b93f0);box-shadow:0 2px 8px #0077e333}
+.bars .b.top i{width:calc((100% - 14em) * var(--w))!important}
+.bars .b.top .v::after{content:"◀ biggest";margin-left:8px;font-size:11px;font-weight:700;color:light-dark(#9a6200,var(--sun));background:var(--sunbg);padding:1px 7px;border-radius:99px}
+.line polyline{stroke:var(--bar);stroke-width:3}
+.line circle{filter:drop-shadow(0 2px 4px #0077e366)}
+.kpis .big{color:var(--head)}
+
+/* sign-in keeps the brand welcome */
+.gate{background:linear-gradient(160deg,var(--brand) 0 36%,var(--bg) 36%)}
+.gate .box{background:var(--panel);border-radius:20px;padding:30px;box-shadow:0 20px 50px #0b2a4a26}
+.gate .full{border-radius:99px}
+
+@media(max-width:700px){
+ .rail{background:var(--brand)}
+ .hero{padding:20px 18px 14px;border-radius:16px}
+ .aha p{font-size:16px}
+ .bars .b.top i{width:calc((100% - 14em) * var(--w))!important}
+.bars .b.top .v::after{display:none}
+}
+@media(max-width:700px){
+ .bars .b{grid-template-columns:84px minmax(0,1fr);gap:8px}
+ .bars .b i,.bars .b.top i{width:calc((100% - 5em) * var(--w,1))!important}
+ .bars .v em{display:none}
+}
+.nextbar .btn{text-decoration:none;display:inline-flex;align-items:center}
+.hero-sm{padding:22px 26px}
+.hero-sm h1{font-size:clamp(22px,2.4vw,28px)}
+.hero-sm p{font-size:14px}
+.note{color:var(--head)}

@@ -63,10 +63,10 @@ Brand: edMotion Primary Blue `#0077E3`, white, Montserrat.
 
 ## Design principles
 
-The interface follows Cole Nussbaumer Knaflic's *Storytelling with Data* approach (styles in `assets/css/swd.css`):
+The interface follows Brent Dykes' *Effective Data Storytelling*: **data + narrative + visuals**. Styles live in `assets/css/swd.css` (clean base: decluttered tables, direct labels) and `assets/css/dykes.css` (the storytelling layer: brand colour, cards, hero banners, callouts).
 
-- **Grey by default, blue on purpose.** Everything starts in shades of grey. edMotion Blue (#0077E3) marks the one thing on a screen that matters most: the biggest bar, progress to target, the current stage, the main button.
-- **Declutter.** No boxes, shadows, coloured icon tiles, gridlines or table fills that carry no information. White space and thin rules separate sections.
-- **Say the takeaway.** Section titles are sentences that state the point ("We've won 63% of the target, with ₦18.75M to go in 27 days"); the plain label sits above in small grey capitals.
-- **Right chart for the job.** Progress to a target uses a bullet bar (not a gauge); categories use horizontal bars labelled directly; trends over time use a line with the latest value labelled. If values tie, nothing is highlighted and the headline says so.
-- **Red only for problems**, such as overdue tasks or a lost deal.
+- **Story arc on the key pages.** Home and Marketing Home open with a blue hero that sets the scene (the headline number and what it means). Below it, "What stands out" gives the aha moment, for example how close the deals due this quarter would take you to target. "What to do next" lists numbered actions with links. The supporting charts and tables follow under "The details behind it".
+- **Every report ends in an action.** The headline is the finding ("The largest share is Negotiate: ₦8.40M, 38% of the total"), and a Next step bar suggests what to do, with a button to the right list.
+- **Visuals point at the insight.** Context bars are a light brand tint, the insight bar is full blue and annotated "biggest". Trends use a line with the latest value labelled; progress to target uses a bullet bar with a gold target marker. Ties are never highlighted.
+- **Narrative beside every number.** Each tile leads with a sentence explaining the "so what"; the plain label sits above it in small blue capitals.
+- **Brand presence.** edMotion Blue sidebar and hero banners, Montserrat throughout, one warm gold accent kept for the aha moment.
