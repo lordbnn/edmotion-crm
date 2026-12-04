@@ -60,3 +60,13 @@ docs/                   user documentation (also shown in the app under Learn)
 ```
 
 Brand: edMotion Primary Blue `#0077E3`, white, Montserrat.
+
+## Design principles
+
+The interface follows Cole Nussbaumer Knaflic's *Storytelling with Data* approach (styles in `assets/css/swd.css`):
+
+- **Grey by default, blue on purpose.** Everything starts in shades of grey. edMotion Blue (#0077E3) marks the one thing on a screen that matters most: the biggest bar, progress to target, the current stage, the main button.
+- **Declutter.** No boxes, shadows, coloured icon tiles, gridlines or table fills that carry no information. White space and thin rules separate sections.
+- **Say the takeaway.** Section titles are sentences that state the point ("We've won 63% of the target, with ₦18.75M to go in 27 days"); the plain label sits above in small grey capitals.
+- **Right chart for the job.** Progress to a target uses a bullet bar (not a gauge); categories use horizontal bars labelled directly; trends over time use a line with the latest value labelled. If values tie, nothing is highlighted and the headline says so.
+- **Red only for problems**, such as overdue tasks or a lost deal.

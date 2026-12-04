@@ -1,0 +1,198 @@
+/* =====================================================================
+   edMotion CRM: "Storytelling with Data" design layer
+   Principles applied (after Cole Nussbaumer Knaflic):
+   1. Grey by default. Blue (#0077E3) only where we want the eye to go.
+   2. Declutter: no card borders, no shadows, no coloured icon tiles,
+      no gridlines or table fills that carry no information.
+   3. White space separates things, not boxes.
+   4. Clear hierarchy: dark grey takeaway headlines, mid-grey labels,
+      light-grey rules. Text left-aligned, numbers right-aligned.
+   5. Charts: grey bars, one highlighted, labelled directly.
+   ===================================================================== */
+:root{
+ --brand:#0077E3;
+ --brandbg:light-dark(#eef6fe,#0b2236);
+ --bg:light-dark(#ffffff,#121417);
+ --panel:light-dark(#ffffff,#121417);
+ --ink:light-dark(#3d3d3d,#e4e4e4);      /* body text: dark grey, never black */
+ --head:light-dark(#262626,#f2f2f2);     /* headlines */
+ --mut:light-dark(#8c8c8c,#8f949a);      /* labels, secondary text */
+ --line:light-dark(#ebebeb,#2a2d31);     /* hairlines */
+ --soft:light-dark(#f6f6f6,#1a1d21);     /* the faintest fill */
+ --bar:light-dark(#c9c9c9,#4a4e54);      /* default chart ink */
+ --red:light-dark(#c0392b,#ff8a80);
+ --redbg:light-dark(#fbeeec,#33191a);
+ --ok:light-dark(#3d3d3d,#e4e4e4);       /* success is not a colour event */
+ --okbg:light-dark(#f6f6f6,#1a1d21);
+ --rail:var(--panel);
+}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+h1,h2,h3,.big{color:var(--head);letter-spacing:-.01em}
+h1{font-weight:700}
+h3{font-weight:600}
+
+/* ---------- frame ---------- */
+.rail{background:var(--panel);color:var(--mut);border-right:1px solid var(--line);gap:0}
+.rail a{color:var(--mut);font-weight:500;border-radius:0;position:relative}
+.rail a:hover{background:transparent;color:var(--head)}
+.rail a[aria-current=page]{background:transparent;color:var(--brand);font-weight:700}
+.rail a[aria-current=page]::before{content:"";position:absolute;left:-4px;top:8px;bottom:8px;width:3px;background:var(--brand)}
+.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;color:var(--head)}
+.srch input{border:0;background:var(--soft);border-radius:6px}
+.orgsel{border:0;background:transparent;border-radius:6px;font-weight:600;color:var(--head)}
+.orgsel:hover{background:var(--soft)}
+.umenu>button{background:var(--soft);color:var(--head);font-weight:700}
+.umenu .pop,.hits{border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0000001a}
+.mode{background:transparent;color:var(--mut);font-weight:600;padding:0}
+.tabbar{border-bottom:1px solid var(--line);background:var(--panel)}
+.tabbar h2{font-weight:700;font-size:18px}
+.tabs a{color:var(--mut);font-weight:500}
+.tabs a:hover{color:var(--head)}
+.tabs a[aria-current=page]{color:var(--head);border-bottom-color:var(--brand);font-weight:600}
+.page{padding:28px 32px;max-width:1440px}
+@media(max-width:700px){.page{padding:18px 16px}}
+.samp{background:transparent;border-bottom:1px solid var(--line);color:var(--mut)}
+.note{background:var(--redbg);color:var(--red)}
+
+/* ---------- surfaces: white space, not boxes ---------- */
+.card,.rhead,.pathc{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 6px;margin-bottom:28px}
+.card h3{font-size:15px;font-weight:600;color:var(--head);margin-bottom:12px;align-items:flex-start}
+.card h3 .sub,.kick{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.hgrid,.rgrid{gap:40px}
+.rcards{gap:28px}
+.rcards>a{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0}
+.rcards>a b{color:var(--head);font-weight:600}
+.rcards>a:hover b{color:var(--brand)}
+.lhead{margin-bottom:24px}
+.lhead h1,.ttl h1{font-size:clamp(22px,2.4vw,28px)}
+.meta{color:var(--mut)}
+.empty{color:var(--mut);text-align:left;padding:12px 0}
+
+/* coloured object tiles carry no information: make them quiet */
+.ic{background:transparent!important;color:var(--mut)!important;border:1px solid var(--line);font-weight:600}
+.tli .ti{background:var(--soft)!important;color:var(--mut)!important}
+
+/* ---------- controls ---------- */
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;font-weight:600}
+.btn:hover{background:var(--soft);border-color:var(--bar)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.k{background:var(--head);border-color:var(--head);color:var(--panel)}
+.btns .btn:first-child{border-radius:6px 0 0 6px}
+.btns .btn:last-child{border-radius:0 6px 6px 0}
+.btns .btn:only-child{border-radius:6px}
+.tools input,.fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.tools input:focus,.srch input:focus{outline:2px solid var(--brand);outline-offset:-1px}
+.fld span{color:var(--mut);font-weight:600}
+.lnk,.t a{text-decoration-color:var(--bar)}
+.lnk:hover,.t a:hover{color:var(--brand);text-decoration-color:var(--brand)}
+.comp .ctabs button{border-radius:6px;border-color:var(--line)}
+.comp .ctabs button[aria-pressed=true]{background:var(--head);border-color:var(--head)}
+
+/* ---------- tables: only the rules that help the eye ---------- */
+table.t{background:transparent}
+.t th{background:transparent;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--bar)}
+.t td{border-bottom:1px solid var(--line)}
+.t tr:hover td{background:var(--soft)}
+.t td.n{color:var(--head)}
+
+/* status words, not badges */
+.pill{background:transparent;border:0;padding:0;color:var(--mut);font-weight:600}
+.pill.r{background:transparent;color:var(--red)}
+.pill.g{background:transparent;color:var(--ink)}
+
+/* ---------- record pages ---------- */
+.path button{background:var(--soft);color:var(--mut);font-weight:600}
+.path button.done{background:light-dark(#e3e3e3,#2a2d31);color:var(--ink)}
+.path button.cur{background:var(--brand);color:#fff}
+.path button.won{background:var(--head);color:var(--panel)}
+.path button.lost{background:var(--mut);color:#fff}
+.path button.sel{box-shadow:inset 0 0 0 2px var(--brand)}
+.guide{border-top:1px solid var(--line)}
+.sec>summary{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;color:var(--head)}
+.fl{border-bottom:1px solid var(--line)}
+.tl h5{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.tli .d.late{color:var(--red)}
+
+/* ---------- kanban & calendar ---------- */
+.kcol{background:var(--soft);border:0;border-radius:6px}
+.kcol h4{color:var(--head)}
+.kcard{border:0;border-radius:4px;box-shadow:0 1px 0 var(--line)}
+.kcard:hover{box-shadow:0 0 0 1px var(--bar)}
+.cal{border-color:var(--line)}
+.cal div{border-color:var(--line)}
+.cal .h{background:transparent;color:var(--mut);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.cal .o{background:transparent;color:light-dark(#c4c4c4,#4a4e54)}
+.cal .ev{background:var(--soft);color:var(--ink);border-left:2px solid var(--bar);border-radius:0}
+.cal .ev.t{background:transparent;border:0;border-left:2px dotted var(--bar)}
+.cal .td b{background:var(--brand)}
+
+/* ---------- numbers & charts ---------- */
+.kpis{border:0;gap:32px;grid-template-columns:repeat(auto-fit,minmax(8.5em,max-content));margin:4px 0 20px}
+.kpis div{padding:0}
+.kpis .big{font-size:26px;font-weight:700}
+.kpis span{color:var(--mut);font-size:12px}
+.bars .b{grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:12px;padding:4px 0}
+.bars .b>span:first-child{color:var(--ink);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .bt{display:flex;align-items:center;gap:8px}
+.bars .b i{height:20px;background:var(--bar);border-radius:0;flex:none;min-width:2px}
+.bars .b i.r,.bars .b.hi i{background:var(--brand)}
+.bars .b.hi>span:first-child,.bars .b.hi .v{color:var(--head);font-weight:700}
+.bars .v{font-size:12px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars .v em{font-style:normal;color:var(--mut);margin-left:6px;font-weight:400}
+.take{font-size:17px;font-weight:600;color:var(--head);line-height:1.35;margin:0 0 14px;max-width:46em}
+.take b{color:var(--brand);font-weight:700}
+.bullet{margin:6px 0 10px}
+.bullet svg{width:100%;height:58px;display:block;overflow:visible}
+.bullet text{font:12px Montserrat,system-ui,sans-serif;fill:var(--mut)}
+.bullet .lbl-strong{fill:var(--head);font-weight:700}
+.line svg{width:100%;height:190px;display:block;overflow:visible}
+.line text{font:11px Montserrat,system-ui,sans-serif;fill:var(--mut)}
+.line .end{fill:var(--brand);font-weight:700;font-size:12px}
+.gauge{display:block}
+
+/* ---------- analytics nav ---------- */
+.anav nav.card{border-top:0;padding-top:0}
+.anav nav a{border-radius:0;color:var(--mut);padding:7px 12px}
+.anav nav a:hover{color:var(--head)}
+.anav nav a[aria-current=page]{background:transparent;color:var(--head);box-shadow:inset 3px 0 0 var(--brand)}
+
+/* ---------- overlays ---------- */
+.ov{background:#00000059}
+.modal{border-radius:8px;box-shadow:0 20px 50px #00000026}
+.modal>h2{font-weight:700;text-align:left}
+.cvs{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0}
+.fbar{border-top:1px solid var(--line)}
+.todobar{border-radius:0;font-weight:600;color:var(--head)}
+.todo{border-radius:0;box-shadow:0 -8px 24px #0000001a}
+.toggle{border-bottom:1px solid var(--line)}
+
+/* ---------- sign-in ---------- */
+.gate{background:var(--bg)}
+.gate .box{border:0;box-shadow:none;border-radius:0;padding:28px 8px}
+.gate h1{font-weight:700}
+.gate .seg{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+.gate .seg button{border-radius:0}
+.gate .seg button[aria-pressed=true]{background:transparent;box-shadow:inset 0 -2px 0 var(--brand);color:var(--head)}
+.gate .full{border-radius:6px}
+
+/* ---------- help docs ---------- */
+.doc h2{border-top:1px solid var(--line)}
+.doc th,.doc td{border:0;border-bottom:1px solid var(--line)}
+.doc th{background:transparent;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.doc blockquote{border-left:3px solid var(--brand);background:transparent;border-radius:0}
+
+.kick{text-decoration:none}.kick:hover{color:var(--brand)}
+.rep-h h1.take{font-size:clamp(20px,2.2vw,26px);font-weight:700;margin:2px 0 6px}
+.rcards .kick{border:0;padding:0;background:none;border-radius:0;display:block;margin-bottom:6px}
+@media(max-width:700px){
+ .rail{border-right:0;border-top:1px solid var(--line)}
+ .rail a[aria-current=page]::before{left:8px;right:8px;top:-4px;bottom:auto;width:auto;height:3px}
+ .top{gap:8px;padding:8px 12px}
+ .brand{font-size:0;gap:0}.brand img{height:28px}
+ .mode{display:none}
+ .orgsel{max-width:150px}
+ .kpis{gap:20px}
+ .kpis .big{font-size:22px}
+}
