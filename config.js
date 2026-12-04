@@ -4,6 +4,6 @@
    then paste the Project URL and the anon public key here. See docs/03-admin-setup.md.
    The anon key is designed to be public; row-level security in schema.sql protects the data. */
 window.EDM_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://wjvcadbatmnjmcietsbb.supabase.co',
+  supabaseAnonKey: 'sb_publishable_NAr0H9lMmV0V2Zstt_aDyw_9m-oBYfr'
 };

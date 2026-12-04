@@ -1,13 +1,22 @@
 -- edMotion CRM database schema for Supabase.
--- Run this once in your Supabase project: Dashboard > SQL Editor > New query > paste > Run.
--- It is safe to run again; it only creates what is missing.
+-- Run in your Supabase project: Dashboard > SQL Editor > New query > paste > Run.
+-- Safe to run again: it creates what is missing and upgrades older versions in place.
 --
--- Multi-tenancy model
---   orgs         one row per organisation (tenant)
---   org_members  who belongs to which org, with a role: owner, admin, manager or member
+-- Multi-tenancy
+--   orgs         one row per organisation (tenant), with its Organization-Wide Defaults (sharing)
+--   org_members  users of an org: profile (System Administrator / Standard User), role, Marketing User
+--   org_roles    the role hierarchy of an org
 --   invites      pending invitations by email; accepted automatically when that email signs in
---   records      every CRM record (lead, account, opportunity, case ...) as JSON, tagged with org_id
--- Row-level security makes sure a signed-in user can only see and change rows of orgs they belong to.
+--   records      every CRM record as JSON, tagged with org_id
+--
+-- Security model (copied from Salesforce Starter)
+--   Profiles     System Administrator: sees and changes everything, runs Setup.
+--                Standard User: Read/Create/Edit/Delete on leads, accounts, contacts, opportunities,
+--                invoices, knowledge, activities; Read/Create/Edit on cases; Read on campaigns,
+--                products, price books, quick text. Marketing User adds full campaign rights.
+--   Role hierarchy  users get full access to records owned by users in roles below theirs.
+--   Organization-Wide Defaults  per object: Private, Public Read Only, Public Read/Write, ...
+-- The same rules run in the browser (assets/js/access.js) so buttons match what the database allows.
 
 create extension if not exists pgcrypto;
 
@@ -17,27 +26,69 @@ create table if not exists public.orgs (
   created_by uuid references auth.users(id) on delete set null default auth.uid(),
   created_at timestamptz not null default now()
 );
+alter table public.orgs add column if not exists sharing jsonb not null default '{}'::jsonb;
+alter table public.orgs drop constraint if exists orgs_visibility_check;
+alter table public.orgs drop column if exists visibility;
+
+create table if not exists public.org_roles (
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  id text not null,
+  name text not null check (length(name) between 1 and 80),
+  parent_id text,
+  primary key (org_id, id)
+);
 
 create table if not exists public.org_members (
   org_id uuid not null references public.orgs(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null default 'member' check (role in ('owner','admin','manager','member')),
   display_name text,
   email text,
   joined_at timestamptz not null default now(),
   primary key (org_id, user_id)
 );
 create index if not exists org_members_user_idx on public.org_members(user_id);
+alter table public.org_members add column if not exists profile text not null default 'Standard User';
+alter table public.org_members add column if not exists role_id text;
+alter table public.org_members add column if not exists marketing_user boolean not null default false;
+alter table public.org_members add column if not exists active boolean not null default true;
+-- upgrade from the older owner/admin/manager/member roles: remove old rules that depend on the old columns
+drop policy if exists members_delete on public.org_members;
+drop policy if exists members_update on public.org_members;
+drop policy if exists orgs_delete on public.orgs;
+drop trigger if exists members_guard on public.org_members;
+do $$ begin
+  if to_regclass('public.records') is not null then
+    drop policy if exists records_all on public.records;
+    drop policy if exists records_select on public.records;
+    drop policy if exists records_insert on public.records;
+    drop policy if exists records_update on public.records;
+    drop policy if exists records_delete on public.records;
+  end if;
+end $$;
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='org_members' and column_name='role') then
+    update public.org_members set profile = 'System Administrator' where role in ('owner','admin');
+    drop trigger if exists members_guard on public.org_members;
+    alter table public.org_members drop column role;
+  end if;
+end $$;
+alter table public.org_members drop constraint if exists org_members_profile_check;
+alter table public.org_members add constraint org_members_profile_check check (profile in ('System Administrator','Standard User'));
 
 create table if not exists public.invites (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.orgs(id) on delete cascade,
   email text not null,
-  role text not null default 'member' check (role in ('admin','manager','member')),
   invited_by uuid default auth.uid(),
   created_at timestamptz not null default now(),
   unique (org_id, email)
 );
+alter table public.invites add column if not exists profile text not null default 'Standard User';
+alter table public.invites add column if not exists role_id text;
+alter table public.invites add column if not exists marketing_user boolean not null default false;
+alter table public.invites drop column if exists role;
+alter table public.invites drop constraint if exists invites_profile_check;
+alter table public.invites add constraint invites_profile_check check (profile in ('System Administrator','Standard User'));
 
 create table if not exists public.records (
   org_id uuid not null references public.orgs(id) on delete cascade,
@@ -49,15 +100,6 @@ create table if not exists public.records (
   updated_by uuid default auth.uid(),
   primary key (org_id, coll, id)
 );
--- Upgrades for databases created by an earlier version of this file
-alter table public.orgs add column if not exists visibility text not null default 'team';
-alter table public.orgs drop constraint if exists orgs_visibility_check;
-alter table public.orgs add constraint orgs_visibility_check check (visibility in ('team','own'));
-alter table public.org_members drop constraint if exists org_members_role_check;
-alter table public.org_members add constraint org_members_role_check check (role in ('owner','admin','manager','member'));
-alter table public.invites drop constraint if exists invites_role_check;
-alter table public.invites add constraint invites_role_check check (role in ('admin','manager','member'));
-
 create index if not exists records_org_idx on public.records(org_id) where not deleted;
 
 create or replace function public.touch_record() returns trigger language plpgsql as $$
@@ -65,48 +107,103 @@ begin new.updated_at := now(); new.updated_by := auth.uid(); return new; end $$;
 drop trigger if exists records_touch on public.records;
 create trigger records_touch before insert or update on public.records for each row execute function public.touch_record();
 
--- Helpers (security definer so policies can call them without recursion)
+-- ---------- helpers ----------
+drop policy if exists records_select on public.records;
+drop function if exists public.sees_all(uuid);
+drop function if exists public.can_see(uuid, text, jsonb);
+
 create or replace function public.is_member(o uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from org_members where org_id = o and user_id = auth.uid()) $$;
+  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and active) $$;
 
 create or replace function public.is_admin(o uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and role in ('owner','admin')) $$;
+  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and active and profile = 'System Administrator') $$;
 
--- Owners, admins and managers see every record in the org
-create or replace function public.sees_all(o uuid) returns boolean
+-- Salesforce defaults, as configured in the edMotion org
+create or replace function public.owd_default(k text) returns text language sql immutable as $$
+  select case k
+    when 'lead' then 'Public Read/Write/Transfer' when 'account' then 'Public Read/Write'
+    when 'contact' then 'Controlled by Parent' when 'opp' then 'Public Read/Write'
+    when 'case' then 'Public Read/Write/Transfer' when 'campaign' then 'Public Full Access'
+    when 'activity' then 'Private' when 'calendar' then 'Hide Details and Add Events'
+    when 'pricebook' then 'Use' when 'product' then 'Public Read/Write'
+    when 'invoice' then 'Public Read/Write' when 'quicktext' then 'Private'
+    when 'article' then 'Public Read/Write' else null end $$;
+
+-- Standard User profile object permissions
+create or replace function public.obj_perms(prof text, mkt boolean, c text) returns text language sql immutable as $$
+  select case when prof = 'System Administrator' then 'CRED'
+    when c in ('campaign','segment') and mkt then 'CRED'
+    else coalesce((select p from (values
+      ('lead','CRED'),('account','CRED'),('contact','CRED'),('opp','CRED'),('case','CRE'),
+      ('campaign','R'),('segment','R'),('product','R'),('pricebook','R'),('article','CRED'),
+      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R')
+    ) as t(k, p) where k = c), 'R') end $$;
+
+-- Is the record owner in a role below mine?
+create or replace function public.role_is_above(o uuid, my_role text, owner_id text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and role in ('owner','admin','manager')) $$;
+  with recursive up(id, parent_id, depth) as (
+    select r.id, r.parent_id, 0 from org_roles r
+      join org_members m on m.org_id = r.org_id and m.role_id = r.id
+     where r.org_id = o and m.user_id::text = owner_id
+    union all
+    select r.id, r.parent_id, up.depth + 1 from org_roles r join up on r.id = up.parent_id
+     where r.org_id = o and up.depth < 50
+  )
+  select my_role is not null and exists (select 1 from up where parent_id = my_role) $$;
 
--- Record visibility.
---   orgs.visibility = 'team': every member sees every record.
---   orgs.visibility = 'own' : members (reps) see only records they own, records with no owner,
---                             and shared reference data (products, price books, knowledge, quick text,
---                             segments, settings). Owners, admins and managers still see everything.
-create or replace function public.can_see(o uuid, c text, d jsonb) returns boolean
-language sql stable security definer set search_path = public as $$
-  select is_member(o) and (
-    sees_all(o)
-    or (select visibility from orgs where id = o) = 'team'
-    or c not in ('lead','account','contact','opp','case','campaign','task','event','invoice')
-    or coalesce(d->>'owner','') = ''
-    or d->>'owner' = auth.uid()::text
-  ) $$;
+-- 0 none, 1 read, 2 read/edit, 3 read/edit/transfer, 4 full access
+create or replace function public.access_level(o uuid, c text, d jsonb, depth integer default 0) returns integer
+language plpgsql stable security definer set search_path = public as $$
+declare m record; own text; k text; v text; hier boolean; pdata jsonb; pc text; pid text; pl integer; sh jsonb;
+begin
+  select * into m from org_members where org_id = o and user_id = auth.uid() and active;
+  if not found then return 0; end if;
+  if m.profile = 'System Administrator' then return 4; end if;
+  own := coalesce(nullif(d->>'owner',''), d->>'createdBy', '');
+  if own <> '' and own = auth.uid()::text then return 4; end if;
+  k := case when c in ('task','event') then 'activity' else c end;
+  select sharing into sh from orgs where id = o;
+  hier := case when k = 'article' then coalesce((sh->>'articleHierarchy')::boolean, true) else true end;
+  if hier and own <> '' and role_is_above(o, m.role_id, own) then return 4; end if;
+  if owd_default(k) is null then
+    if c in ('settings','member') then return 1; end if;
+    return case when c = 'segment' and m.marketing_user then 2 else 1 end;
+  end if;
+  v := coalesce(sh->>k, owd_default(k));
+  if k = 'contact' and v = 'Controlled by Parent' then
+    if coalesce(d->>'accountId','') = '' or depth > 3 then return 0; end if;
+    select data into pdata from records where org_id = o and coll = 'account' and id = d->>'accountId' and not deleted;
+    if not found then return 0; end if;
+    return access_level(o, 'account', pdata, depth + 1);
+  end if;
+  if k = 'activity' then
+    if coalesce(d->>'rel','') = '' or depth > 3 then return 0; end if;
+    pc := split_part(d->>'rel', ':', 1); pid := split_part(d->>'rel', ':', 2);
+    select data into pdata from records where org_id = o and coll = pc and id = pid and not deleted;
+    if not found then return 0; end if;
+    pl := access_level(o, pc, pdata, depth + 1);
+    return case when v = 'Private' then least(pl, 1) else pl end;
+  end if;
+  return case v when 'Private' then 0 when 'Public Read Only' then 1 when 'Public Read/Write' then 2
+    when 'Public Read/Write/Transfer' then 3 when 'Public Full Access' then 4
+    when 'No Access' then 0 when 'View Only' then 1 when 'Use' then 1 else 0 end;
+end $$;
 
--- Create an organisation and make the caller its owner
+-- ---------- functions the app calls ----------
 create or replace function public.create_org(org_name text, member_name text default null) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
   insert into orgs(name, created_by) values (org_name, auth.uid()) returning id into new_id;
-  insert into org_members(org_id, user_id, role, display_name, email)
-    values (new_id, auth.uid(), 'owner', member_name, (select email from auth.users where id = auth.uid()));
+  insert into org_members(org_id, user_id, profile, display_name, email, marketing_user)
+    values (new_id, auth.uid(), 'System Administrator', member_name, (select email from auth.users where id = auth.uid()), true);
   return new_id;
 end $$;
 
--- Accept every pending invite for the caller's email
 create or replace function public.accept_invites(member_name text default null) returns integer
 language plpgsql security definer set search_path = public as $$
 declare my_email text; n integer := 0; inv record;
@@ -114,8 +211,8 @@ begin
   select lower(email) into my_email from auth.users where id = auth.uid();
   if my_email is null then return 0; end if;
   for inv in select * from invites where lower(email) = my_email loop
-    insert into org_members(org_id, user_id, role, display_name, email)
-      values (inv.org_id, auth.uid(), inv.role, member_name, my_email)
+    insert into org_members(org_id, user_id, profile, role_id, marketing_user, display_name, email)
+      values (inv.org_id, auth.uid(), inv.profile, inv.role_id, inv.marketing_user, member_name, my_email)
       on conflict (org_id, user_id) do nothing;
     delete from invites where id = inv.id;
     n := n + 1;
@@ -123,8 +220,49 @@ begin
   return n;
 end $$;
 
+-- Save records, applying profile permissions and record access exactly like Salesforce.
+create or replace function public.put_records(o uuid, items jsonb) returns integer
+language plpgsql security definer set search_path = public as $$
+declare it jsonb; ex record; m record; c text; p text; lvl integer; del boolean; n integer := 0;
+begin
+  select * into m from org_members where org_id = o and user_id = auth.uid() and active;
+  if not found then raise exception 'You are not a member of this organisation'; end if;
+  for it in select * from jsonb_array_elements(items) loop
+    c := it->>'coll';
+    del := coalesce((it->>'deleted')::boolean, false);
+    select * into ex from records where org_id = o and coll = c and id = it->>'id';
+    if m.profile <> 'System Administrator' then
+      p := obj_perms(m.profile, m.marketing_user, c);
+      if c in ('settings','member') then raise exception 'Only a System Administrator can change this.'; end if;
+      if not found or ex.deleted then
+        if del then continue; end if;
+        if position('C' in p) = 0 then raise exception 'Your profile does not allow you to create this kind of record.'; end if;
+      else
+        lvl := access_level(o, c, ex.data);
+        if del then
+          if position('D' in p) = 0 then raise exception 'Your profile does not allow deleting this kind of record.'; end if;
+          if lvl < 4 then raise exception 'Only the owner, someone above them in the role hierarchy, or an administrator can delete this record.'; end if;
+        else
+          if position('E' in p) = 0 then raise exception 'Your profile does not allow editing this kind of record.'; end if;
+          if lvl < 2 then raise exception 'You have read-only access to this record.'; end if;
+          if coalesce(it->'data'->>'owner','') <> coalesce(ex.data->>'owner','') and lvl < 3 then
+            raise exception 'Only the owner, someone above them in the role hierarchy, or an administrator can change the owner.';
+          end if;
+        end if;
+      end if;
+    end if;
+    insert into records(org_id, coll, id, data, deleted)
+      values (o, c, it->>'id', case when del then '{}'::jsonb else coalesce(it->'data', '{}'::jsonb) end, del)
+      on conflict (org_id, coll, id) do update set data = excluded.data, deleted = excluded.deleted;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+-- ---------- row-level security ----------
 alter table public.orgs enable row level security;
 alter table public.org_members enable row level security;
+alter table public.org_roles enable row level security;
 alter table public.invites enable row level security;
 alter table public.records enable row level security;
 
@@ -133,14 +271,19 @@ create policy orgs_select on public.orgs for select using (is_member(id));
 drop policy if exists orgs_update on public.orgs;
 create policy orgs_update on public.orgs for update using (is_admin(id));
 drop policy if exists orgs_delete on public.orgs;
-create policy orgs_delete on public.orgs for delete using (exists (select 1 from public.org_members m where m.org_id = orgs.id and m.user_id = auth.uid() and m.role = 'owner'));
+create policy orgs_delete on public.orgs for delete using (is_admin(id));
 
 drop policy if exists members_select on public.org_members;
-create policy members_select on public.org_members for select using (is_member(org_id));
+create policy members_select on public.org_members for select using (is_member(org_id) or user_id = auth.uid());
 drop policy if exists members_update on public.org_members;
 create policy members_update on public.org_members for update using (is_admin(org_id) or user_id = auth.uid());
 drop policy if exists members_delete on public.org_members;
-create policy members_delete on public.org_members for delete using ((is_admin(org_id) or user_id = auth.uid()) and role <> 'owner');
+create policy members_delete on public.org_members for delete using (is_admin(org_id) or user_id = auth.uid());
+
+drop policy if exists roles_select on public.org_roles;
+create policy roles_select on public.org_roles for select using (is_member(org_id));
+drop policy if exists roles_write on public.org_roles;
+create policy roles_write on public.org_roles for all using (is_admin(org_id)) with check (is_admin(org_id));
 
 drop policy if exists invites_select on public.invites;
 create policy invites_select on public.invites for select using (is_admin(org_id));
@@ -152,45 +295,39 @@ drop policy if exists invites_delete on public.invites;
 create policy invites_delete on public.invites for delete using (is_admin(org_id));
 
 drop policy if exists records_all on public.records;
-drop policy if exists records_select on public.records;
-create policy records_select on public.records for select using (can_see(org_id, coll, data));
+create policy records_select on public.records for select using (not deleted and access_level(org_id, coll, data) >= 1);
 drop policy if exists records_insert on public.records;
-create policy records_insert on public.records for insert with check (is_member(org_id));
 drop policy if exists records_update on public.records;
-create policy records_update on public.records for update using (can_see(org_id, coll, data)) with check (is_member(org_id));
 drop policy if exists records_delete on public.records;
-create policy records_delete on public.records for delete using (is_admin(org_id));
+-- Writes go only through put_records(), which applies the permission rules.
 
--- Save records. Checks access itself, so a rep in Private mode can hand a record to a colleague
--- (a plain upsert would be refused because the new owner's row is not visible to the rep).
-create or replace function public.put_records(o uuid, items jsonb) returns integer
-language plpgsql security definer set search_path = public as $$
-declare it jsonb; ex record; n integer := 0;
+-- Users can change their own name, but only a System Administrator can change profile, role,
+-- Marketing User or active; and the last active System Administrator can't be removed or demoted.
+create or replace function public.guard_member() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if not is_member(o) then raise exception 'You are not a member of this organisation'; end if;
-  for it in select * from jsonb_array_elements(items) loop
-    select * into ex from records where org_id = o and coll = it->>'coll' and id = it->>'id';
-    if found and not ex.deleted and not can_see(o, ex.coll, ex.data) then
-      raise exception 'You do not have access to this record';
+  if tg_op = 'UPDATE' then
+    if (new.profile, coalesce(new.role_id,''), new.marketing_user, new.active) is distinct from (old.profile, coalesce(old.role_id,''), old.marketing_user, old.active)
+       and not is_admin(old.org_id) then
+      raise exception 'Only a System Administrator can change profiles, roles or user settings';
     end if;
-    insert into records(org_id, coll, id, data, deleted)
-      values (o, it->>'coll', it->>'id', coalesce(it->'data', '{}'::jsonb), coalesce((it->>'deleted')::boolean, false))
-      on conflict (org_id, coll, id) do update set data = excluded.data, deleted = excluded.deleted;
-    n := n + 1;
-  end loop;
-  return n;
-end $$;
-
--- A member may only change their own display name, not their role
-create or replace function public.guard_role() returns trigger language plpgsql as $$
-begin
-  if new.role <> old.role and not is_admin(old.org_id) then raise exception 'Only admins can change roles'; end if;
-  if old.role = 'owner' and new.role <> 'owner' then raise exception 'The owner role cannot be changed'; end if;
-  if new.role = 'owner' and old.role <> 'owner' then raise exception 'There is only one owner'; end if;
-  return new;
+    if old.profile = 'System Administrator' and (new.profile <> 'System Administrator' or not new.active)
+       and not exists (select 1 from org_members where org_id = old.org_id and user_id <> old.user_id and profile = 'System Administrator' and active) then
+      raise exception 'Keep at least one active System Administrator';
+    end if;
+    return new;
+  else
+    if old.profile = 'System Administrator'
+       and exists (select 1 from orgs where id = old.org_id)
+       and not exists (select 1 from org_members where org_id = old.org_id and user_id <> old.user_id and profile = 'System Administrator' and active) then
+      raise exception 'Keep at least one active System Administrator';
+    end if;
+    return old;
+  end if;
 end $$;
 drop trigger if exists members_guard on public.org_members;
-create trigger members_guard before update on public.org_members for each row execute function public.guard_role();
+create trigger members_guard before update or delete on public.org_members for each row execute function public.guard_member();
+drop function if exists public.guard_role();
+drop function if exists public.sees_all(uuid);
 
 -- Live updates for records
 do $$ begin

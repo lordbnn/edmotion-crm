@@ -12,14 +12,17 @@ const now=()=>new Date().toISOString();
 function LocalStore(){
  const KEY='edm_local_db_v1';
  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
- let db=load()||{users:{},orgs:{},members:[],invites:[],records:{},session:null};
+ let db=load()||{users:{},orgs:{},members:[],invites:[],records:{},roles:{},session:null};db.roles=db.roles||{};
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){console.warn('Local storage full or blocked',e)}};
  const subs=new Set(),authCbs=new Set();
  addEventListener('storage',e=>{if(e.key!==KEY)return;const prev=db.session;db=load()||db;subs.forEach(s=>s.push());if(prev!==db.session)authCbs.forEach(f=>f(api.user()))});
- const role=(org,u)=>(db.members.find(m=>m.org_id===org&&m.user_id===u)||{}).role;
- const must=(org,admin)=>{const r=role(org,db.session);if(!r)throw new Error('You are not a member of this organisation.');if(admin&&!(r==='owner'||r==='admin'))throw new Error('Only admins can do that.')};
- const OWNABLE=['lead','account','contact','opp','case','campaign','task','event','invoice'];
- const canSee=(org,c,d)=>{const r=role(org,db.session);if(!r)return false;if(r!=='member')return true;if(((db.orgs[org]||{}).visibility||'team')==='team')return true;if(!OWNABLE.includes(c))return true;return !d.owner||d.owner===db.session};
+  const A=window.EDM_ACCESS;
+ const mem=(org,u)=>db.members.find(m=>m.org_id===org&&m.user_id===u&&m.active!==false);
+ const must=(org,admin)=>{const m=mem(org,db.session);if(!m)throw new Error('You are not a member of this organisation.');if(admin&&m.profile!==A.SYSADMIN)throw new Error('Only a System Administrator can do that.')};
+ const ctxFor=org=>{const m=mem(org,db.session)||{};const mr={};db.members.filter(x=>x.org_id===org).forEach(x=>mr[x.user_id]=x.role_id||'');return {me:db.session,profile:m.profile,marketingUser:!!m.marketing_user,myRole:m.role_id||'',roles:db.roles[org]||[],memberRole:mr,sharing:(db.orgs[org]||{}).sharing||{}}};
+ const getter=org=>(c,id)=>{const d=((db.records[org]||{})[c]||{})[id];return d?{id,...d}:null};
+ const canSee=(org,c,d)=>A.level(ctxFor(org),c,d,getter(org))>=1;
+ const guard=(org,c,id,data)=>{const old=((db.records[org]||{})[c]||{})[id]||null;const err=A.check(ctxFor(org),c,old,data,getter(org));if(err)throw new Error(err)};
  const api={
   mode:'local',
   async init(){},
@@ -30,22 +33,25 @@ function LocalStore(){
   async signOut(){db.session=null;save();authCbs.forEach(f=>f(null))},
   async resetPassword(){throw new Error('Demo mode has no passwords.')},
   async updateName(name){const u=db.users[db.session];if(u){u.name=name;db.members.filter(m=>m.user_id===db.session).forEach(m=>m.display_name=name);save()}},
-  async myOrgs(){return db.members.filter(m=>m.user_id===db.session).map(m=>({id:m.org_id,name:(db.orgs[m.org_id]||{}).name||'(deleted)',role:m.role,visibility:(db.orgs[m.org_id]||{}).visibility||'team'}))},
-  async setVisibility(org,v){must(org,1);db.orgs[org].visibility=v;save();subs.forEach(s=>s.push())},
-  async createOrg(name){const id='o_'+uid();const u=api.user();db.orgs[id]={name,created_by:u.id,created_at:now()};db.members.push({org_id:id,user_id:u.id,role:'owner',display_name:u.name,email:u.email,joined_at:now()});db.records[id]={};save();return id},
+  async myOrgs(){return db.members.filter(m=>m.user_id===db.session&&m.active!==false&&db.orgs[m.org_id]).map(m=>({id:m.org_id,name:db.orgs[m.org_id].name,profile:m.profile,roleId:m.role_id||'',marketingUser:!!m.marketing_user,sharing:db.orgs[m.org_id].sharing||{}}))},
+  async setSharing(org,sh){must(org,1);db.orgs[org].sharing=sh;save();subs.forEach(s=>s.push())},
+  async roles(org){must(org);return (db.roles[org]||[]).map(r=>({...r}))},
+  async saveRole(org,r){must(org,1);const a=db.roles[org]=db.roles[org]||[];const i=a.findIndex(x=>x.id===r.id);if(i<0)a.push({id:r.id,name:r.name,parent_id:r.parent_id||null});else a[i]={...a[i],name:r.name,parent_id:r.parent_id||null};save();subs.forEach(s=>s.push())},
+  async deleteRole(org,id){must(org,1);const a=db.roles[org]||[];const r=a.find(x=>x.id===id);if(!r)return;a.forEach(x=>{if(x.parent_id===id)x.parent_id=r.parent_id||null});db.roles[org]=a.filter(x=>x.id!==id);db.members.forEach(m=>{if(m.org_id===org&&m.role_id===id)m.role_id=null});save();subs.forEach(s=>s.push())},
+  async updateMember(org,user,patch){must(org,patch&&Object.keys(patch).some(k=>k!=='display_name')?1:0);const m=db.members.find(m=>m.org_id===org&&m.user_id===user);if(!m)return;const next={...m,...patch};if(m.profile===A.SYSADMIN&&(next.profile!==A.SYSADMIN||next.active===false)&&!db.members.some(x=>x.org_id===org&&x.user_id!==user&&x.profile===A.SYSADMIN&&x.active!==false))throw new Error('Keep at least one active System Administrator');Object.assign(m,patch);save();subs.forEach(s=>s.push())},
+  async createOrg(name){const id='o_'+uid();const u=api.user();db.orgs[id]={name,created_by:u.id,created_at:now(),sharing:{}};db.members.push({org_id:id,user_id:u.id,profile:A.SYSADMIN,role_id:null,marketing_user:true,active:true,display_name:u.name,email:u.email,joined_at:now()});db.records[id]={};db.roles[id]=[];save();return id},
   async renameOrg(org,name){must(org,1);db.orgs[org].name=name;save()},
-  async deleteOrg(org){if(role(org,db.session)!=='owner')throw new Error('Only the owner can delete the organisation.');delete db.orgs[org];delete db.records[org];db.members=db.members.filter(m=>m.org_id!==org);db.invites=db.invites.filter(i=>i.org_id!==org);save()},
+  async deleteOrg(org){must(org,1);delete db.orgs[org];delete db.roles[org];delete db.records[org];db.members=db.members.filter(m=>m.org_id!==org);db.invites=db.invites.filter(i=>i.org_id!==org);save()},
   async members(org){must(org);return db.members.filter(m=>m.org_id===org).map(m=>({...m}))},
   async invites(org){must(org,1);return db.invites.filter(i=>i.org_id===org)},
-  async invite(org,email,r){must(org,1);email=email.trim().toLowerCase();if(db.invites.some(i=>i.org_id===org&&i.email===email))return;db.invites.push({id:uid(),org_id:org,email,role:r||'member',created_at:now()});save()},
+  async invite(org,email,o){must(org,1);o=o||{};email=email.trim().toLowerCase();db.invites=db.invites.filter(i=>!(i.org_id===org&&i.email===email));db.invites.push({id:uid(),org_id:org,email,profile:o.profile||A.STANDARD,role_id:o.role_id||null,marketing_user:!!o.marketing_user,created_at:now()});save()},
   async revokeInvite(org,id){must(org,1);db.invites=db.invites.filter(i=>i.id!==id);save()},
-  async setRole(org,user,r){must(org,1);const m=db.members.find(m=>m.org_id===org&&m.user_id===user);if(m&&m.role!=='owner')m.role=r;save()},
-  async removeMember(org,user){if(user!==db.session)must(org,1);db.members=db.members.filter(m=>!(m.org_id===org&&m.user_id===user&&m.role!=='owner'));save()},
-  async acceptInvites(){const u=api.user();if(!u)return 0;const mine=db.invites.filter(i=>i.email===u.email);for(const i of mine){if(!db.members.some(m=>m.org_id===i.org_id&&m.user_id===u.id))db.members.push({org_id:i.org_id,user_id:u.id,role:i.role,display_name:u.name,email:u.email,joined_at:now()})}db.invites=db.invites.filter(i=>i.email!==u.email);save();return mine.length},
+  async removeMember(org,user){if(user!==db.session)must(org,1);const m=db.members.find(m=>m.org_id===org&&m.user_id===user);if(m&&m.profile===A.SYSADMIN&&!db.members.some(x=>x.org_id===org&&x.user_id!==user&&x.profile===A.SYSADMIN&&x.active!==false))throw new Error('Keep at least one active System Administrator');db.members=db.members.filter(m=>!(m.org_id===org&&m.user_id===user));save();subs.forEach(s=>s.push())},
+  async acceptInvites(){const u=api.user();if(!u)return 0;const mine=db.invites.filter(i=>i.email===u.email);for(const i of mine){if(!db.members.some(m=>m.org_id===i.org_id&&m.user_id===u.id))db.members.push({org_id:i.org_id,user_id:u.id,profile:i.profile||A.STANDARD,role_id:i.role_id||null,marketing_user:!!i.marketing_user,active:true,display_name:u.name,email:u.email,joined_at:now()})}db.invites=db.invites.filter(i=>i.email!==u.email);save();return mine.length},
   subscribe(org,onBatch){must(org);const s={push(){const r=db.records[org]||{};onBatch(Object.fromEntries(Object.entries(r).map(([c,docs])=>[c,Object.entries(docs).filter(([id,d])=>canSee(org,c,d)).map(([id,d])=>({id,...d}))])),true)}};subs.add(s);setTimeout(()=>s.push(),0);return ()=>subs.delete(s)},
-  async put(org,coll,id,data){must(org);const r=db.records[org]=db.records[org]||{};(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
-  async putMany(org,items){must(org);const r=db.records[org]=db.records[org]||{};for(const [coll,id,data] of items)(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
-  async del(org,coll,id){must(org);const r=(db.records[org]||{})[coll];if(r)delete r[id];save();subs.forEach(s=>s.push())}
+  async put(org,coll,id,data){must(org);guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
+  async putMany(org,items){must(org);for(const [coll,id,data] of items)guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};for(const [coll,id,data] of items)(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
+  async del(org,coll,id){must(org);if(((db.records[org]||{})[coll]||{})[id])guard(org,coll,id,null);const r=(db.records[org]||{})[coll];if(r)delete r[id];save();subs.forEach(s=>s.push())}
  };
  return api;
 }
@@ -69,17 +75,20 @@ function CloudStore(cfg){
   async signOut(){await sb.auth.signOut();session=null;authCbs.forEach(f=>f(null))},
   async resetPassword(email){chk(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
   async updateName(name){chk(await sb.auth.updateUser({data:{name}}));chk(await sb.from('org_members').update({display_name:name}).eq('user_id',session.user.id))},
-  async myOrgs(){const rows=chk(await sb.from('org_members').select('role, orgs(id,name,visibility)').eq('user_id',session.user.id));return rows.filter(r=>r.orgs).map(r=>({id:r.orgs.id,name:r.orgs.name,role:r.role,visibility:r.orgs.visibility||'team'}))},
-  async setVisibility(org,v){chk(await sb.from('orgs').update({visibility:v}).eq('id',org))},
+  async myOrgs(){const rows=chk(await sb.from('org_members').select('profile,role_id,marketing_user,active, orgs(id,name,sharing)').eq('user_id',session.user.id).eq('active',true));return rows.filter(r=>r.orgs).map(r=>({id:r.orgs.id,name:r.orgs.name,profile:r.profile,roleId:r.role_id||'',marketingUser:!!r.marketing_user,sharing:r.orgs.sharing||{}}))},
+  async setSharing(org,sh){chk(await sb.from('orgs').update({sharing:sh}).eq('id',org))},
+  async roles(org){return chk(await sb.from('org_roles').select('*').eq('org_id',org))},
+  async saveRole(org,r){chk(await sb.from('org_roles').upsert({org_id:org,id:r.id,name:r.name,parent_id:r.parent_id||null},{onConflict:'org_id,id'}))},
+  async deleteRole(org,id){const all=chk(await sb.from('org_roles').select('*').eq('org_id',org));const r=all.find(x=>x.id===id);if(!r)return;chk(await sb.from('org_roles').update({parent_id:r.parent_id||null}).eq('org_id',org).eq('parent_id',id));chk(await sb.from('org_members').update({role_id:null}).eq('org_id',org).eq('role_id',id));chk(await sb.from('org_roles').delete().eq('org_id',org).eq('id',id))},
+  async updateMember(org,user,patch){chk(await sb.from('org_members').update(patch).eq('org_id',org).eq('user_id',user))},
   async createOrg(name){return chk(await sb.rpc('create_org',{org_name:name,member_name:api.user().name}))},
   async renameOrg(org,name){chk(await sb.from('orgs').update({name}).eq('id',org))},
   async deleteOrg(org){chk(await sb.from('orgs').delete().eq('id',org))},
   async members(org){return chk(await sb.from('org_members').select('*').eq('org_id',org))},
   async invites(org){return chk(await sb.from('invites').select('*').eq('org_id',org))},
-  async invite(org,email,role){chk(await sb.from('invites').upsert({org_id:org,email:email.trim().toLowerCase(),role:role||'member'},{onConflict:'org_id,email'}))},
+  async invite(org,email,o){o=o||{};chk(await sb.from('invites').upsert({org_id:org,email:email.trim().toLowerCase(),profile:o.profile||'Standard User',role_id:o.role_id||null,marketing_user:!!o.marketing_user},{onConflict:'org_id,email'}))},
   async revokeInvite(org,id){chk(await sb.from('invites').delete().eq('id',id))},
-  async setRole(org,user,role){chk(await sb.from('org_members').update({role}).eq('org_id',org).eq('user_id',user).neq('role','owner'))},
-  async removeMember(org,user){chk(await sb.from('org_members').delete().eq('org_id',org).eq('user_id',user).neq('role','owner'))},
+  async removeMember(org,user){chk(await sb.from('org_members').delete().eq('org_id',org).eq('user_id',user))},
   async acceptInvites(){return chk(await sb.rpc('accept_invites',{member_name:api.user().name}))||0},
   subscribe(org,onBatch){
    let alive=true;const map={};

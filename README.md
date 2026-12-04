@@ -18,13 +18,13 @@ A multi-tenant CRM for sales, service, marketing and commerce, built for edMotio
 | **Automation** | Kickoff task and draft invoice on Closed Won, discovery task on conversion, urgent task on escalation, acknowledgement on new cases. |
 | **Analytics** | 12 reports (pipeline, forecast, sales performance, wins, top accounts, revenue by family, leads by source, cases by status/origin, article views, campaign ROI, email activity), Sales and Service dashboards, My/All filter. |
 | **Learn** | Built-in guides for sales and marketing beginners (the `docs` folder). |
-| **Setup** | Organisation name, revenue target, team, invites, roles, sample data. |
+| **Setup** | Company information, Users (profile, role, Marketing User, active), Roles (hierarchy), Profiles, Sharing Settings (Organization-Wide Defaults), sample data. |
 
 Every list has views, search, sort, bulk Change Owner / Add to Campaign / Change Stage / Delete, and CSV import. Every record has a timeline for emails, tasks, calls and meetings.
 
 ## Multi-tenancy
 
-Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Roles: owner, admin, manager, member (rep). An organisation can be Team (everyone sees everything) or Private (reps see only their own records; managers and admins see all), enforced by the database. Teammates join through email invites.
+Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Security copies Salesforce: Profiles (System Administrator, Standard User), Marketing User, a role hierarchy, and Organization-Wide Defaults per object, all enforced by the database. Teammates join through email invites.
 
 ## Run it
 
@@ -45,6 +45,7 @@ Each organisation's records are isolated by Postgres row-level security in Supab
 ```
 index.html              app shell, brand tokens
 config.js               Supabase URL + anon key (empty = demo mode)
+assets/js/access.js     Salesforce-style permission rules (shared with the database)
 assets/js/store.js      data layer: Supabase (cloud) or localStorage (demo)
 assets/js/app.js        the CRM: records, pages, flows, reports
 assets/js/seed.js       sample data for new organisations

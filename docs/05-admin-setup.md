@@ -51,32 +51,31 @@ For whoever runs the CRM for an organisation (the owner or an admin), and for wh
 ## 4. Run your organisation
 
 ### Invite your team
-1. **Setup → Invite a teammate.** Enter their work email and a role (**Member** or **Admin**). **Send invite**.
+1. **Setup → Users → Invite your team.** Enter their work email, choose a **Profile** (Standard User or System Administrator), a **Role** and, if they run campaigns, **Marketing User**. Click **Send Invitation**.
 2. The invite is saved, not emailed. Send them the CRM link and tell them to **Create account** with that exact email.
 3. When they sign in, they join automatically and appear in **Team**.
 
-### Roles
+### Profiles, roles and sharing (copied from Salesforce)
 
-| Can… | Owner | Admin | Manager | Member (rep) |
+Setup has the same three controls as Salesforce:
+
+- **Users**: each person has a **Profile** (System Administrator or Standard User), an optional **Role**, a **Marketing User** checkbox and an **Active** checkbox. Deactivate people who leave instead of deleting them, so their records keep an owner.
+- **Roles**: build the hierarchy (Add Role, Edit, Del). A role "reports to" another role. Users in a role get full access to records owned by users in roles below.
+- **Profiles**: shows exactly what each profile can do per object (Read, Create, Edit, Delete).
+- **Sharing Settings**: Organization-Wide Defaults per object, with Salesforce's options. Click **Edit**, change, **Save**.
+
+| Standard User object permissions | Read | Create | Edit | Delete |
 |---|:-:|:-:|:-:|:-:|
-| Create and edit records | ✓ | ✓ | ✓ | ✓ |
-| See every record (even in Private mode) | ✓ | ✓ | ✓ | only in Team mode |
-| See team-wide reports and dashboards | ✓ | ✓ | ✓ | only in Team mode |
-| Invite people, revoke invites | ✓ | ✓ | | |
-| Change roles, remove people | ✓ | ✓ | | |
-| Rename the organisation, set the revenue target | ✓ | ✓ | | |
-| Switch automations, choose record visibility | ✓ | ✓ | | |
-| Delete the organisation | ✓ | | | |
-| Leave the organisation | | ✓ | ✓ | ✓ |
+| Leads, Accounts, Contacts, Opportunities, Invoices, Knowledge, Tasks and Events | ✓ | ✓ | ✓ | ✓ |
+| Cases | ✓ | ✓ | ✓ | |
+| Campaigns (full rights with Marketing User) | ✓ | | | |
+| Products, Price Books, Quick Text | ✓ | | | |
 
-### Record visibility
-**Setup → Record visibility** has two settings:
-- **Team** (default): everyone in the organisation sees every record.
-- **Private:** members (reps) only see leads, accounts, contacts, opportunities, cases, campaigns, tasks, events and invoices they **own**, plus records with no owner. Managers, admins and the owner see everything. Products, price books, Knowledge, Quick Text, segments and settings stay shared.
+The database enforces all of this (`access_level` and `put_records` in `schema.sql`), so it can't be bypassed from the browser. At least one active System Administrator must always remain.
 
-The rule is enforced by the database (the `can_see` function and the `records_select` policy in `schema.sql`), not just hidden on screen. In Private mode, give each new lead an owner, because a rep can't see records owned by someone else, even ones linked to their deal.
+**Not yet copied from Salesforce:** sharing rules, manual sharing (the Sharing button on a record), public groups, queues, permission sets and field-level security.
 
-**Already ran an earlier `schema.sql`?** Run the current file again. It adds the Manager role, the visibility setting and the new policies without touching your data.
+**Upgrading:** running the current `schema.sql` again converts databases from the earlier version (owner/admin become System Administrator) without losing records.
 
 ### First-week checklist
 - [ ] Set the **quarterly revenue target** (Setup).

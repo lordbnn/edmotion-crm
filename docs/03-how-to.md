@@ -211,16 +211,41 @@ Everyone in an organisation sees the same records. What makes the work personal 
 - *Sharing out leads:* Leads → All Open Leads → tick rows → **Change Owner** to the rep.
 - *Covering for someone:* open their records from the All views; the timeline tells you exactly where things stand.
 
-**Choosing how private records are** (admins: **Setup → Record visibility**)
 
-| Setting | Reps (members) see | Managers, admins, owner see |
-|---|---|---|
-| **Team** (default) | Every record | Every record |
-| **Private** | Only records they own, plus unassigned ones (e.g. an unassigned case they can pick up) | Every record, and all team reports |
+### How access works (same as Salesforce)
 
-In Private mode a rep's Home, lists, To Do List and reports only ever contain their own work, and list pages say *Showing only records you own*. If a rep reassigns a record to someone else, it disappears from their view. Products, price books, Knowledge articles and Quick Text are always shared.
+Three settings decide what each person can see and do. An administrator sets them under **Setup**.
 
-**Roles:** Owner and Admin run the organisation (invites, roles, target, automations, visibility). **Manager** sees everything and every report but can't change settings, which fits a sales or service lead. **Member** is a rep. See Admin and setup for the full table.
+**1. Profile: what you can do with each kind of record**
+
+| Profile | Can |
+|---|---|
+| **System Administrator** | Everything: see and change every record, and use Setup (users, roles, sharing settings, automation, target). |
+| **Standard User** | Read, Create, Edit and Delete leads, accounts, contacts, opportunities, invoices, Knowledge, tasks and events. Read, Create and Edit cases (no Delete). Read only: campaigns, products, price books, Quick Text. |
+
+Tick **Marketing User** on a Standard User to let them create, edit and delete campaigns and segments.
+
+**2. Role hierarchy: whose records you inherit**
+
+Roles form a tree, for example *Sales Manager → Sales Rep*. Anyone gets full access (see, edit, reassign, delete) to records owned by people in roles **below** theirs. Managers see their team's work; reps don't see their manager's. People with no role inherit nothing.
+
+**3. Sharing Settings (Organization-Wide Defaults): the starting access to other people's records**
+
+| Setting | Others can… |
+|---|---|
+| Private | not see it (unless above the owner in the hierarchy) |
+| Public Read Only | see it |
+| Public Read/Write | see and edit it |
+| Public Read/Write/Transfer | see, edit and change its owner |
+| Public Full Access | see, edit, reassign and delete it |
+| Controlled by Parent | get the same access as the parent (a contact follows its account; an activity follows its record) |
+
+edMotion's defaults copy the Salesforce org: Lead and Case *Public Read/Write/Transfer*; Account, Opportunity, Product and Invoice *Public Read/Write*; Contact *Controlled by Parent*; Campaign *Public Full Access*; Activity *Private* (you see activities on records you can see, but only the owner can change them); Calendar *Hide Details and Add Events* (others' meetings show as "Busy"); Price Book *Use*; Quick Text *Private*; Knowledge *Public Read/Write*.
+
+Whatever the settings, the **owner** of a record always has full access, and only the owner, someone above them, or an administrator can delete it.
+
+**Example: reps see only their own deals.** Set *Opportunity* to **Private**. Each rep sees their own opportunities; the Sales Manager (role above them) sees all the reps' deals and team reports; administrators see everything.
+
 
 ---
 
