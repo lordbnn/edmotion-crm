@@ -1,0 +1,142 @@
+-- edMotion CRM database schema for Supabase.
+-- Run this once in your Supabase project: Dashboard > SQL Editor > New query > paste > Run.
+-- It is safe to run again; it only creates what is missing.
+--
+-- Multi-tenancy model
+--   orgs         one row per organisation (tenant)
+--   org_members  who belongs to which org, with a role: owner, admin or member
+--   invites      pending invitations by email; accepted automatically when that email signs in
+--   records      every CRM record (lead, account, opportunity, case ...) as JSON, tagged with org_id
+-- Row-level security makes sure a signed-in user can only see and change rows of orgs they belong to.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.orgs (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (length(name) between 1 and 120),
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.org_members (
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member' check (role in ('owner','admin','member')),
+  display_name text,
+  email text,
+  joined_at timestamptz not null default now(),
+  primary key (org_id, user_id)
+);
+create index if not exists org_members_user_idx on public.org_members(user_id);
+
+create table if not exists public.invites (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  email text not null,
+  role text not null default 'member' check (role in ('admin','member')),
+  invited_by uuid default auth.uid(),
+  created_at timestamptz not null default now(),
+  unique (org_id, email)
+);
+
+create table if not exists public.records (
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  coll text not null,
+  id text not null,
+  data jsonb not null default '{}'::jsonb,
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (org_id, coll, id)
+);
+create index if not exists records_org_idx on public.records(org_id) where not deleted;
+
+create or replace function public.touch_record() returns trigger language plpgsql as $$
+begin new.updated_at := now(); new.updated_by := auth.uid(); return new; end $$;
+drop trigger if exists records_touch on public.records;
+create trigger records_touch before insert or update on public.records for each row execute function public.touch_record();
+
+-- Helpers (security definer so policies can call them without recursion)
+create or replace function public.is_member(o uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from org_members where org_id = o and user_id = auth.uid()) $$;
+
+create or replace function public.is_admin(o uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and role in ('owner','admin')) $$;
+
+-- Create an organisation and make the caller its owner
+create or replace function public.create_org(org_name text, member_name text default null) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare new_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  insert into orgs(name, created_by) values (org_name, auth.uid()) returning id into new_id;
+  insert into org_members(org_id, user_id, role, display_name, email)
+    values (new_id, auth.uid(), 'owner', member_name, (select email from auth.users where id = auth.uid()));
+  return new_id;
+end $$;
+
+-- Accept every pending invite for the caller's email
+create or replace function public.accept_invites(member_name text default null) returns integer
+language plpgsql security definer set search_path = public as $$
+declare my_email text; n integer := 0; inv record;
+begin
+  select lower(email) into my_email from auth.users where id = auth.uid();
+  if my_email is null then return 0; end if;
+  for inv in select * from invites where lower(email) = my_email loop
+    insert into org_members(org_id, user_id, role, display_name, email)
+      values (inv.org_id, auth.uid(), inv.role, member_name, my_email)
+      on conflict (org_id, user_id) do nothing;
+    delete from invites where id = inv.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+alter table public.orgs enable row level security;
+alter table public.org_members enable row level security;
+alter table public.invites enable row level security;
+alter table public.records enable row level security;
+
+drop policy if exists orgs_select on public.orgs;
+create policy orgs_select on public.orgs for select using (is_member(id));
+drop policy if exists orgs_update on public.orgs;
+create policy orgs_update on public.orgs for update using (is_admin(id));
+drop policy if exists orgs_delete on public.orgs;
+create policy orgs_delete on public.orgs for delete using (exists (select 1 from public.org_members m where m.org_id = orgs.id and m.user_id = auth.uid() and m.role = 'owner'));
+
+drop policy if exists members_select on public.org_members;
+create policy members_select on public.org_members for select using (is_member(org_id));
+drop policy if exists members_update on public.org_members;
+create policy members_update on public.org_members for update using (is_admin(org_id) or user_id = auth.uid());
+drop policy if exists members_delete on public.org_members;
+create policy members_delete on public.org_members for delete using ((is_admin(org_id) or user_id = auth.uid()) and role <> 'owner');
+
+drop policy if exists invites_select on public.invites;
+create policy invites_select on public.invites for select using (is_admin(org_id));
+drop policy if exists invites_insert on public.invites;
+create policy invites_insert on public.invites for insert with check (is_admin(org_id));
+drop policy if exists invites_update on public.invites;
+create policy invites_update on public.invites for update using (is_admin(org_id));
+drop policy if exists invites_delete on public.invites;
+create policy invites_delete on public.invites for delete using (is_admin(org_id));
+
+drop policy if exists records_all on public.records;
+create policy records_all on public.records for all using (is_member(org_id)) with check (is_member(org_id));
+
+-- A member may only change their own display name, not their role
+create or replace function public.guard_role() returns trigger language plpgsql as $$
+begin
+  if new.role <> old.role and not is_admin(old.org_id) then raise exception 'Only admins can change roles'; end if;
+  if old.role = 'owner' and new.role <> 'owner' then raise exception 'The owner role cannot be changed'; end if;
+  if new.role = 'owner' and old.role <> 'owner' then raise exception 'There is only one owner'; end if;
+  return new;
+end $$;
+drop trigger if exists members_guard on public.org_members;
+create trigger members_guard before update on public.org_members for each row execute function public.guard_role();
+
+-- Live updates for records
+do $$ begin
+  alter publication supabase_realtime add table public.records;
+exception when duplicate_object then null; end $$;

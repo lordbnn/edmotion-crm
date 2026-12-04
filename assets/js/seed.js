@@ -1,0 +1,51 @@
+/* Sample data for a new organisation. Every record is marked sample:true so "Clear sample data" removes it.
+   Dates are relative to today so the demo always looks current. */
+window.EDM_SEED=function(ME){
+ const T='sample-tola',C='sample-chidi',out=[];
+ const pad=n=>String(n).padStart(2,'0');
+ const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+ const dt=(n,h='09:00')=>d(n)+'T'+h;
+ const add=(c,id,o,cr=dt(-30))=>out.push([c,id,Object.assign({},o,{sample:true,createdAt:o.createdAt||cr,updatedAt:cr,createdBy:ME,updatedBy:ME})]);
+ out.push(['settings','main',{target:50000000,autoWonTask:true,autoWonInvoice:false,autoConvertTask:true,autoEscTask:true,autoCaseAck:false}]);
+ add('member',T,{label:'Tola (sample)'});add('member',C,{label:'Chidi (sample)'});
+ const P=[['p1','Data Analytics Team Programme','DA-TEAM','Corporate Training',350000,'Excel to Power BI, price per seat'],['p2','Data Storytelling Programme','DS-TEAM','Corporate Training',280000,'Price per seat'],['p3','SQL for Teams','SQL-TEAM','Corporate Training',220000,'Price per seat'],['p4','Platform Access (annual)','ACC-ANN','Access Fees',120000,'Per learner per year'],['p5','Partnership Licence','PART-LIC','Partnerships',2500000,'Annual co-delivery licence'],['p6','Team Diagnostic','DIAG','Others',150000,'Skills-gap diagnostic per team']];
+ P.forEach(p=>add('product',p[0],{name:p[1],code:p[2],family:p[3],active:true,description:p[5]}));
+ add('pricebook','pb1',{name:'Standard Price Book',active:true,isStandard:true,description:'List prices in Naira',entries:P.map(p=>({productId:p[0],price:p[4],active:true}))});
+ const pr=Object.fromEntries(P.map(p=>[p[0],p]));
+ const L=(pid,q)=>({id:'ln'+pid+q,productId:pid,name:pr[pid][1],qty:q,price:pr[pid][4],date:'',desc:''});
+ [['a1','Kestrel Microfinance Bank','Customer','Banking',ME],['a2','Orinda Health HMO','Prospect','Healthcare',ME],['a3','Lagoon Freight Logistics','Prospect','Logistics',C],['a4','Bluepalm Insurance','Customer','Insurance',ME],['a5','Tradewind FMCG Distributors','Customer','Consumer Goods',C],['a6','Paygate Africa','Prospect','Fintech',ME],['a7','Unity Data Academy','Partner','Education',ME]]
+  .forEach(([i,n,t,ind,o])=>add('account',i,{name:n,type:t,industry:ind,owner:o,billingAddress:'Lagos, Nigeria',phone:'',website:''}));
+ [['c1','Ngozi','Eze','a1','Head of L&D'],['c2','Femi','Adeyemi','a2','COO'],['c3','Halima','Sani','a2','HR Business Partner'],['c4','Kunle','Bakare','a3','Head of Operations'],['c5','Amaka','Nwosu','a4','Chief People Officer'],['c6','Segun','Olatunji','a5','Head of Data'],['c7','Zainab','Musa','a6','Head of Finance'],['c8','Tobi','Alade','a7','Partnerships Director']]
+  .forEach(([i,f,l,a,t])=>add('contact',i,{firstName:f,lastName:l,accountId:a,title:t,email:(f+'.'+l).toLowerCase()+'@example.com',owner:ME,emailConsent:'Opted In',leadSource:'Cold Email'}));
+ const PROB={Qualify:10,'Meet & Present':25,Propose:50,Negotiate:75,'Closed Won':100,'Closed Lost':0};
+ const opp=(i,n,a,st,close,lines,own,c,src,amt,lost,cr)=>{const tot=lines.length?lines.reduce((s,x)=>s+x.qty*x.price,0):amt;add('opp',i,{name:n,accountId:a,stage:st,closeDate:close,probability:PROB[st],forecastCategory:st==='Closed Won'?'Closed':st==='Closed Lost'?'Omitted':'Pipeline',amount:tot,lines,pricebookId:lines.length?'pb1':'',owner:own,type:'New Business',leadSource:src,lostReason:lost||'',nextStep:'',roles:[{contactId:c,role:'Decision Maker',primary:true}],history:[{stage:'Qualify',amount:tot,on:cr||dt(-30),by:own},...(st!=='Qualify'?[{stage:st,amount:tot,on:dt(-5),by:own}]:[])],campaignId:src==='Cold Email'?'cp1':''},cr||dt(-30))};
+ opp('o1','Kestrel MFB - Data Analytics for credit team','a1','Closed Won',d(-20),[L('p1',20),L('p4',20)],ME,'c1','Cold Email',0,'',dt(-60));
+ opp('o2','Orinda Health - Data Storytelling for managers','a2','Negotiate',d(15),[L('p2',30)],ME,'c2','Partner Referral');
+ opp('o3','Lagoon Freight - Excel to Power BI for ops','a3','Meet & Present',d(45),[L('p6',1),L('p1',12)],C,'c4','Diagnostic Form');
+ opp('o4','Bluepalm Insurance - Analytics academy','a4','Closed Won',d(-10),[L('p1',25),L('p4',40)],ME,'c5','Cold Email',0,'',dt(-50));
+ opp('o5','Tradewind - SQL for teams','a5','Closed Won',d(-12),[L('p3',15)],C,'c6','LinkedIn',0,'',dt(-45));
+ opp('o6','Paygate Africa - AI for analysts','a6','Closed Lost',d(-6),[],ME,'c7','Event',2600000,'Chose in-house training');
+ opp('o7','Unity Data Academy - Partnership licence','a7','Closed Won',d(-4),[L('p5',2)],ME,'c8','Partner Referral',0,'',dt(-25));
+ opp('o8','Tradewind - Data Storytelling phase 2','a5','Propose',d(27),[L('p2',15)],C,'c6','Partner Referral');
+ opp('o9','Bluepalm Insurance - Power BI for claims','a4','Qualify',d(100),[],ME,'c5','Partner Referral',5000000);
+ [['l1','Tunde','Okafor','Crestline Pensions','Head of Analytics','New','Cold Email','Hot',T],['l2','Bisi','Lawal','Mainland Pharma Distribution','HR Manager','Contacted','Cold Email','Warm',T],['l3','Emeka','Obi','Harbourline Insurance','L&D Lead','Contacted','Cold Email','Warm',T],['l4','Kemi','Ajayi','Quickcart Logistics','COO','Nurturing','LinkedIn','Cold',C],['l5','Ibrahim','Yusuf','Arrow Microfinance Bank','Head of Credit','New','Partner Referral','Warm',ME],['l6','Chinedu','Okeke','Nairapoint Fintech','Data Lead','Contacted','Diagnostic Form','Hot',ME],['l7','Funmi','Adebayo','Greenvale HMO','Head of People','Unqualified','Cold Email','Cold',T]]
+  .forEach(([i,f,l,co,t,s,src,r,o])=>add('lead',i,{firstName:f,lastName:l,company:co,title:t,status:s,leadSource:src,rating:r,owner:o,email:(f+'.'+l).toLowerCase()+'@example.com',phone:'',employees:250}));
+ add('campaign','cp1',{name:'Q4 Cold Email: Banks and Insurers',type:'Cold Outreach',status:'In Progress',active:true,startDate:d(-60),endDate:d(30),budgetedCost:500000,actualCost:350000,expectedRevenue:15000000,owner:ME,description:'Four-touch email sequence to L&D and data leads.',members:[{kind:'lead',id:'l1',status:'Sent',added:d(-14)},{kind:'lead',id:'l2',status:'Responded',added:d(-14)},{kind:'lead',id:'l3',status:'Sent',added:d(-14)},{kind:'contact',id:'c1',status:'Responded',added:d(-60)},{kind:'contact',id:'c5',status:'Responded',added:d(-60)}]});
+ add('segment','sg1',{name:'Hot leads not yet converted',target:'Leads',description:'',rules:[{field:'rating',op:'equals',value:'Hot'},{field:'status',op:'not equal to',value:'Converted'}]});
+ add('article','k1',{title:'How to reset your edMotion login',urlName:'reset-login',body:'1. Go to the sign-in page and click Forgot password.\n2. Enter the work email your company registered.\n3. Check spam if the email does not arrive in 5 minutes.\nStill stuck? Reply to this case and we will reset it manually.',status:'Published',category:'Access',visibleInternal:true,visibleCustomer:true,number:'000001000',version:1,views:14,up:5,down:0});
+ add('article','k2',{title:'Rescheduling a live training session',urlName:'reschedule-session',body:'Sessions can be moved once, with 48 hours notice. Send the new preferred dates and the number of learners affected.',status:'Published',category:'Scheduling',visibleInternal:true,visibleCustomer:true,number:'000001001',version:1,views:6,up:2,down:0});
+ add('article','k3',{title:'Getting your completion certificate',urlName:'certificate',body:'Certificates are issued within 5 working days after the final project is approved.',status:'Published',category:'Certificate',visibleInternal:true,visibleCustomer:true,number:'000001002',version:1,views:3,up:1,down:0});
+ add('case','cs1',{number:'00001001',status:'New',priority:'High',origin:'Email',owner:ME,reason:'Access / login',contactId:'c5',accountId:'a4',subject:'Learners cannot login to the platform',description:'Six learners on the claims team get an error at sign in.',articles:[],comments:[]},dt(-1));
+ add('case','cs2',{number:'00001002',status:'Working',priority:'Medium',origin:'Email',owner:C,reason:'Scheduling',contactId:'c6',accountId:'a5',subject:'Move session 3 to next week',description:'',articles:['k2'],comments:[]},dt(-2));
+ add('case','cs3',{number:'00001003',status:'Closed',priority:'Low',origin:'Web',owner:ME,reason:'Certificate',contactId:'c1',accountId:'a1',subject:'When do certificates arrive?',description:'',articles:['k3'],comments:[{text:'Shared the certificate article; confirmed 5 working days.',by:ME,at:dt(-9,'12:00'),internal:true}],closedAt:dt(-9,'12:00')},dt(-10));
+ add('quicktext','q1',{name:'Greeting',category:'Greetings',message:'Hi, thanks for reaching out to edMotion support.'});
+ add('quicktext','q2',{name:'Closing',category:'Closings',message:'Let us know if anything else comes up. The edMotion team'});
+ const il=ls=>ls.map(x=>({name:x.name,qty:x.qty,price:x.price}));
+ add('invoice','i1',{number:'INV-0001',accountId:'a1',oppId:'o1',status:'Paid',invoiceDate:d(-19),dueDate:d(-5),lines:il([L('p1',20),L('p4',20)]),notes:''});
+ add('invoice','i2',{number:'INV-0002',accountId:'a4',oppId:'o4',status:'Posted',invoiceDate:d(-9),dueDate:d(5),lines:il([L('p1',25),L('p4',40)]),notes:''});
+ [['t1','Send revised pricing to Femi','Email',0,'Not Started','High',ME,'opp:o2','a2'],['t2','Review diagnostic results with Kunle','Call',1,'Not Started','Normal',C,'opp:o3','a3'],['t3','Day 3 follow-up','Email',-2,'Not Started','Normal',T,'lead:l2',''],['t4','First email: hiring trigger','Email',0,'Not Started','Normal',T,'lead:l1',''],['t5','Discovery call with Chinedu','Call',4,'Not Started','Normal',ME,'lead:l6',''],['t6','Kickoff call with Bluepalm','Call',-8,'Completed','High',ME,'opp:o4','a4'],['t7','Call with Ngozi Eze','Call',-35,'Completed','Normal',ME,'opp:o1','a1']]
+  .forEach(([i,s,ty,dd,st,p,o,rel,acct])=>add('task',i,Object.assign({subject:s,type:ty,due:d(dd),status:st,priority:p,owner:o,rel,acct,comments:''},st==='Completed'?{doneAt:d(dd)+'T15:00'}:{})));
+ add('event','e1',{subject:'Orinda Health: proposal review',start:dt(5,'11:00'),end:dt(5,'12:00'),location:'Google Meet',owner:ME,rel:'opp:o2',acct:'a2',description:''});
+ add('event','e2',{subject:'Tradewind storytelling demo',start:dt(7,'14:00'),end:dt(7,'15:00'),location:'Ikeja office',owner:C,rel:'opp:o8',acct:'a5',description:''});
+ return out;
+};

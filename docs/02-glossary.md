@@ -1,0 +1,316 @@
+# Glossary: every term explained
+
+Each term has a plain-English meaning, an **edMotion example**, and **where you find it** in the app. Terms are grouped by area, in the order a customer meets them.
+
+> Tip: use your browser's find (Ctrl+F or Cmd+F) to jump to a word.
+
+---
+
+## 1. The core records
+
+### Lead
+**Meaning:** a person who *might* become a customer, but we have not yet checked whether they are a good fit. A lead is a person plus their company name, kept together on one record.
+**Example:** Tunde Okafor, Head of Analytics at Crestline Pensions, replied to our cold email.
+**Where:** Sales → Leads, Marketing → Leads.
+
+### Lead Status
+**Meaning:** how far we have got with a lead. edMotion uses five statuses:
+
+| Status | Means | What you do |
+|---|---|---|
+| **New** | Nobody has contacted them yet. | Research the company, then send the first email or call. |
+| **Contacted** | We have reached out. | Follow up on day 3, 7 and 14. Log every touch. |
+| **Nurturing** | Interested, but not ready now (no budget, wrong timing). | Agree when to come back; create a follow-up task. Share useful content. |
+| **Unqualified** | Not a fit. | Write why in the Description, so nobody re-works it blindly. |
+| **Converted** | Qualified and turned into an account, contact and opportunity. | Work the opportunity from now on. |
+
+### Qualify / Qualification
+**Meaning:** checking whether a lead or deal is worth our time. A common checklist is **BANT**: **B**udget (can they pay?), **A**uthority (are we talking to someone who decides?), **N**eed (do they have the problem we solve?), **T**iming (when do they want to start?).
+**Example:** Kemi at Quickcart has the need and authority, but the training budget is frozen until Q2. Status: *Nurturing*.
+
+### Convert (a lead)
+**Meaning:** the moment a lead becomes "real". One click creates up to three linked records: an **account** (the company), a **contact** (the person) and an **opportunity** (the deal). The lead's activity history moves to the new contact. The lead is then marked *Converted* and is read-only history.
+**Where:** the **Convert** button on a lead, or the last step of the lead path.
+**Tip:** if the company already exists as an account, choose **Choose Existing Account** in the convert window, so you don't create a duplicate.
+
+### Account
+**Meaning:** a company or organisation we do business with, or hope to. Accounts hold everything: contacts, opportunities, cases, invoices, activity.
+**Example:** Bluepalm Insurance.
+**Account Type:** *Prospect* (no deal won yet), *Customer* (has bought), *Partner* (works with us, for example co-delivers training), *Other*.
+**Parent Account:** used when one company owns another (a group and its subsidiaries).
+**Where:** Accounts workspace, Sales → Accounts.
+
+### Contact
+**Meaning:** a person who works at an account. Unlike a lead, a contact is already connected to a company we know.
+**Example:** Amaka Nwosu, Chief People Officer at Bluepalm Insurance.
+**Email Consent:** whether the person agreed to receive marketing emails: *Opted In*, *Opted Out*, *Not Seen*. Respect *Opted Out* always.
+**Where:** Contacts workspace, Sales → Contacts.
+
+### Opportunity (also "deal")
+**Meaning:** a possible sale, with an amount and an expected close date. One account can have many opportunities over time.
+**Example:** "Orinda Health – Data Storytelling for managers", ₦8,400,000, expected to close 19 December.
+**Where:** Sales → Opportunities.
+
+### Owner
+**Meaning:** the one person responsible for a record. "My Leads", "My Opportunities" and the To Do List are based on owner. Change it with **Change Owner**.
+
+---
+
+## 2. Selling: the pipeline
+
+### Pipeline
+**Meaning:** all open opportunities, grouped by stage. Think of a pipe: deals enter on the left and flow towards *Closed*. The total amount of open deals is the **pipeline value**.
+**Where:** Sales → Opportunities (switch to **Kanban view** to see it as columns), Home, Analytics → My Pipeline.
+
+### Stage
+**Meaning:** the step a deal has reached. edMotion's stages, with what each means:
+
+| Stage | Probability | Forecast Category | What has happened |
+|---|---|---|---|
+| **Qualify** | 10% | Pipeline | We are checking fit: need, budget, timing, decision makers. |
+| **Meet & Present** | 25% | Pipeline | We presented how edMotion solves their problem (often after the team diagnostic). |
+| **Propose** | 50% | Pipeline | A written proposal with products, seats and price has been sent. |
+| **Negotiate** | 75% | Pipeline | Discussing price, terms, dates; answering objections. |
+| **Closed Won** | 100% | Closed | They said yes. This is revenue. |
+| **Closed Lost** | 0% | Omitted | They said no or went silent for good. A loss reason is required. |
+
+### Path
+**Meaning:** the row of arrow-shaped steps at the top of a lead, opportunity or case. Green ticks are done, the highlighted step is current. Click a step to see its guidance; click **Mark Stage as Complete** to move forward, or **Mark as Current Stage** to jump.
+
+### Guidance for Success
+**Meaning:** the coaching text beside the path: questions to answer and actions to take at this step. Read it every time you move a stage.
+
+### Key Fields
+**Meaning:** the most important fields for this step, shown beside the guidance so you keep them up to date (for example Amount, Close Date and Next Step on a deal).
+
+### Probability
+**Meaning:** how likely the deal is to close, as a percentage. It is set automatically from the stage (see the table), and you may adjust it.
+
+### Amount
+**Meaning:** the value of the deal in Naira. If the deal has products, the amount is calculated from them (quantity × sales price, added up). If not, type it in.
+
+### Close Date
+**Meaning:** when you honestly expect the customer to decide. Not a wish. Update it whenever it changes. When a deal closes, the close date becomes the actual date.
+
+### Next Step
+**Meaning:** a short note of the very next action, for example "Send revised pricing for 40 seats". Every open deal should have one.
+
+### Forecast and Forecast Category
+**Meaning:** a **forecast** is our best guess of how much revenue we will win in a period (usually this quarter). Each deal has a **forecast category**:
+- **Pipeline:** early, uncertain.
+- **Best Case:** could close this period if things go well.
+- **Commit:** we are confident it will close this period.
+- **Closed:** won.
+- **Omitted:** lost; left out of the forecast.
+**Where:** Analytics → My Forecast.
+
+### Weighted pipeline
+**Meaning:** each open deal's amount multiplied by its probability, then added up. It gives a more realistic number than the raw pipeline.
+**Example:** a ₦8,400,000 deal at 75% counts as ₦6,300,000; a ₦5,000,000 deal at 10% counts as ₦500,000.
+
+### Quota / Target
+**Meaning:** the revenue the team aims to win in a period. The Home gauge shows *Closed Won this quarter ÷ quarterly target*. Admins set it in **Setup**.
+
+### Win rate
+**Meaning:** of the deals we closed (won + lost), the share we won. 4 won and 1 lost = 80%.
+
+### Sales cycle / Average age
+**Meaning:** how many days it takes from creating a deal to closing it. Shorter is usually better. **Where:** Analytics → My Sales Performance.
+
+### Closed Lost and Loss Reason
+**Meaning:** a deal we did not win. The **loss reason** (Price, Chose a competitor, Chose in-house training, No budget, No decision / timing, Other) teaches us what to fix. It is required.
+
+### Contact Roles
+**Meaning:** who plays which part in a deal. Most training deals involve several people:
+- **Decision Maker:** signs off. **Economic Buyer:** controls the budget. **Evaluator:** compares options.
+- **Technical Buyer:** checks the details. **Influencer:** shapes opinion. **Business User:** will take the training.
+One contact can be marked **Primary**; emails from the deal go to them by default.
+**Where:** the Contact Roles list on an opportunity.
+
+### Kanban view
+**Meaning:** opportunities shown as cards in stage columns. Drag a card to another column to change its stage.
+
+---
+
+## 3. Products and pricing
+
+### Product
+**Meaning:** something we sell. edMotion's products include the Data Analytics Team Programme (per seat), Data Storytelling Programme, SQL for Teams, Platform Access (annual), Partnership Licence and the Team Diagnostic.
+**Product Family:** the category used for revenue reports: *Corporate Training*, *Access Fees*, *Partnerships*, *Others*.
+**Product Code:** a short unique code, for example DA-TEAM.
+**Where:** Sales → Products, Commerce → Products.
+
+### Price Book
+**Meaning:** a list of products with their prices. The **Standard Price Book** holds the normal list prices. You can create others, for example a "Partner" price book with discounted prices. A deal uses one price book.
+**List Price:** the normal price in a price book. **Sales Price:** the price agreed on this deal (you may discount it).
+**Where:** Sales → Price Books.
+
+### Products on an opportunity (line items)
+**Meaning:** the products, quantities and prices on one deal. They set the deal's amount automatically.
+**Example:** 25 seats × ₦350,000 + 40 Platform Access × ₦120,000 = ₦13,550,000.
+
+---
+
+## 4. Activities: the work you do
+
+### Activity
+**Meaning:** anything you do with a customer: an email, a call, a task or a meeting (event). Activities live on the **timeline** of the record they relate to.
+
+### Task
+**Meaning:** a to-do with a due date and an owner. Types: Call, Email, Meeting, Task. Status: Not Started, In Progress, Completed. Tick the box to complete it.
+
+### Event
+**Meaning:** a meeting with a start and end time. It appears on the **Calendar**.
+
+### Log a Call
+**Meaning:** record a call that already happened, with notes on what was discussed.
+
+### Email (from a record)
+**Meaning:** write an email on the record. The CRM logs it to the timeline and opens your email app to actually send it. (Sending straight from the CRM needs an email-service connection, which is not set up.)
+
+### Quick Text
+**Meaning:** saved snippets you insert into emails (greetings, common answers, sign-offs) so replies are fast and consistent.
+**Where:** Service → Quick Text.
+
+### Timeline (Activity history)
+**Meaning:** the middle column of a record. *Upcoming & Overdue* shows what is due; below that, past activity grouped by month.
+
+### Overdue
+**Meaning:** a task whose due date has passed and is not completed. Shown in red.
+
+---
+
+## 5. Marketing
+
+### Campaign
+**Meaning:** an organised marketing effort with a goal, a budget and dates: a cold-email sequence, a webinar, an event, a referral programme.
+**Fields:** Type, Status (Planned, In Progress, Completed, Aborted), Start/End Date, **Budgeted Cost**, **Actual Cost**, **Expected Revenue**.
+**Where:** Marketing → Campaigns.
+
+### Campaign Member and Member Status
+**Meaning:** a lead or contact added to a campaign. **Sent** means they received it; **Responded** means they replied, registered or clicked.
+
+### Response rate
+**Meaning:** Responded ÷ all members. 3 responses from 5 members = 60%.
+
+### Primary Campaign Source
+**Meaning:** the campaign that brought in a deal. Set automatically when a lead from a campaign is converted. It is how we know which marketing made money.
+
+### ROI (Return on Investment)
+**Meaning:** how much a campaign earned compared with what it cost: (Won revenue − Actual cost) ÷ Actual cost.
+**Example:** a campaign cost ₦350,000 and brought ₦22,950,000 in won deals. ROI = (22,950,000 − 350,000) ÷ 350,000 ≈ 6,457%.
+**Where:** Marketing → Home, Analytics → Campaign ROI.
+
+### Segment
+**Meaning:** a saved group of leads or contacts that match rules, for example "Rating equals Hot AND Status not equal to Converted". The member list updates by itself as records change. Use **Add All to Campaign** to target the segment.
+
+### Lead Source
+**Meaning:** where a lead came from: Web, Phone Inquiry, Partner Referral, Purchased List, Cold Email, Diagnostic Form, LinkedIn, Event, Other. Analytics → Leads by Source shows which sources convert best.
+
+### Rating
+**Meaning:** a quick gut-feel score for a lead: *Hot*, *Warm*, *Cold*.
+
+### People Score
+**Meaning:** an automatic 0–100 score on each lead that rewards complete, promising leads: email (20), phone (15), title (15), rating (Hot 30, Warm 15) and 100+ employees (20). Work high scores first.
+
+### Conversion rate
+**Meaning:** converted leads ÷ all leads.
+
+### Nurturing
+**Meaning:** staying helpful to someone who is not ready to buy (sharing content, checking in) until they are.
+
+### Cold email / sequence / touch
+**Meaning:** a **cold email** goes to someone who does not know us yet. A **sequence** is a planned series of emails (for example day 0, 3, 7, 14). Each email or call is a **touch**.
+
+---
+
+## 6. Service
+
+### Case
+**Meaning:** a customer's question or problem that we must solve. Each has an automatic **Case Number** (00001001…).
+**Where:** Service → Cases.
+
+### Case Status
+
+| Status | Means |
+|---|---|
+| **New** | Nobody has started. The customer is waiting. |
+| **Working** | Someone owns it and is solving it. |
+| **Waiting on Customer** | We need something from the customer. Follow up in 1–2 days. |
+| **Escalated** | Urgent or stuck; a senior person is involved. An urgent task is created automatically. |
+| **Closed** | Solved. Internal comments record how. |
+
+### Priority
+**Meaning:** how urgent a case is: High, Medium, Low.
+
+### Case Origin
+**Meaning:** how the case came in: Email, Phone, Web, WhatsApp.
+
+### Case Reason
+**Meaning:** what the case was about (Access / login, Billing, Programme content, Scheduling, Certificate, Other). Used to spot recurring problems.
+
+### Case Comment (internal / public)
+**Meaning:** a note on the case. **Internal** comments are for the team only.
+
+### Escalation
+**Meaning:** moving a case to a higher level of attention because it is urgent, overdue or beyond the current owner.
+
+### Knowledge (Knowledge article)
+**Meaning:** a written answer to a common question, for example "How to reset your edMotion login". Agents search Knowledge from a case, **attach** the article and **insert** it into the reply email.
+**Publication Status:** *Draft* (being written), *Published* (searchable by agents), *Archived* (retired).
+**Article Number, Version, Views, 👍 / 👎:** tracking how often an article is used and whether it helped.
+**Where:** Service → Knowledge.
+
+---
+
+## 7. Commerce
+
+### Invoice
+**Meaning:** a bill sent to a customer. Create one from a won opportunity (**Create New Invoice**): its lines are copied from the deal's products.
+**Status:** *Draft* (being prepared), *Posted* (sent to the customer, awaiting payment), *Paid*, *Cancelled*.
+**Due Date:** when payment is expected (default 14 days).
+**Where:** Commerce → Invoices, Sales → Invoices.
+
+---
+
+## 8. Reports and analytics
+
+### Report
+**Meaning:** a table of records with totals, grouped, often with a chart. Examples: My Pipeline, My Forecast, My Sales Performance, Revenue by Product Family, Leads by Source, Cases by Status, Campaign ROI.
+
+### Dashboard
+**Meaning:** several reports on one page for a quick overview: the **Sales Dashboard** and **Service Dashboard**.
+
+### My records / All records
+**Meaning:** the filter in Analytics. *My records* only counts records you own.
+
+### KPI (Key Performance Indicator)
+**Meaning:** a number that shows whether we are on track: revenue won, win rate, pipeline value, response rate, average time to close a case.
+
+---
+
+## 9. Working with lists and records
+
+| Term | Meaning |
+|---|---|
+| **List view** | A saved filter of a list, for example *All Open Leads* or *Closing This Month*. |
+| **Recently Viewed** | Records you opened recently on this device. |
+| **Related list** | A list on a record page of records linked to it (an account's contacts, deals, cases). |
+| **Import** | Add many records at once from a CSV file (a spreadsheet saved as CSV). The first row must hold column names that match field names, for example *First Name, Last Name, Company, Email*. |
+| **Mass action** | Tick several rows, then Change Owner, Add to Campaign, Change Stage or Delete. |
+| **Duplicate** | Two records for the same person or company. Avoid by searching first. |
+| **Sample data** | Made-up records marked *sample*. Remove them all with **Clear sample data**. |
+
+---
+
+## 10. The system itself
+
+| Term | Meaning |
+|---|---|
+| **Organisation (tenant)** | Your company's private space in the CRM. Records in one organisation are invisible to every other organisation. One person can belong to several organisations and switch between them at the top. |
+| **Multi-tenant** | One CRM serving many separate organisations, each with its own data. |
+| **Owner / Admin / Member** | Roles in an organisation. The **owner** created it and can delete it. **Admins** can invite people, change roles, rename the organisation, set the target and switch automations. **Members** work with records. Everyone in an organisation can see and edit its records. |
+| **Invite** | An admin adds a teammate's email. When that person signs up or signs in with that email, they join automatically. |
+| **Automation** | Rules that run when records change: create a kickoff task when a deal is won, a draft invoice when a deal is won, a discovery-call task when a lead is converted, an urgent task when a case is escalated, an acknowledgement task when a case is created. Admins switch them on and off in **Automation**. |
+| **Demo mode** | Running without a cloud database. Data stays in your browser only. Good for trying; not for real work. |
+| **Supabase** | The cloud database service that stores the organisation's data when the CRM is connected. |
