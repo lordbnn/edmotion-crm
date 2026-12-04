@@ -41,8 +41,8 @@ window.EDM_SEED=function(ME){
  add('quicktext','q1',{name:'Greeting',category:'Greetings',message:'Hi, thanks for reaching out to edMotion support.'});
  add('quicktext','q2',{name:'Closing',category:'Closings',message:'Let us know if anything else comes up. The edMotion team'});
  const il=ls=>ls.map(x=>({name:x.name,qty:x.qty,price:x.price}));
- add('invoice','i1',{number:'INV-0001',accountId:'a1',oppId:'o1',status:'Paid',invoiceDate:d(-19),dueDate:d(-5),lines:il([L('p1',20),L('p4',20)]),notes:''});
- add('invoice','i2',{number:'INV-0002',accountId:'a4',oppId:'o4',status:'Posted',invoiceDate:d(-9),dueDate:d(5),lines:il([L('p1',25),L('p4',40)]),notes:''});
+ add('invoice','i1',{owner:ME,number:'INV-0001',accountId:'a1',oppId:'o1',status:'Paid',invoiceDate:d(-19),dueDate:d(-5),lines:il([L('p1',20),L('p4',20)]),notes:''});
+ add('invoice','i2',{owner:ME,number:'INV-0002',accountId:'a4',oppId:'o4',status:'Posted',invoiceDate:d(-9),dueDate:d(5),lines:il([L('p1',25),L('p4',40)]),notes:''});
  [['t1','Send revised pricing to Femi','Email',0,'Not Started','High',ME,'opp:o2','a2'],['t2','Review diagnostic results with Kunle','Call',1,'Not Started','Normal',C,'opp:o3','a3'],['t3','Day 3 follow-up','Email',-2,'Not Started','Normal',T,'lead:l2',''],['t4','First email: hiring trigger','Email',0,'Not Started','Normal',T,'lead:l1',''],['t5','Discovery call with Chinedu','Call',4,'Not Started','Normal',ME,'lead:l6',''],['t6','Kickoff call with Bluepalm','Call',-8,'Completed','High',ME,'opp:o4','a4'],['t7','Call with Ngozi Eze','Call',-35,'Completed','Normal',ME,'opp:o1','a1']]
   .forEach(([i,s,ty,dd,st,p,o,rel,acct])=>add('task',i,Object.assign({subject:s,type:ty,due:d(dd),status:st,priority:p,owner:o,rel,acct,comments:''},st==='Completed'?{doneAt:d(dd)+'T15:00'}:{})));
  add('event','e1',{subject:'Orinda Health: proposal review',start:dt(5,'11:00'),end:dt(5,'12:00'),location:'Google Meet',owner:ME,rel:'opp:o2',acct:'a2',description:''});

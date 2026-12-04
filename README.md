@@ -24,7 +24,7 @@ Every list has views, search, sort, bulk Change Owner / Add to Campaign / Change
 
 ## Multi-tenancy
 
-Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Roles: owner, admin, member. Teammates join through email invites.
+Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Roles: owner, admin, manager, member (rep). An organisation can be Team (everyone sees everything) or Private (reps see only their own records; managers and admins see all), enforced by the database. Teammates join through email invites.
 
 ## Run it
 

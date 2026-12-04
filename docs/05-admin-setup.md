@@ -57,15 +57,26 @@ For whoever runs the CRM for an organisation (the owner or an admin), and for wh
 
 ### Roles
 
-| Can… | Owner | Admin | Member |
-|---|:-:|:-:|:-:|
-| See, create, edit and delete records | ✓ | ✓ | ✓ |
-| Invite people, revoke invites | ✓ | ✓ | |
-| Change roles, remove people | ✓ | ✓ | |
-| Rename the organisation, set the revenue target | ✓ | ✓ | |
-| Switch automations on and off | ✓ | ✓ | |
-| Delete the organisation | ✓ | | |
-| Leave the organisation | | ✓ | ✓ |
+| Can… | Owner | Admin | Manager | Member (rep) |
+|---|:-:|:-:|:-:|:-:|
+| Create and edit records | ✓ | ✓ | ✓ | ✓ |
+| See every record (even in Private mode) | ✓ | ✓ | ✓ | only in Team mode |
+| See team-wide reports and dashboards | ✓ | ✓ | ✓ | only in Team mode |
+| Invite people, revoke invites | ✓ | ✓ | | |
+| Change roles, remove people | ✓ | ✓ | | |
+| Rename the organisation, set the revenue target | ✓ | ✓ | | |
+| Switch automations, choose record visibility | ✓ | ✓ | | |
+| Delete the organisation | ✓ | | | |
+| Leave the organisation | | ✓ | ✓ | ✓ |
+
+### Record visibility
+**Setup → Record visibility** has two settings:
+- **Team** (default): everyone in the organisation sees every record.
+- **Private:** members (reps) only see leads, accounts, contacts, opportunities, cases, campaigns, tasks, events and invoices they **own**, plus records with no owner. Managers, admins and the owner see everything. Products, price books, Knowledge, Quick Text, segments and settings stay shared.
+
+The rule is enforced by the database (the `can_see` function and the `records_select` policy in `schema.sql`), not just hidden on screen. In Private mode, give each new lead an owner, because a rep can't see records owned by someone else, even ones linked to their deal.
+
+**Already ran an earlier `schema.sql`?** Run the current file again. It adds the Manager role, the visibility setting and the new policies without touching your data.
 
 ### First-week checklist
 - [ ] Set the **quarterly revenue target** (Setup).

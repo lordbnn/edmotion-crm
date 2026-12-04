@@ -211,7 +211,16 @@ Everyone in an organisation sees the same records. What makes the work personal 
 - *Sharing out leads:* Leads → All Open Leads → tick rows → **Change Owner** to the rep.
 - *Covering for someone:* open their records from the All views; the timeline tells you exactly where things stand.
 
-**Roles:** owners and admins invite people and set the target and automations (see Admin and setup). Everyone can see and edit all records in the organisation.
+**Choosing how private records are** (admins: **Setup → Record visibility**)
+
+| Setting | Reps (members) see | Managers, admins, owner see |
+|---|---|---|
+| **Team** (default) | Every record | Every record |
+| **Private** | Only records they own, plus unassigned ones (e.g. an unassigned case they can pick up) | Every record, and all team reports |
+
+In Private mode a rep's Home, lists, To Do List and reports only ever contain their own work, and list pages say *Showing only records you own*. If a rep reassigns a record to someone else, it disappears from their view. Products, price books, Knowledge articles and Quick Text are always shared.
+
+**Roles:** Owner and Admin run the organisation (invites, roles, target, automations, visibility). **Manager** sees everything and every report but can't change settings, which fits a sales or service lead. **Member** is a rep. See Admin and setup for the full table.
 
 ---
 

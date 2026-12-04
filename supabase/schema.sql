@@ -21,7 +21,7 @@ create table if not exists public.orgs (
 create table if not exists public.org_members (
   org_id uuid not null references public.orgs(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null default 'member' check (role in ('owner','admin','member')),
+  role text not null default 'member' check (role in ('owner','admin','manager','member')),
   display_name text,
   email text,
   joined_at timestamptz not null default now(),
@@ -33,7 +33,7 @@ create table if not exists public.invites (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.orgs(id) on delete cascade,
   email text not null,
-  role text not null default 'member' check (role in ('admin','member')),
+  role text not null default 'member' check (role in ('admin','manager','member')),
   invited_by uuid default auth.uid(),
   created_at timestamptz not null default now(),
   unique (org_id, email)
@@ -49,6 +49,15 @@ create table if not exists public.records (
   updated_by uuid default auth.uid(),
   primary key (org_id, coll, id)
 );
+-- Upgrades for databases created by an earlier version of this file
+alter table public.orgs add column if not exists visibility text not null default 'team';
+alter table public.orgs drop constraint if exists orgs_visibility_check;
+alter table public.orgs add constraint orgs_visibility_check check (visibility in ('team','own'));
+alter table public.org_members drop constraint if exists org_members_role_check;
+alter table public.org_members add constraint org_members_role_check check (role in ('owner','admin','manager','member'));
+alter table public.invites drop constraint if exists invites_role_check;
+alter table public.invites add constraint invites_role_check check (role in ('admin','manager','member'));
+
 create index if not exists records_org_idx on public.records(org_id) where not deleted;
 
 create or replace function public.touch_record() returns trigger language plpgsql as $$
@@ -64,6 +73,26 @@ language sql stable security definer set search_path = public as $$
 create or replace function public.is_admin(o uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and role in ('owner','admin')) $$;
+
+-- Owners, admins and managers see every record in the org
+create or replace function public.sees_all(o uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and role in ('owner','admin','manager')) $$;
+
+-- Record visibility.
+--   orgs.visibility = 'team': every member sees every record.
+--   orgs.visibility = 'own' : members (reps) see only records they own, records with no owner,
+--                             and shared reference data (products, price books, knowledge, quick text,
+--                             segments, settings). Owners, admins and managers still see everything.
+create or replace function public.can_see(o uuid, c text, d jsonb) returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_member(o) and (
+    sees_all(o)
+    or (select visibility from orgs where id = o) = 'team'
+    or c not in ('lead','account','contact','opp','case','campaign','task','event','invoice')
+    or coalesce(d->>'owner','') = ''
+    or d->>'owner' = auth.uid()::text
+  ) $$;
 
 -- Create an organisation and make the caller its owner
 create or replace function public.create_org(org_name text, member_name text default null) returns uuid
@@ -123,7 +152,14 @@ drop policy if exists invites_delete on public.invites;
 create policy invites_delete on public.invites for delete using (is_admin(org_id));
 
 drop policy if exists records_all on public.records;
-create policy records_all on public.records for all using (is_member(org_id)) with check (is_member(org_id));
+drop policy if exists records_select on public.records;
+create policy records_select on public.records for select using (can_see(org_id, coll, data));
+drop policy if exists records_insert on public.records;
+create policy records_insert on public.records for insert with check (is_member(org_id));
+drop policy if exists records_update on public.records;
+create policy records_update on public.records for update using (can_see(org_id, coll, data)) with check (is_member(org_id));
+drop policy if exists records_delete on public.records;
+create policy records_delete on public.records for delete using (is_admin(org_id));
 
 -- A member may only change their own display name, not their role
 create or replace function public.guard_role() returns trigger language plpgsql as $$

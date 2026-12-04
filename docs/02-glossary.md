@@ -309,7 +309,8 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 |---|---|
 | **Organisation (tenant)** | Your company's private space in the CRM. Records in one organisation are invisible to every other organisation. One person can belong to several organisations and switch between them at the top. |
 | **Multi-tenant** | One CRM serving many separate organisations, each with its own data. |
-| **Owner / Admin / Member** | Roles in an organisation. The **owner** created it and can delete it. **Admins** can invite people, change roles, rename the organisation, set the target and switch automations. **Members** work with records. Everyone in an organisation can see and edit its records. |
+| **Owner / Admin / Manager / Member** | Roles in an organisation. The **owner** created it and can delete it. **Admins** can invite people, change roles, rename the organisation, set the target, switch automations and choose record visibility. **Managers** see every record and all team reports but have no admin rights. **Members** (reps) work with records. |
+| **Record visibility** | An organisation setting. **Team:** everyone sees every record. **Private:** members (reps) see only records they own plus unassigned ones; managers, admins and the owner see everything. Products, price books, Knowledge and Quick Text are always shared. |
 | **Invite** | An admin adds a teammate's email. When that person signs up or signs in with that email, they join automatically. |
 | **Automation** | Rules that run when records change: create a kickoff task when a deal is won, a draft invoice when a deal is won, a discovery-call task when a lead is converted, an urgent task when a case is escalated, an acknowledgement task when a case is created. Admins switch them on and off in **Automation**. |
 | **Demo mode** | Running without a cloud database. Data stays in your browser only. Good for trying; not for real work. |
