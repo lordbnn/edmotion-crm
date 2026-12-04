@@ -17,15 +17,20 @@ function LocalStore(){
  const subs=new Set(),authCbs=new Set();
  addEventListener('storage',e=>{if(e.key!==KEY)return;const prev=db.session;db=load()||db;subs.forEach(s=>s.push());if(prev!==db.session)authCbs.forEach(f=>f(api.user()))});
   const A=window.EDM_ACCESS;
- const mem=(org,u)=>db.members.find(m=>m.org_id===org&&m.user_id===u&&m.active!==false);
+ const mem=(org,u)=>db.orgs[org]&&db.orgs[org].status!=='suspended'?db.members.find(m=>m.org_id===org&&m.user_id===u&&m.active!==false):null;
  const must=(org,admin)=>{const m=mem(org,db.session);if(!m)throw new Error('You are not a member of this organisation.');if(admin&&m.profile!==A.SYSADMIN)throw new Error('Only a System Administrator can do that.')};
  const ctxFor=org=>{const m=mem(org,db.session)||{};const mr={};db.members.filter(x=>x.org_id===org).forEach(x=>mr[x.user_id]=x.role_id||'');return {me:db.session,profile:m.profile,marketingUser:!!m.marketing_user,myRole:m.role_id||'',roles:db.roles[org]||[],memberRole:mr,sharing:(db.orgs[org]||{}).sharing||{}}};
  const getter=org=>(c,id)=>{const d=((db.records[org]||{})[c]||{})[id];return d?{id,...d}:null};
  const canSee=(org,c,d)=>A.level(ctxFor(org),c,d,getter(org))>=1;
  const guard=(org,c,id,data)=>{const old=((db.records[org]||{})[c]||{})[id]||null;const err=A.check(ctxFor(org),c,old,data,getter(org));if(err)throw new Error(err)};
  const api={
-  mode:'local',
+  mode:'local',allowSignUp:true,needsPassword:false,
   async init(){},
+  async setPassword(){},
+  async isPlatformAdmin(){return true},
+  async platformOrgs(){return Object.entries(db.orgs).map(([id,o])=>({id,name:o.name,status:o.status||'active',created_at:o.created_at,users:db.members.filter(m=>m.org_id===id&&m.active!==false).length,admins:db.members.filter(m=>m.org_id===id&&m.profile===A.SYSADMIN).map(m=>m.email).join(', '),pending_invites:db.invites.filter(i=>i.org_id===id).length}))},
+  async setOrgStatus(org,st){if(db.orgs[org]){db.orgs[org].status=st;save();subs.forEach(x=>x.push())}},
+  async createOrgInvite(name,email){const id='o_'+uid();db.orgs[id]={name,created_by:db.session,created_at:now(),sharing:{},status:'active'};db.records[id]={};db.roles[id]=[];db.invites.push({id:uid(),org_id:id,email:email.trim().toLowerCase(),profile:A.SYSADMIN,role_id:null,marketing_user:true,created_at:now()});save();return {org_id:id,emailed:false}},
   user(){const u=db.users[db.session];return u?{id:db.session,email:u.email,name:u.name}:null},
   onAuth(cb){authCbs.add(cb)},
   async signUp(email,password,name){email=email.trim().toLowerCase();if(!email)throw new Error('Enter your email.');let id=Object.keys(db.users).find(k=>db.users[k].email===email);if(!id){id='u_'+uid();db.users[id]={email,name:name||email.split('@')[0]}}else if(name)db.users[id].name=name;db.session=id;save();authCbs.forEach(f=>f(api.user()));return api.user()},
@@ -33,7 +38,7 @@ function LocalStore(){
   async signOut(){db.session=null;save();authCbs.forEach(f=>f(null))},
   async resetPassword(){throw new Error('Demo mode has no passwords.')},
   async updateName(name){const u=db.users[db.session];if(u){u.name=name;db.members.filter(m=>m.user_id===db.session).forEach(m=>m.display_name=name);save()}},
-  async myOrgs(){return db.members.filter(m=>m.user_id===db.session&&m.active!==false&&db.orgs[m.org_id]).map(m=>({id:m.org_id,name:db.orgs[m.org_id].name,profile:m.profile,roleId:m.role_id||'',marketingUser:!!m.marketing_user,sharing:db.orgs[m.org_id].sharing||{}}))},
+  async myOrgs(){return db.members.filter(m=>m.user_id===db.session&&m.active!==false&&db.orgs[m.org_id]&&db.orgs[m.org_id].status!=='suspended').map(m=>({id:m.org_id,name:db.orgs[m.org_id].name,profile:m.profile,roleId:m.role_id||'',marketingUser:!!m.marketing_user,sharing:db.orgs[m.org_id].sharing||{}}))},
   async setSharing(org,sh){must(org,1);db.orgs[org].sharing=sh;save();subs.forEach(s=>s.push())},
   async roles(org){must(org);return (db.roles[org]||[]).map(r=>({...r}))},
   async saveRole(org,r){must(org,1);const a=db.roles[org]=db.roles[org]||[];const i=a.findIndex(x=>x.id===r.id);if(i<0)a.push({id:r.id,name:r.name,parent_id:r.parent_id||null});else a[i]={...a[i],name:r.name,parent_id:r.parent_id||null};save();subs.forEach(s=>s.push())},
@@ -44,7 +49,7 @@ function LocalStore(){
   async deleteOrg(org){must(org,1);delete db.orgs[org];delete db.roles[org];delete db.records[org];db.members=db.members.filter(m=>m.org_id!==org);db.invites=db.invites.filter(i=>i.org_id!==org);save()},
   async members(org){must(org);return db.members.filter(m=>m.org_id===org).map(m=>({...m}))},
   async invites(org){must(org,1);return db.invites.filter(i=>i.org_id===org)},
-  async invite(org,email,o){must(org,1);o=o||{};email=email.trim().toLowerCase();db.invites=db.invites.filter(i=>!(i.org_id===org&&i.email===email));db.invites.push({id:uid(),org_id:org,email,profile:o.profile||A.STANDARD,role_id:o.role_id||null,marketing_user:!!o.marketing_user,created_at:now()});save()},
+  async invite(org,email,o){must(org,1);o=o||{};email=email.trim().toLowerCase();db.invites=db.invites.filter(i=>!(i.org_id===org&&i.email===email));db.invites.push({id:uid(),org_id:org,email,profile:o.profile||A.STANDARD,role_id:o.role_id||null,marketing_user:!!o.marketing_user,created_at:now()});save();return {emailed:false}},
   async revokeInvite(org,id){must(org,1);db.invites=db.invites.filter(i=>i.id!==id);save()},
   async removeMember(org,user){if(user!==db.session)must(org,1);const m=db.members.find(m=>m.org_id===org&&m.user_id===user);if(m&&m.profile===A.SYSADMIN&&!db.members.some(x=>x.org_id===org&&x.user_id!==user&&x.profile===A.SYSADMIN&&x.active!==false))throw new Error('Keep at least one active System Administrator');db.members=db.members.filter(m=>!(m.org_id===org&&m.user_id===user));save();subs.forEach(s=>s.push())},
   async acceptInvites(){const u=api.user();if(!u)return 0;const mine=db.invites.filter(i=>i.email===u.email);for(const i of mine){if(!db.members.some(m=>m.org_id===i.org_id&&m.user_id===u.id))db.members.push({org_id:i.org_id,user_id:u.id,profile:i.profile||A.STANDARD,role_id:i.role_id||null,marketing_user:!!i.marketing_user,active:true,display_name:u.name,email:u.email,joined_at:now()})}db.invites=db.invites.filter(i=>i.email!==u.email);save();return mine.length},
@@ -60,9 +65,11 @@ function LocalStore(){
 function CloudStore(cfg){
  let sb=null,session=null;const authCbs=new Set();
  const chk=({error,data})=>{if(error)throw new Error(error.message);return data};
+ const fn=async body=>{const {data,error}=await sb.functions.invoke('invite-user',{body});if(error){let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw new Error(msg)}if(data&&data.error&&!data.ok)throw new Error(data.error);return data||{}};
  const api={
-  mode:'cloud',
+  mode:'cloud',allowSignUp:false,needsPassword:false,
   async init(){
+   api.needsPassword=/type=(invite|recovery)/.test(location.hash);
    if(!window.supabase){await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=ok;s.onerror=()=>bad(new Error('Could not load the Supabase library. Check your connection.'));document.head.appendChild(s)})}
    sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    session=(await sb.auth.getSession()).data.session;
@@ -71,9 +78,14 @@ function CloudStore(cfg){
   user(){if(!session)return null;const u=session.user;return {id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]}},
   onAuth(cb){authCbs.add(cb)},
   async signUp(email,password,name){const d=chk(await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:location.origin+location.pathname}}));if(!d.session)return {needsConfirm:true};session=d.session;return api.user()},
-  async signIn(email,password){const d=chk(await sb.auth.signInWithPassword({email,password}));session=d.session;return api.user()},
+  async signIn(email,password,captchaToken){const d=chk(await sb.auth.signInWithPassword({email,password,options:captchaToken?{captchaToken}:undefined}));session=d.session;return api.user()},
   async signOut(){await sb.auth.signOut();session=null;authCbs.forEach(f=>f(null))},
-  async resetPassword(email){chk(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
+  async resetPassword(email,captchaToken){chk(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken}))},
+  async setPassword(password,name){chk(await sb.auth.updateUser(name?{password,data:{name}}:{password}));api.needsPassword=false;try{history.replaceState(null,'',location.pathname)}catch(e){}},
+  async isPlatformAdmin(){try{return !!chk(await sb.rpc('is_platform_admin'))}catch(e){return false}},
+  async platformOrgs(){return chk(await sb.rpc('platform_orgs'))},
+  async setOrgStatus(org,st){chk(await sb.rpc('platform_set_status',{o:org,new_status:st}))},
+  async createOrgInvite(name,email){return fn({action:'create_org',org_name:name,email,redirectTo:location.origin+location.pathname})},
   async updateName(name){chk(await sb.auth.updateUser({data:{name}}));chk(await sb.from('org_members').update({display_name:name}).eq('user_id',session.user.id))},
   async myOrgs(){const rows=chk(await sb.from('org_members').select('profile,role_id,marketing_user,active, orgs(id,name,sharing)').eq('user_id',session.user.id).eq('active',true));return rows.filter(r=>r.orgs).map(r=>({id:r.orgs.id,name:r.orgs.name,profile:r.profile,roleId:r.role_id||'',marketingUser:!!r.marketing_user,sharing:r.orgs.sharing||{}}))},
   async setSharing(org,sh){chk(await sb.from('orgs').update({sharing:sh}).eq('id',org))},
@@ -86,7 +98,7 @@ function CloudStore(cfg){
   async deleteOrg(org){chk(await sb.from('orgs').delete().eq('id',org))},
   async members(org){return chk(await sb.from('org_members').select('*').eq('org_id',org))},
   async invites(org){return chk(await sb.from('invites').select('*').eq('org_id',org))},
-  async invite(org,email,o){o=o||{};chk(await sb.from('invites').upsert({org_id:org,email:email.trim().toLowerCase(),profile:o.profile||'Standard User',role_id:o.role_id||null,marketing_user:!!o.marketing_user},{onConflict:'org_id,email'}))},
+  async invite(org,email,o){o=o||{};return fn({action:'invite',org_id:org,email,profile:o.profile||'Standard User',role_id:o.role_id||null,marketing_user:!!o.marketing_user,redirectTo:location.origin+location.pathname})},
   async revokeInvite(org,id){chk(await sb.from('invites').delete().eq('id',id))},
   async removeMember(org,user){chk(await sb.from('org_members').delete().eq('org_id',org).eq('user_id',user))},
   async acceptInvites(){return chk(await sb.rpc('accept_invites',{member_name:api.user().name}))||0},

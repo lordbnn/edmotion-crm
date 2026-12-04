@@ -22,7 +22,10 @@ A multi-tenant CRM for sales, service, marketing and commerce, built for edMotio
 
 Every list has views, search, sort, bulk Change Owner / Add to Campaign / Change Stage / Delete, and CSV import. Every record has a timeline for emails, tasks, calls and meetings.
 
-## Multi-tenancy
+## Multi-tenancy and access
+
+Access is invitation-only: public sign-up is off, edMotion creates customer organisations from the Platform console, and each organisation's administrator invites their team. Sign-in is protected by Cloudflare Turnstile.
+
 
 Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Security copies Salesforce: Profiles (System Administrator, Standard User), Marketing User, a role hierarchy, and Organization-Wide Defaults per object, all enforced by the database. Teammates join through email invites.
 
@@ -51,6 +54,7 @@ assets/js/app.js        the CRM: records, pages, flows, reports
 assets/js/seed.js       sample data for new organisations
 assets/css/app.css      styles
 supabase/schema.sql     tables, row-level security, functions
+supabase/functions/     invite-user Edge Function (sends invitation emails)
 docs/                   user documentation (also shown in the app under Learn)
 ```
 

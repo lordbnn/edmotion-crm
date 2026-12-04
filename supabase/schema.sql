@@ -30,6 +30,33 @@ alter table public.orgs add column if not exists sharing jsonb not null default 
 alter table public.orgs drop constraint if exists orgs_visibility_check;
 alter table public.orgs drop column if exists visibility;
 
+-- Invitation-only access: organisation status and edMotion platform administrators
+alter table public.orgs add column if not exists status text not null default 'active';
+alter table public.orgs drop constraint if exists orgs_status_check;
+alter table public.orgs add constraint orgs_status_check check (status in ('active','suspended'));
+
+create table if not exists public.platform_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  added_at timestamptz not null default now()
+);
+-- Emails that become platform administrators as soon as their account exists
+create table if not exists public.platform_admin_emails (email text primary key);
+insert into public.platform_admin_emails(email) values ('byron.neji@gmail.com') on conflict do nothing;
+insert into public.platform_admins(user_id, email)
+  select u.id, lower(u.email) from auth.users u join public.platform_admin_emails e on lower(u.email) = lower(e.email)
+  on conflict do nothing;
+
+create or replace function public.grant_platform_admin() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from platform_admin_emails where lower(email) = lower(new.email)) then
+    insert into platform_admins(user_id, email) values (new.id, lower(new.email)) on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created_platform on auth.users;
+create trigger on_auth_user_created_platform after insert on auth.users for each row execute function public.grant_platform_admin();
+
 create table if not exists public.org_roles (
   org_id uuid not null references public.orgs(id) on delete cascade,
   id text not null,
@@ -112,13 +139,20 @@ drop policy if exists records_select on public.records;
 drop function if exists public.sees_all(uuid);
 drop function if exists public.can_see(uuid, text, jsonb);
 
+create or replace function public.is_platform_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from platform_admins where user_id = auth.uid()) $$;
+
+-- Members of a suspended organisation lose access until it is reactivated
 create or replace function public.is_member(o uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and active) $$;
+  select exists (select 1 from org_members m join orgs g on g.id = m.org_id
+                 where m.org_id = o and m.user_id = auth.uid() and m.active and g.status = 'active') $$;
 
 create or replace function public.is_admin(o uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from org_members where org_id = o and user_id = auth.uid() and active and profile = 'System Administrator') $$;
+  select exists (select 1 from org_members m join orgs g on g.id = m.org_id
+                 where m.org_id = o and m.user_id = auth.uid() and m.active and m.profile = 'System Administrator' and g.status = 'active') $$;
 
 -- Salesforce defaults, as configured in the edMotion org
 create or replace function public.owd_default(k text) returns text language sql immutable as $$
@@ -159,8 +193,8 @@ create or replace function public.access_level(o uuid, c text, d jsonb, depth in
 language plpgsql stable security definer set search_path = public as $$
 declare m record; own text; k text; v text; hier boolean; pdata jsonb; pc text; pid text; pl integer; sh jsonb;
 begin
+  if not is_member(o) then return 0; end if;
   select * into m from org_members where org_id = o and user_id = auth.uid() and active;
-  if not found then return 0; end if;
   if m.profile = 'System Administrator' then return 4; end if;
   own := coalesce(nullif(d->>'owner',''), d->>'createdBy', '');
   if own <> '' and own = auth.uid()::text then return 4; end if;
@@ -198,6 +232,7 @@ language plpgsql security definer set search_path = public as $$
 declare new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can create organisations.'; end if;
   insert into orgs(name, created_by) values (org_name, auth.uid()) returning id into new_id;
   insert into org_members(org_id, user_id, profile, display_name, email, marketing_user)
     values (new_id, auth.uid(), 'System Administrator', member_name, (select email from auth.users where id = auth.uid()), true);
@@ -225,8 +260,8 @@ create or replace function public.put_records(o uuid, items jsonb) returns integ
 language plpgsql security definer set search_path = public as $$
 declare it jsonb; ex record; m record; c text; p text; lvl integer; del boolean; n integer := 0;
 begin
+  if not is_member(o) then raise exception 'You are not a member of this organisation'; end if;
   select * into m from org_members where org_id = o and user_id = auth.uid() and active;
-  if not found then raise exception 'You are not a member of this organisation'; end if;
   for it in select * from jsonb_array_elements(items) loop
     c := it->>'coll';
     del := coalesce((it->>'deleted')::boolean, false);
@@ -259,7 +294,31 @@ begin
   return n;
 end $$;
 
+-- Platform console (edMotion staff only)
+create or replace function public.platform_orgs() returns table(id uuid, name text, status text, created_at timestamptz, users bigint, admins text, pending_invites bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can see this.'; end if;
+  return query
+    select g.id, g.name, g.status, g.created_at,
+      (select count(*) from org_members m where m.org_id = g.id and m.active),
+      (select string_agg(coalesce(m.email, ''), ', ') from org_members m where m.org_id = g.id and m.profile = 'System Administrator' and m.active),
+      (select count(*) from invites i where i.org_id = g.id)
+    from orgs g order by g.created_at desc;
+end $$;
+
+create or replace function public.platform_set_status(o uuid, new_status text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can do this.'; end if;
+  update orgs set status = new_status where id = o;
+end $$;
+
 -- ---------- row-level security ----------
+alter table public.platform_admins enable row level security;
+alter table public.platform_admin_emails enable row level security;
+drop policy if exists platform_admins_self on public.platform_admins;
+create policy platform_admins_self on public.platform_admins for select using (user_id = auth.uid());
 alter table public.orgs enable row level security;
 alter table public.org_members enable row level security;
 alter table public.org_roles enable row level security;

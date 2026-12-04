@@ -5,5 +5,7 @@
    The anon key is designed to be public; row-level security in schema.sql protects the data. */
 window.EDM_CONFIG = {
   supabaseUrl: 'https://wjvcadbatmnjmcietsbb.supabase.co',
-  supabaseAnonKey: 'sb_publishable_NAr0H9lMmV0V2Zstt_aDyw_9m-oBYfr'
+  supabaseAnonKey: 'sb_publishable_NAr0H9lMmV0V2Zstt_aDyw_9m-oBYfr',
+  // Cloudflare Turnstile site key (public). Leave empty to switch the security check off.
+  turnstileSiteKey: ''
 };

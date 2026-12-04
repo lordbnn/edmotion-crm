@@ -81,7 +81,7 @@ Everything is linked. Open an account and you see its contacts, deals, cases and
 
 ## Your first 30 minutes
 
-1. **Create your account and organisation.** Tick *Load sample data*. The sample companies (Kestrel Microfinance Bank, Bluepalm Insurance…) are made up. They let you click around without fear.
+1. **Accept your invitation.** Open the invitation email, click the link and set your password. (If you are setting up a new organisation yourself, tick *Load sample data*.) The sample companies (Kestrel Microfinance Bank, Bluepalm Insurance…) are made up. They let you click around without fear.
 2. **Look at Home.** You will see revenue won this quarter against the target, revenue by product family, key deals, and today's tasks.
 3. **Open Sales → Leads.** Click *Tunde Okafor*. Read the Guidance for Success on the path. Click **Mark Status as Complete** to move him to *Contacted*.
 4. **Convert a lead.** On the same lead, click **Convert**. Look at the three records it creates.

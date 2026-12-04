@@ -37,6 +37,27 @@ For whoever runs the CRM for an organisation (the owner or an admin), and for wh
 
 ---
 
+## 2b. Invitation-only access and bot protection
+
+edMotion CRM is closed to the public. Nobody can create an account by themselves.
+
+**How people get in**
+1. An **edMotion platform administrator** (set in the `platform_admin_emails` table; `byron.neji@gmail.com` to start) opens **Platform** in the left rail, enters a customer's organisation name and the email of its first administrator, and clicks **Create and invite**.
+2. That person gets an invitation email, clicks the link, sets a password and becomes the organisation's **System Administrator**.
+3. They invite their own team from **Setup → Users → Invite your team**. Each invitee gets an email the same way.
+4. From **Platform**, edMotion can **Suspend** an organisation (its users lose access, nothing is deleted) or **Reactivate** it, for example when a subscription lapses.
+
+**One-time Supabase settings**
+- **Authentication → Sign In / Providers → Email:** turn off *Allow new users to sign up*. Keep *Confirm email* on.
+- **Edge Functions → Deploy a new function → Via Editor:** name it `invite-user` and paste [`supabase/functions/invite-user/index.ts`](../supabase/functions/invite-user/index.ts). It sends the invitation emails using Supabase's service key, which stays on Supabase's servers.
+- **Email delivery:** Supabase's built-in email is limited to a few messages an hour. Before going commercial, add your own sender under **Authentication → Emails → SMTP Settings** (e.g. Zoho, Brevo, Google Workspace) and edit the *Invite user* email template with edMotion branding.
+- **Adding another platform administrator:** in the SQL Editor run `insert into platform_admin_emails values ('name@edmotion.co');` then invite them (or, if they already have an account, also run `insert into platform_admins(user_id,email) select id,email from auth.users where email='name@edmotion.co';`).
+
+**Bot protection (Cloudflare Turnstile)**
+1. In Cloudflare (free account): **Turnstile → Add widget**, domain `lordbnn.github.io`, mode *Managed*. Copy the **Site Key** and **Secret Key**.
+2. In Supabase: **Authentication → Attack Protection → Enable Captcha protection**, provider *Turnstile*, paste the **Secret Key**, save.
+3. In `config.js`, set `turnstileSiteKey` to the **Site Key** and commit. The security check then appears on sign-in and password reset.
+
 ## 3. Host on GitHub Pages
 
 1. Repository **Settings → Pages**.
