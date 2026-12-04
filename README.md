@@ -18,6 +18,7 @@ A multi-tenant CRM for sales, service, marketing and commerce, built for edMotio
 | **Automation** | Kickoff task and draft invoice on Closed Won, discovery task on conversion, urgent task on escalation, acknowledgement on new cases. |
 | **Analytics** | 12 reports (pipeline, forecast, sales performance, wins, top accounts, revenue by family, leads by source, cases by status/origin, article views, campaign ROI, email activity), Sales and Service dashboards, My/All filter. |
 | **Learn** | Built-in guides for sales and marketing beginners (the `docs` folder). |
+| **Super Admin** | edMotion staff only: organisations, all users, platform admins, sign-up rules, bot protection, email sender and templates, Supabase connection. |
 | **Setup** | Company information, Users (profile, role, Marketing User, active), Roles (hierarchy), Profiles, Sharing Settings (Organization-Wide Defaults), sample data. |
 
 Every list has views, search, sort, bulk Change Owner / Add to Campaign / Change Stage / Delete, and CSV import. Every record has a timeline for emails, tasks, calls and meetings.
@@ -54,7 +55,7 @@ assets/js/app.js        the CRM: records, pages, flows, reports
 assets/js/seed.js       sample data for new organisations
 assets/css/app.css      styles
 supabase/schema.sql     tables, row-level security, functions
-supabase/functions/     invite-user Edge Function (sends invitation emails)
+supabase/functions/     Edge Functions: invite-user (invitations), platform-admin (super-admin console)
 docs/                   user documentation (also shown in the app under Learn)
 ```
 

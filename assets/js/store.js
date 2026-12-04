@@ -30,6 +30,20 @@ function LocalStore(){
   async isPlatformAdmin(){return true},
   async platformOrgs(){return Object.entries(db.orgs).map(([id,o])=>({id,name:o.name,status:o.status||'active',created_at:o.created_at,users:db.members.filter(m=>m.org_id===id&&m.active!==false).length,admins:db.members.filter(m=>m.org_id===id&&m.profile===A.SYSADMIN).map(m=>m.email).join(', '),pending_invites:db.invites.filter(i=>i.org_id===id).length}))},
   async setOrgStatus(org,st){if(db.orgs[org]){db.orgs[org].status=st;save();subs.forEach(x=>x.push())}},
+  async publicSetting(key){return ((db.settings||{})[key]||{}).value||''},
+  async platformSettings(){return Object.entries(db.settings||{}).map(([key,v])=>({key,...v}))},
+  async setPlatformSetting(key,value,isPublic){db.settings=db.settings||{};db.settings[key]={value,is_public:!!isPublic};save()},
+  async paStatus(){return {ok:true,project:'demo',hasToken:false,demo:true}},
+  async paSetToken(){throw new Error('Not available in demo mode: there is no Supabase project to configure.')},
+  async paClearToken(){},
+  async paAuthUpdate(){throw new Error('Not available in demo mode.')},
+  async paUsers(){return {ok:true,users:Object.entries(db.users).map(([id,u])=>({id,email:u.email,name:u.name,confirmed:true,banned:!!u.banned,platform_admin:true,created_at:'',last_sign_in_at:'',orgs:db.members.filter(m=>m.user_id===id).map(m=>({id:m.org_id,name:(db.orgs[m.org_id]||{}).name||'',profile:m.profile,active:m.active!==false}))})),pending:db.invites.filter(i=>!Object.values(db.users).some(u=>u.email===i.email)).map(i=>({email:i.email,org:(db.orgs[i.org_id]||{}).name||'',profile:i.profile}))}},
+  async paResendInvite(){return {ok:true,sent:'none'}},
+  async paSendReset(){return {ok:true}},
+  async paSetBlocked(id,b){if(db.users[id]){db.users[id].banned=b;save()}return {ok:true}},
+  async paAdmins(){return {ok:true,emails:Object.values(db.users).map(u=>u.email),admins:[]}},
+  async paAddAdmin(){return {ok:true,invited:false}},
+  async paRemoveAdmin(){throw new Error('In demo mode everyone is a platform administrator.')},
   async createOrgInvite(name,email){const id='o_'+uid();db.orgs[id]={name,created_by:db.session,created_at:now(),sharing:{},status:'active'};db.records[id]={};db.roles[id]=[];db.invites.push({id:uid(),org_id:id,email:email.trim().toLowerCase(),profile:A.SYSADMIN,role_id:null,marketing_user:true,created_at:now()});save();return {org_id:id,emailed:false}},
   user(){const u=db.users[db.session];return u?{id:db.session,email:u.email,name:u.name}:null},
   onAuth(cb){authCbs.add(cb)},
@@ -65,7 +79,9 @@ function LocalStore(){
 function CloudStore(cfg){
  let sb=null,session=null;const authCbs=new Set();
  const chk=({error,data})=>{if(error)throw new Error(error.message);return data};
- const fn=async body=>{const {data,error}=await sb.functions.invoke('invite-user',{body});if(error){let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw new Error(msg)}if(data&&data.error&&!data.ok)throw new Error(data.error);return data||{}};
+ const call=async(name,body)=>{const {data,error}=await sb.functions.invoke(name,{body});if(error){let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw new Error(msg)}if(data&&data.error&&!data.ok)throw new Error(data.error);return data||{}};
+ const fn=body=>call('invite-user',body);
+ const pa=body=>call('platform-admin',{...body,redirectTo:location.origin+location.pathname});
  const api={
   mode:'cloud',allowSignUp:false,needsPassword:false,
   async init(){
@@ -85,6 +101,20 @@ function CloudStore(cfg){
   async isPlatformAdmin(){try{return !!chk(await sb.rpc('is_platform_admin'))}catch(e){return false}},
   async platformOrgs(){return chk(await sb.rpc('platform_orgs'))},
   async setOrgStatus(org,st){chk(await sb.rpc('platform_set_status',{o:org,new_status:st}))},
+  async publicSetting(key){try{const r=await sb.from('platform_settings').select('value').eq('key',key).maybeSingle();return (r.data&&r.data.value)||''}catch(e){return ''}},
+  async platformSettings(){return chk(await sb.from('platform_settings').select('*'))},
+  async setPlatformSetting(key,value,isPublic){chk(await sb.from('platform_settings').upsert({key,value,is_public:!!isPublic,updated_at:new Date().toISOString()}))},
+  paStatus:()=>pa({action:'status'}),
+  paSetToken:t=>pa({action:'set_token',token:t}),
+  paClearToken:()=>pa({action:'clear_token'}),
+  paAuthUpdate:patch=>pa({action:'auth_update',patch}),
+  paUsers:()=>pa({action:'users'}),
+  paResendInvite:email=>pa({action:'resend_invite',email}),
+  paSendReset:email=>pa({action:'send_reset',email}),
+  paSetBlocked:(user_id,blocked)=>pa({action:'set_blocked',user_id,blocked}),
+  paAdmins:()=>pa({action:'platform_admins'}),
+  paAddAdmin:email=>pa({action:'add_platform_admin',email}),
+  paRemoveAdmin:email=>pa({action:'remove_platform_admin',email}),
   async createOrgInvite(name,email){return fn({action:'create_org',org_name:name,email,redirectTo:location.origin+location.pathname})},
   async updateName(name){chk(await sb.auth.updateUser({data:{name}}));chk(await sb.from('org_members').update({display_name:name}).eq('user_id',session.user.id))},
   async myOrgs(){const rows=chk(await sb.from('org_members').select('profile,role_id,marketing_user,active, orgs(id,name,sharing)').eq('user_id',session.user.id).eq('active',true));return rows.filter(r=>r.orgs).map(r=>({id:r.orgs.id,name:r.orgs.name,profile:r.profile,roleId:r.role_id||'',marketingUser:!!r.marketing_user,sharing:r.orgs.sharing||{}}))},

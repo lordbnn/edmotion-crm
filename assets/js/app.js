@@ -90,8 +90,8 @@ const O={
   f:[F('subject','Subject','text',1),F('start','Start','datetime',1),F('end','End','datetime'),F('location','Location'),F('owner','Assigned To','user'),F('rel','Related To','rel'),F('description','Description','area')]}
 };
 const COLS=['lead','account','contact','opp','product','pricebook','case','article','quicktext','campaign','segment','invoice','task','event','member','settings'];
-const WS={home:['Home',['home']],contacts:['Contacts',['contact']],accounts:['Accounts',['account']],sales:['Sales',['home','lead','contact','account','opp','product','pricebook','calendar','analytics','invoice']],service:['Service',['case','contact','account','quicktext','analytics','article']],marketing:['Marketing',['mhome','campaign','contact','lead','segment','analytics']],commerce:['Commerce',['invoice','product','pricebook']],automation:['Automation',['automation']],learn:['Learn',['learn']],settings:['Setup',['settings']],platform:['Platform',['platform']]};
-const TABL={home:'Home',mhome:'Home',calendar:'Calendar',analytics:'Analytics',automation:'Automation',settings:'Settings',learn:'Learn',platform:'Platform'};
+const WS={home:['Home',['home']],contacts:['Contacts',['contact']],accounts:['Accounts',['account']],sales:['Sales',['home','lead','contact','account','opp','product','pricebook','calendar','analytics','invoice']],service:['Service',['case','contact','account','quicktext','analytics','article']],marketing:['Marketing',['mhome','campaign','contact','lead','segment','analytics']],commerce:['Commerce',['invoice','product','pricebook']],automation:['Automation',['automation']],learn:['Learn',['learn']],settings:['Setup',['settings']],platform:['Super Admin',['platform']]};
+const TABL={home:'Home',mhome:'Home',calendar:'Calendar',analytics:'Analytics',automation:'Automation',settings:'Settings',learn:'Learn',platform:'Super Admin'};
 const ICONS={platform:'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM9 12l2 2 4-4',learn:'M4 5a2 2 0 012-2h5v17H6a2 2 0 00-2 2zM20 5a2 2 0 00-2-2h-5v17h5a2 2 0 012 2zM8 8h1M15 8h1',home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',contacts:'M9 11a4 4 0 100-8 4 4 0 000 8zm8 0a3 3 0 100-6M2 21c0-4 3-7 7-7s7 3 7 7M16 14c3 0 6 2 6 6',accounts:'M4 21V5h7v16M11 9h9v12M7 8h1M7 12h1M7 16h1M15 12h1M15 16h1',sales:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',service:'M12 21s-8-5-8-11a5 5 0 019-3 5 5 0 019 3c0 6-8 11-8 11z',marketing:'M11 3a8 8 0 105.3 14L21 21M11 7a4 4 0 100 8',commerce:'M3 4h3l3 11h10l2-8H7M10 20a1 1 0 100-1M18 20a1 1 0 100-1',automation:'M3 8c4-4 8 4 12 0s6 0 6 0M3 14c4-4 8 4 12 0s6 0 6 0M5 20c3-2 7 2 10 0',settings:'M4 4h16v16H4zM4 9h16M9 9v11'};
 
 /* ================= state & data ================= */
@@ -157,7 +157,8 @@ async function save(c,rec,old){
 const gate=$('#gate'),shell=$('#shell');
 function showGate(h){shell.hidden=true;gate.hidden=false;gate.innerHTML=`<div class="gate"><div class="box"><img src="assets/img/logo.png" alt="edMotion">${h}</div></div>`}
 /* ---- bot protection (Cloudflare Turnstile), on when config.js has a site key ---- */
-const TS_KEY=(window.EDM_CONFIG||{}).turnstileSiteKey||'';
+let TS_KEY=(window.EDM_CONFIG||{}).turnstileSiteKey||'';
+async function loadTsKey(){if(Store.mode==='cloud'&&!(window.EDM_CONFIG||{}).turnstileSiteKey){try{TS_KEY=await Store.publicSetting('turnstile_site_key')}catch(e){}}}
 let tsToken='',tsId=null;
 function captcha(){if(!TS_KEY||Store.mode!=='cloud')return;const box=$('#tsbox');if(!box)return;const draw=()=>{try{tsToken='';tsId=window.turnstile.render(box,{sitekey:TS_KEY,callback:t=>{tsToken=t},'expired-callback':()=>{tsToken=''},'error-callback':()=>{tsToken=''}})}catch(e){}};if(window.turnstile)draw();else{const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=draw;document.head.appendChild(sc)}}
 const captchaReset=()=>{try{if(window.turnstile&&tsId!=null)window.turnstile.reset(tsId)}catch(e){}tsToken=''};
@@ -212,6 +213,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function loadSample(){const items=window.EDM_SEED(S.me);flash('Loading sample data…',1);try{await Store.putMany(S.org,items);flash('Sample data loaded.',1)}catch(e){flash('Could not load sample data: '+e.message)}}
 async function boot(){
  try{await Store.init()}catch(e){showGate(`<h1>Setup problem</h1><p>${esc(e.message)}</p>`);return}
+ await loadTsKey();
  Store.onAuth(u=>{if(!u){if(S.unsub){S.unsub();S.unsub=null}S.org=null;authScreen()}else if(!S.org)afterAuth()});
  await afterAuth();
 }
@@ -219,7 +221,7 @@ let rq=0;function sched(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(S.o
 
 /* ================= routing ================= */
 function route(){const h=location.hash.slice(1);const p=h.split('-');let ws=WS[p[0]]?p[0]:'home';let r={ws,tab:WS[ws][1][0]};
- if(ws==='learn'&&p[1]){r.doc=p.slice(1).join('-')}else if(ws==='settings'&&p[1]){r.sub=p[1]}else if(p[1]==='r'){r.rec=p[2];r.id=p.slice(3).join('-')}else if(p[1]==='rep'){r.tab='analytics';r.rep=p.slice(2).join('-')}else if(p[1]==='dash'){r.tab='analytics';r.dash=p[2]}else if(p[1]&&WS[ws][1].includes(p[1]))r.tab=p[1];
+ if(ws==='learn'&&p[1]){r.doc=p.slice(1).join('-')}else if((ws==='settings'||ws==='platform')&&p[1]){r.sub=p[1]}else if(p[1]==='r'){r.rec=p[2];r.id=p.slice(3).join('-')}else if(p[1]==='rep'){r.tab='analytics';r.rep=p.slice(2).join('-')}else if(p[1]==='dash'){r.tab='analytics';r.dash=p[2]}else if(p[1]&&WS[ws][1].includes(p[1]))r.tab=p[1];
  if(r.rec&&!O[r.rec])r.rec=null;return r}
 const R=()=>route();
 const href=(c,id)=>'#'+R().ws+'-r-'+c+'-'+id;
@@ -238,10 +240,10 @@ function render(){
  let h;
  if(r.rec)h=recPage(r.rec,r.id);
  else if(O[r.tab])h=listPage(r.tab);
- else h=({home:homePage,mhome:mktHome,calendar:calPage,analytics:()=>anaPage(r),automation:autoPage,settings:()=>setPage(r),learn:()=>learnPage(r),platform:platformPage})[r.tab]();
+ else h=({home:homePage,mhome:mktHome,calendar:calPage,analytics:()=>anaPage(r),automation:autoPage,settings:()=>setPage(r),learn:()=>learnPage(r),platform:()=>platformPage(r)})[r.tab]();
  $('#app').innerHTML=h;
  if(r.tab==='settings'&&!r.rec&&r.sub==='users')invList();
- if(r.tab==='platform')platformLoad();
+ if(r.tab==='platform')platformAfter(r);
  if($('#todo').classList.contains('on'))todoRender();
 }
 
@@ -586,12 +588,98 @@ function setSample(){return `<div class="card"><h1 style="font-size:24px">Sample
  <div class="card"><h3>Picklists and stages</h3><div class="scroll"><table class="t"><thead><tr><th>Opportunity Stage</th><th class="n">Probability</th><th>Forecast Category</th></tr></thead><tbody>${OPP_ST.map(s=>`<tr><td>${esc(s[0])}</td><td class="n">${s[1]}%</td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table></div><p class="meta">Lead Status: ${LEAD_ST.map(x=>x[0]).join(' → ')} · Case Status: ${CASE_ST.map(x=>x[0]).join(' → ')}</p></div>`}
 async function invList(){const el=$('#invl');if(!el||!isAdmin())return;try{const iv=await Store.invites(S.org);el.innerHTML=iv.length?`<div class="meta" style="margin-top:8px">Pending invitations</div>`+iv.map(i=>`<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(i.email)} · ${esc(i.profile||'')}${i.role_id?' · '+esc(roleName(i.role_id)):''}${i.marketing_user?' · Marketing User':''}</span><button type="button" class="btn sm" data-a="revoke" data-id="${esc(i.id)}">Revoke</button></div>`).join(''):''}catch(e){}}
 
-/* ---------- platform console (edMotion staff) ---------- */
-function platformPage(){if(!S.platform)return '<div class="card empty">Only edMotion platform administrators can open this page.</div>';
- return `<div class="card"><h1 style="font-size:24px">Platform</h1><p class="meta">Every organisation using edMotion CRM. Public sign-up is off: new customers get access only when you create their organisation here and invite their first administrator.</p>
+/* ---------- super-admin console (edMotion platform administrators) ---------- */
+const PSECT=[['overview','Overview'],['orgs','Organisations'],['users','Users'],['admins','Platform Admins'],['access','Sign-up & Sign-in'],['security','Bot Protection'],['email','Email'],['connection','Connection']];
+const PA={status:null,users:null,admins:null,busy:{}};
+const SITE=()=>location.origin+location.pathname;
+const LOGO=()=>new URL('assets/img/logo.png',SITE()).href;
+const TPL_INVITE=()=>`<div style="font-family:Montserrat,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111827">
+  <img src="${LOGO()}" alt="edMotion" width="96" style="display:block;margin:0 auto 16px">
+  <h2 style="color:#0077E3;text-align:center;margin:0 0 12px">You're invited to edMotion CRM</h2>
+  <p>You've been invited to join your team on edMotion CRM. Click the button below to set your password and sign in.</p>
+  <p style="text-align:center;margin:28px 0"><a href="{{ .ConfirmationURL }}" style="background:#0077E3;color:#fff;text-decoration:none;padding:12px 28px;border-radius:24px;font-weight:700">Accept invitation</a></p>
+  <p style="font-size:13px;color:#5b6472">If you weren't expecting this invitation, you can ignore this email.</p>
+</div>`;
+const TPL_RESET=()=>`<div style="font-family:Montserrat,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111827">
+  <img src="${LOGO()}" alt="edMotion" width="96" style="display:block;margin:0 auto 16px">
+  <h2 style="color:#0077E3;text-align:center;margin:0 0 12px">Reset your password</h2>
+  <p>We received a request to reset the password for your edMotion CRM account.</p>
+  <p style="text-align:center;margin:28px 0"><a href="{{ .ConfirmationURL }}" style="background:#0077E3;color:#fff;text-decoration:none;padding:12px 28px;border-radius:24px;font-weight:700">Choose a new password</a></p>
+  <p style="font-size:13px;color:#5b6472">If you didn't ask for this, you can ignore this email; your password stays the same.</p>
+</div>`;
+function platformPage(r){if(!S.platform)return '<div class="card empty">Only edMotion platform administrators can open this page.</div>';
+ const sub=PSECT.some(x=>x[0]===r.sub)?r.sub:'overview';
+ const nav=`<nav class="card" style="padding:8px"><div class="meta" style="padding:6px 12px">Super admin</div>${PSECT.map(([k,l])=>`<a href="#platform-${k}" aria-current="${k===sub?'page':'false'}">${esc(l)}</a>`).join('')}</nav>`;
+ return `<div class="anav">${nav}<div id="pabody">${paBody(sub)}</div></div>`}
+const authCfg=()=>(PA.status&&PA.status.auth)||null;
+function needToken(){const st=PA.status;if(!st)return '<div class="card empty">Loading…</div>';if(st.demo)return '<div class="card"><h3>Demo mode</h3><p class="meta">These settings belong to the Supabase project. Demo mode has none, so there is nothing to configure here.</p></div>';if(!st.hasToken)return `<div class="card"><h3>Connect Supabase first</h3><p class="meta">Changing sign-up, email and security settings needs a Supabase access token. Add it once under <a href="#platform-connection">Connection</a>.</p></div>`;if(st.authError)return `<div class="card"><h3>Couldn't read the settings</h3><p class="meta">${esc(st.authError)}</p><p class="meta">Check the token under <a href="#platform-connection">Connection</a>.</p></div>`;return ''}
+const tg=(id,label,help,on)=>`<label class="toggle" for="${id}"><input type="checkbox" id="${id}"${on?' checked':''}><div><b>${label}</b><small>${help}</small></div></label>`;
+const fld=(id,label,val,type='text',ph='',wide)=>`<label class="fld${wide?' wide':''}" for="${id}"><span>${label}</span><input id="${id}" type="${type}" value="${esc(val??'')}" placeholder="${esc(ph)}"${type==='password'?' autocomplete="new-password"':''}></label>`;
+function paBody(sub){const a=authCfg();
+ switch(sub){
+ case 'overview':{const st=PA.status;const chk=(ok,label,href,detail)=>`<div class="row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><span class="pill${ok===true?' g':ok===false?' r':''}" style="min-width:64px;text-align:center">${ok===true?'Done':ok===false?'To do':'…'}</span><div style="flex:1"><b>${label}</b>${detail?`<div class="meta">${detail}</div>`:''}</div><a class="btn sm" href="#platform-${href}" style="text-decoration:none;display:inline-flex;align-items:center">Open</a></div>`;
+  const has=st&&st.hasToken&&a;
+  return `<div class="card"><h1 style="font-size:24px">Super admin</h1><p class="meta">Everything edMotion controls about the platform, in one place. Customer organisations manage their own users, roles and sharing under Setup.</p></div>
+  <div class="card"><h3>Launch checklist</h3>
+  ${chk(st?!!st.hasToken:null,'Connect Supabase','connection','Lets this console change sign-up, email and security settings.')}
+  ${chk(has?a.disable_signup===true:null,'Public sign-up is off','access','Only invited people can get an account.')}
+  ${chk(has?a.mailer_autoconfirm===false:null,'Email confirmation is on','access','New accounts must confirm their email address.')}
+  ${chk(has?(a.security_captcha_enabled===true&&!!TS_KEY):null,'Bot protection (Turnstile) is on','security','Blocks automated sign-in and password-reset attempts.')}
+  ${chk(has?!!(a.smtp_host&&a.smtp_pass_set):null,'Your own email sender (SMTP)','email','Supabase\'s built-in sender only allows a few emails an hour.')}
+  ${chk(has?!!(a.mailer_templates_invite_content&&/edMotion/.test(a.mailer_templates_invite_content)):null,'Branded invitation email','email','Invitations look like they come from edMotion.')}
+  </div>`}
+ case 'orgs':return `<div class="card"><h1 style="font-size:24px">Organisations</h1><p class="meta">Every customer organisation. New customers get access only when you create their organisation here and invite their first administrator.</p>
  <h3 style="margin-top:12px">New customer organisation</h3><div class="form" style="grid-template-columns:2fr 2fr auto"><label class="fld" for="pf_n"><span><b style="color:var(--red)">*</b> Organisation name</span><input id="pf_n" placeholder="e.g. Kestrel Microfinance Bank"></label><label class="fld" for="pf_e"><span><b style="color:var(--red)">*</b> Administrator's email</span><input id="pf_e" type="email" placeholder="name@company.com"></label><div class="fld" style="align-self:end"><button type="button" class="btn p" data-a="pfcreate">Create and invite</button></div></div><p class="meta">They receive an invitation email, set a password, and become the organisation's System Administrator. They then invite their own team from Setup → Users.</p></div>
- <div class="card"><h3>Organisations</h3><div id="pflist"><div class="empty">Loading…</div></div></div>`}
+ <div class="card"><h3>All organisations</h3><div id="pflist"><div class="empty">Loading…</div></div></div>`;
+ case 'users':{const d=PA.users;if(!d)return '<div class="card empty">Loading users…</div>';const q=(PA.uq||'').toLowerCase();const rows=d.users.filter(u=>!q||(u.email+' '+u.name+' '+u.orgs.map(o=>o.name).join(' ')).toLowerCase().includes(q));
+  return `<div class="card"><div class="lhead" style="margin:0 0 8px"><h1 style="font-size:24px">Users</h1><input type="search" data-a="pauq" placeholder="Search users…" value="${esc(PA.uq||'')}" aria-label="Search users" style="height:34px;border:1px solid var(--line);border-radius:17px;padding:0 14px;background:var(--panel)"></div><p class="meta">Everyone with an account, across all organisations. ${d.users.length} account${d.users.length===1?'':'s'}.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>User</th><th>Organisations</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead><tbody>${rows.map(u=>`<tr><td><b>${esc(u.name||u.email)}</b><div class="meta" style="margin:0">${esc(u.email)}</div>${u.platform_admin?'<span class="pill g">Platform admin</span>':''}</td><td>${u.orgs.map(o=>`${esc(o.name)} <span class="meta">(${esc(o.profile)}${o.active?'':', inactive'})</span>`).join('<br>')||'<span class="meta">None</span>'}</td><td>${u.banned?'<span class="pill r">Blocked</span>':u.confirmed?'<span class="pill g">Active</span>':'<span class="pill">Invited</span>'}</td><td>${esc(u.last_sign_in_at?fdt(String(u.last_sign_in_at).slice(0,16)):'Never')}</td><td style="white-space:nowrap">${u.confirmed?`<button type="button" class="btn sm" data-a="pareset" data-v="${esc(u.email)}">Send reset</button>`:`<button type="button" class="btn sm" data-a="pareinv" data-v="${esc(u.email)}">Resend invite</button>`} ${u.id===S.me?'':`<button type="button" class="btn sm" data-a="pablock" data-id="${esc(u.id)}" data-v="${u.banned?'0':'1'}">${u.banned?'Unblock':'Block'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5">No users match.</td></tr>'}</tbody></table></div></div>
+  ${d.pending.length?`<div class="card"><h3>Invited, no account yet (${d.pending.length})</h3><div class="scroll"><table class="t"><thead><tr><th>Email</th><th>Organisation</th><th>Profile</th><th></th></tr></thead><tbody>${d.pending.map(i=>`<tr><td>${esc(i.email)}</td><td>${esc(i.org)}</td><td>${esc(i.profile)}</td><td><button type="button" class="btn sm" data-a="pareinv" data-v="${esc(i.email)}">Resend invite</button></td></tr>`).join('')}</tbody></table></div></div>`:''}`}
+ case 'admins':{const d=PA.admins;if(!d)return '<div class="card empty">Loading…</div>';const active=new Set(d.admins.map(x=>x.email));
+  return `<div class="card"><h1 style="font-size:24px">Platform Admins</h1><p class="meta">edMotion staff who can open this console, create and suspend customer organisations, and change platform settings. They don't automatically see customers' records.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Email</th><th>Status</th><th></th></tr></thead><tbody>${d.emails.map(e=>`<tr><td>${esc(e)}</td><td>${active.has(e)?'<span class="pill g">Active</span>':'<span class="pill">Invited</span>'}</td><td>${d.emails.length>1?`<button type="button" class="btn sm" data-a="parmadmin" data-v="${esc(e)}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin-top:14px">Add a platform admin</h3><div class="form" style="grid-template-columns:3fr auto"><label class="fld" for="pa_e"><span>Email</span><input id="pa_e" type="email" placeholder="name@edmotion.co"></label><div class="fld" style="align-self:end"><button type="button" class="btn p" data-a="paaddadmin">Add</button></div></div><p class="meta">If they don't have an account yet, they get an invitation email.</p></div>`}
+ case 'access':{const n=needToken();if(n)return n;
+  return `<div class="card"><h1 style="font-size:24px">Sign-up & Sign-in</h1>
+  ${tg('ac_signup','Allow public sign-up','Off = invitation only. Anyone could create an account when this is on.',a.disable_signup!==true)}
+  ${tg('ac_confirm','Require email confirmation','New accounts must click a link in their email before signing in.',a.mailer_autoconfirm!==true)}
+  <div class="form" style="margin-top:12px">${fld('ac_site','Site URL (where email links send people)',a.site_url,'url','',true)}${fld('ac_redir','Extra allowed redirect URLs (comma-separated)',a.uri_allow_list,'text','https://crm.edmotion.co/',true)}</div>
+  <div class="fbar"><button type="button" class="btn p" data-a="pasave" data-v="access">Save</button></div></div>`}
+ case 'security':{const n=needToken();if(n)return n;
+  return `<div class="card"><h1 style="font-size:24px">Bot Protection</h1><p class="meta">Cloudflare Turnstile adds an invisible check to sign-in and password reset. Create a free widget at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare → Turnstile</a> for <b>${esc(location.hostname)}</b>, then paste its two keys here.</p>
+  ${tg('sc_on','Turn on Turnstile','Sign-in and password reset require the check. Have both keys saved first.',a.security_captcha_enabled===true)}
+  <div class="form" style="margin-top:12px">${fld('sc_site','Site Key (public)',TS_KEY,'text','0x4AAAA…')}${fld('sc_secret','Secret Key',''+'','password',a.security_captcha_secret_set?'Saved (leave blank to keep)':'0x4AAAA…')}</div>
+  <div class="fbar"><button type="button" class="btn p" data-a="pasave" data-v="security">Save</button></div></div>`}
+ case 'email':{const n=needToken();if(n)return n;
+  return `<div class="card"><h1 style="font-size:24px">Email</h1><p class="meta">Invitations and password resets are sent from this sender. Use your email provider's SMTP details (e.g. Zoho Mail, Brevo, Google Workspace).</p>
+  <div class="form">${fld('em_from','Sender email',a.smtp_admin_email,'email','crm@edmotion.co')}${fld('em_name','Sender name',a.smtp_sender_name,'text','edMotion CRM')}${fld('em_host','SMTP host',a.smtp_host,'text','smtp.zoho.com')}${fld('em_port','Port',a.smtp_port,'text','587')}${fld('em_user','Username',a.smtp_user,'text','crm@edmotion.co')}${fld('em_pass','Password',''+'','password',a.smtp_pass_set?'Saved (leave blank to keep)':'')}</div>
+  <div class="fbar"><button type="button" class="btn p" data-a="pasave" data-v="smtp">Save sender</button></div></div>
+  <div class="card"><h3>Email templates</h3><p class="meta">HTML. Keep <code>{{ .ConfirmationURL }}</code> where the button link goes.</p>
+  <div class="form">${fld('tp_isub','Invitation subject',a.mailer_subjects_invite||'You\'re invited to edMotion CRM','text','',true)}<label class="fld wide" for="tp_ibody"><span>Invitation body</span><textarea id="tp_ibody" style="min-height:180px;font-family:monospace;font-size:12px">${esc(a.mailer_templates_invite_content||'')}</textarea></label>
+  ${fld('tp_rsub','Password reset subject',a.mailer_subjects_recovery||'Reset your edMotion CRM password','text','',true)}<label class="fld wide" for="tp_rbody"><span>Password reset body</span><textarea id="tp_rbody" style="min-height:180px;font-family:monospace;font-size:12px">${esc(a.mailer_templates_recovery_content||'')}</textarea></label></div>
+  <div class="fbar" style="justify-content:space-between"><button type="button" class="btn" data-a="patpl">Use edMotion branded templates</button><button type="button" class="btn p" data-a="pasave" data-v="templates">Save templates</button></div></div>`}
+ case 'connection':{const st=PA.status;if(!st)return '<div class="card empty">Loading…</div>';if(st.demo)return needToken();
+  return `<div class="card"><h1 style="font-size:24px">Connection</h1><p class="meta">Project <b>${esc(st.project)}</b>. ${st.hasToken?'<span class="pill g">Connected</span>':'<span class="pill r">Not connected</span>'}</p>
+  <p>To let this console change sign-up, email and security settings, it needs a Supabase personal access token:</p>
+  <ol><li>Open <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener">Supabase → Account → Access Tokens</a> and click <b>Generate new token</b>. Name it "edMotion CRM console".</li><li>Copy it (it starts with <code>sbp_</code>) and paste it below.</li></ol>
+  <div class="form" style="grid-template-columns:3fr auto">${fld('cn_tok','Access token','','password',st.hasToken?'Saved (paste a new one to replace)':'sbp_…')}<div class="fld" style="align-self:end"><button type="button" class="btn p" data-a="patoken">Save token</button></div></div>
+  <p class="meta">The token is stored where only the server function can read it; it never comes back to the browser. It can change your Supabase account's projects, so keep platform-admin access to trusted staff. ${st.hasToken?'<button type="button" class="lnk" data-a="paclear">Remove token</button>':''}</p></div>`}
+ }return ''}
+async function platformAfter(r){if(!S.platform)return;const sub=PSECT.some(x=>x[0]===r.sub)?r.sub:'overview';
+ if(sub==='orgs')return platformLoad();
+ const need=sub==='users'?'users':sub==='admins'?'admins':'status';
+ if(PA[need]||PA.busy[need])return;
+ PA.busy[need]=1;try{PA[need]=need==='users'?await Store.paUsers():need==='admins'?await Store.paAdmins():await Store.paStatus()}catch(e){PA[need]=need==='status'?{hasToken:false,authError:e.message}:null;flash(e.message)}PA.busy[need]=0;
+ const b=$('#pabody');if(b&&R().tab==='platform')b.innerHTML=paBody(sub)}
 async function platformLoad(){const el=$('#pflist');if(!el||!S.platform)return;try{const rows=await Store.platformOrgs();el.innerHTML=rows.length?`<div class="scroll"><table class="t"><thead><tr><th>Organisation</th><th>Status</th><th class="n">Active users</th><th class="n">Pending invites</th><th>System Administrators</th><th>Created</th><th></th></tr></thead><tbody>${rows.map(o=>`<tr><td><b>${esc(o.name)}</b></td><td><span class="pill${o.status==='active'?' g':' r'}">${o.status==='active'?'Active':'Suspended'}</span></td><td class="n">${o.users}</td><td class="n">${o.pending_invites}</td><td>${esc(o.admins||'—')}</td><td>${esc(fdate(o.created_at))}</td><td>${o.id===S.org?'':`<button type="button" class="btn sm" data-a="pfstatus" data-id="${esc(o.id)}" data-v="${o.status==='active'?'suspended':'active'}">${o.status==='active'?'Suspend':'Reactivate'}</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No organisations yet.</div>'}catch(e){el.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+async function paSave(kind){const v=id=>{const e=$('#'+id);return e?e.value.trim():''};let patch={};
+ if(kind==='access')patch={disable_signup:!$('#ac_signup').checked,mailer_autoconfirm:!$('#ac_confirm').checked,site_url:v('ac_site'),uri_allow_list:v('ac_redir')};
+ if(kind==='security'){const site=v('sc_site'),sec=v('sc_secret'),on=$('#sc_on').checked;if(on&&!site){flash('Paste the Site Key first.');return}if(on&&!sec&&!authCfg().security_captcha_secret_set){flash('Paste the Secret Key first.');return}
+  try{await Store.setPlatformSetting('turnstile_site_key',site,true);TS_KEY=site}catch(e){flash(e.message);return}
+  patch={security_captcha_enabled:on,security_captcha_provider:'turnstile'};if(sec)patch.security_captcha_secret=sec}
+ if(kind==='smtp'){patch={smtp_admin_email:v('em_from'),smtp_sender_name:v('em_name'),smtp_host:v('em_host'),smtp_port:v('em_port'),smtp_user:v('em_user')};const pw=v('em_pass');if(pw)patch.smtp_pass=pw;if(!patch.smtp_host||!patch.smtp_admin_email){flash('Enter at least the sender email and SMTP host.');return}if(!pw&&!authCfg().smtp_pass_set){flash('Enter the SMTP password.');return}}
+ if(kind==='templates')patch={mailer_subjects_invite:v('tp_isub'),mailer_templates_invite_content:$('#tp_ibody').value,mailer_subjects_recovery:v('tp_rsub'),mailer_templates_recovery_content:$('#tp_rbody').value};
+ try{const res=await Store.paAuthUpdate(patch);if(res&&res.auth)PA.status={...PA.status,auth:res.auth};flash('Saved.',1);if(kind==='smtp'||kind==='templates'){const pw=$('#em_pass');if(pw&&pw.value){pw.value='';pw.placeholder='Saved (leave blank to keep)'}}else{const sc=$('#sc_secret');if(sc&&sc.value){sc.value='';sc.placeholder='Saved (leave blank to keep)'}}}catch(e){flash(e.message)}}
 
 /* ---------- learn ---------- */
 const DOCS=[['start','Start here','01-start-here.md'],['glossary','Glossary: every term explained','02-glossary.md'],['howto','How to: step-by-step workflows','03-how-to.md'],['routines','Daily and weekly routines','04-routines.md'],['admin','Admin and setup','05-admin-setup.md']];
@@ -680,6 +768,15 @@ document.addEventListener('click',async e=>{
  case 'rmuser':{const u=d.u;const self=u===S.me;confirmM(self?'Leave organisation?':'Remove teammate?',self?'You will lose access to its records.':'They will lose access to this organisation\'s records. Records they own keep their name.',self?'Leave':'Remove',async()=>{try{await Store.removeMember(S.org,u);if(self){S.org=null;await afterAuth()}else{await loadMembers();render()}}catch(err){flash(err.message)}});break}
  case 'loadsample':await loadSample();break;
  case 'pfcreate':{const n=$('#pf_n').value.trim(),em=$('#pf_e').value.trim();if(!n||!/^\S+@\S+\.\S+$/.test(em)){flash('Enter the organisation name and a valid email.');break}x.disabled=true;try{const res=await Store.createOrgInvite(n,em);flash(res.emailed?'Organisation created. Invitation email sent to '+em+'.':res.existing?'Organisation created. '+em+' already has an account and will join at their next sign-in.':'Organisation created. Invitation saved for '+em+'.',1);$('#pf_n').value='';$('#pf_e').value='';platformLoad()}catch(err){flash(err.message)}x.disabled=false;break}
+ case 'pasave':x.disabled=true;await paSave(d.v);x.disabled=false;break;
+ case 'patpl':{$('#tp_ibody').value=TPL_INVITE();$('#tp_rbody').value=TPL_RESET();$('#tp_isub').value='You\'re invited to edMotion CRM';$('#tp_rsub').value='Reset your edMotion CRM password';flash('Templates filled in. Review, then Save templates.',1);break}
+ case 'patoken':{const t=$('#cn_tok').value.trim();if(!t)break;x.disabled=true;try{await Store.paSetToken(t);PA.status=await Store.paStatus();flash('Connected to Supabase.',1);$('#pabody').innerHTML=paBody('connection')}catch(err){flash(err.message)}x.disabled=false;break}
+ case 'paclear':confirmM('Remove token?','The console will no longer be able to change sign-up, email and security settings.','Remove',async()=>{try{await Store.paClearToken();PA.status=await Store.paStatus();$('#pabody').innerHTML=paBody('connection')}catch(err){flash(err.message)}});break;
+ case 'pareinv':try{const res=await Store.paResendInvite(d.v);flash(res.sent==='reset'?'They already have an account, so a password-reset email was sent instead.':res.sent==='invite'?'Invitation email sent to '+d.v+'.':'Done.',1)}catch(err){flash(err.message)}break;
+ case 'pareset':try{await Store.paSendReset(d.v);flash('Password-reset email sent to '+d.v+'.',1)}catch(err){flash(err.message)}break;
+ case 'pablock':{const b=d.v==='1';confirmM(b?'Block user?':'Unblock user?',b?'They are signed out and can\'t sign in to any organisation until unblocked. Their records are kept.':'They can sign in again.',b?'Block':'Unblock',async()=>{try{await Store.paSetBlocked(id,b);PA.users=await Store.paUsers();$('#pabody').innerHTML=paBody('users')}catch(err){flash(err.message)}});break}
+ case 'paaddadmin':{const em=$('#pa_e').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter a valid email.');break}try{const res=await Store.paAddAdmin(em);flash(res.warning||(res.invited?'Added. Invitation email sent to '+em+'.':'Added '+em+' as a platform admin.'),!res.warning);PA.admins=await Store.paAdmins();$('#pabody').innerHTML=paBody('admins')}catch(err){flash(err.message)}break}
+ case 'parmadmin':confirmM('Remove platform admin?','<b>'+esc(d.v)+'</b> will lose access to the super-admin console.','Remove',async()=>{try{await Store.paRemoveAdmin(d.v);PA.admins=await Store.paAdmins();$('#pabody').innerHTML=paBody('admins')}catch(err){flash(err.message)}});break;
  case 'pfstatus':{const v=d.v;confirmM(v==='suspended'?'Suspend organisation?':'Reactivate organisation?',v==='suspended'?'Its users lose access to all its records until you reactivate it. Nothing is deleted.':'Its users regain access.',v==='suspended'?'Suspend':'Reactivate',async()=>{try{await Store.setOrgStatus(id,v);platformLoad()}catch(err){flash(err.message)}});break}
  case 'shedit':S.shEdit=true;render();break;
  case 'shcancel':S.shEdit=false;render();break;
@@ -706,7 +803,7 @@ document.addEventListener('change',async e=>{const x=e.target;const d=x.dataset|
  else if(a==='anaf'){S.anaF=x.value;render()}
  else if(a==='mupd'){const f=d.f;const v=x.type==='checkbox'?x.checked:(x.value||null);try{await Store.updateMember(S.org,d.u,{[f]:v});await loadMembers();if(d.u===S.me)await refreshMeta();else render();flash('User updated.',1)}catch(err){flash(err.message);render()}}
 });
-let kqT;document.addEventListener('input',e=>{const x=e.target,d=x.dataset||{};if(d.a==='lq'){LS(d.c).q=x.value;clearTimeout(kqT);kqT=setTimeout(()=>{const pos=x.selectionStart;render();const n=document.querySelector('[data-a=lq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}
+let kqT;document.addEventListener('input',e=>{const x=e.target,d=x.dataset||{};if(d.a==='pauq'){PA.uq=x.value;clearTimeout(kqT);kqT=setTimeout(()=>{const b=$('#pabody');if(b){b.innerHTML=paBody('users');const n=document.querySelector('[data-a=pauq]');if(n){n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(_){}}}},250);return}if(d.a==='lq'){LS(d.c).q=x.value;clearTimeout(kqT);kqT=setTimeout(()=>{const pos=x.selectionStart;render();const n=document.querySelector('[data-a=lq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}
  if(d.a==='kq'){S.kq=S.kq||{};S.kq[d.id]=x.value;clearTimeout(kqT);kqT=setTimeout(()=>{render();const n=document.querySelector('[data-a=kq]');if(n){n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(_){}}},300)}});
 /* drag & drop kanban */
 let dragId=null;

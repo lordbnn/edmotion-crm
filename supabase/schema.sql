@@ -314,11 +314,36 @@ begin
   update orgs set status = new_status where id = o;
 end $$;
 
+-- Platform settings (super-admin console)
+--   platform_settings: values the console manages; rows marked is_public (e.g. the Turnstile site key)
+--                      can be read by the sign-in page before anyone signs in.
+--   platform_secrets:  values only the platform-admin Edge Function can read (row-level security on, no policies).
+create table if not exists public.platform_settings (
+  key text primary key,
+  value text,
+  is_public boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.platform_secrets (
+  key text primary key,
+  value text,
+  updated_at timestamptz not null default now()
+);
+
 -- ---------- row-level security ----------
 alter table public.platform_admins enable row level security;
 alter table public.platform_admin_emails enable row level security;
 drop policy if exists platform_admins_self on public.platform_admins;
-create policy platform_admins_self on public.platform_admins for select using (user_id = auth.uid());
+create policy platform_admins_self on public.platform_admins for select using (user_id = auth.uid() or is_platform_admin());
+drop policy if exists platform_admin_emails_read on public.platform_admin_emails;
+create policy platform_admin_emails_read on public.platform_admin_emails for select using (is_platform_admin());
+alter table public.platform_settings enable row level security;
+alter table public.platform_secrets enable row level security;
+drop policy if exists platform_settings_read on public.platform_settings;
+create policy platform_settings_read on public.platform_settings for select using (is_public or is_platform_admin());
+drop policy if exists platform_settings_write on public.platform_settings;
+create policy platform_settings_write on public.platform_settings for all using (is_platform_admin()) with check (is_platform_admin());
+revoke all on public.platform_secrets from anon, authenticated;
 alter table public.orgs enable row level security;
 alter table public.org_members enable row level security;
 alter table public.org_roles enable row level security;

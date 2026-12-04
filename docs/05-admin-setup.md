@@ -37,26 +37,27 @@ For whoever runs the CRM for an organisation (the owner or an admin), and for wh
 
 ---
 
-## 2b. Invitation-only access and bot protection
+## 2b. Super Admin console (edMotion staff)
 
-edMotion CRM is closed to the public. Nobody can create an account by themselves.
+edMotion CRM is closed to the public: nobody can create an account by themselves. Platform administrators run the platform from **Super Admin** in the left rail (only they see it).
 
-**How people get in**
-1. An **edMotion platform administrator** (set in the `platform_admin_emails` table; `byron.neji@gmail.com` to start) opens **Platform** in the left rail, enters a customer's organisation name and the email of its first administrator, and clicks **Create and invite**.
-2. That person gets an invitation email, clicks the link, sets a password and becomes the organisation's **System Administrator**.
-3. They invite their own team from **Setup → Users → Invite your team**. Each invitee gets an email the same way.
-4. From **Platform**, edMotion can **Suspend** an organisation (its users lose access, nothing is deleted) or **Reactivate** it, for example when a subscription lapses.
+| Section | What you do there |
+|---|---|
+| **Overview** | Launch checklist: what's set up and what's left. |
+| **Organisations** | Create a customer organisation and invite its first administrator; suspend or reactivate organisations (suspending cuts access but deletes nothing). |
+| **Users** | Everyone with an account across all organisations: resend an invitation, send a password reset, block or unblock a person. |
+| **Platform Admins** | Add or remove edMotion staff who can use this console. |
+| **Sign-up & Sign-in** | Public sign-up on/off (keep it off), email confirmation, the site address used in email links. |
+| **Bot Protection** | Cloudflare Turnstile: paste the Site Key and Secret Key, switch it on. |
+| **Email** | Your own SMTP sender (needed before real customers: Supabase's built-in sender allows only a few emails an hour) and the invitation and password-reset email templates, with a one-click edMotion branded design. |
+| **Connection** | Paste a Supabase personal access token once, so the console can change the settings above. |
 
-**One-time Supabase settings**
-- **Authentication → Sign In / Providers → Email:** turn off *Allow new users to sign up*. Keep *Confirm email* on.
-- **Edge Functions → Deploy a new function → Via Editor:** name it `invite-user` and paste [`supabase/functions/invite-user/index.ts`](../supabase/functions/invite-user/index.ts). It sends the invitation emails using Supabase's service key, which stays on Supabase's servers.
-- **Email delivery:** Supabase's built-in email is limited to a few messages an hour. Before going commercial, add your own sender under **Authentication → Emails → SMTP Settings** (e.g. Zoho, Brevo, Google Workspace) and edit the *Invite user* email template with edMotion branding.
-- **Adding another platform administrator:** in the SQL Editor run `insert into platform_admin_emails values ('name@edmotion.co');` then invite them (or, if they already have an account, also run `insert into platform_admins(user_id,email) select id,email from auth.users where email='name@edmotion.co';`).
+**How customers get in:** Super Admin → Organisations → *Create and invite* → their administrator gets an email, sets a password, becomes System Administrator, and invites their team from Setup → Users.
 
-**Bot protection (Cloudflare Turnstile)**
-1. In Cloudflare (free account): **Turnstile → Add widget**, domain `lordbnn.github.io`, mode *Managed*. Copy the **Site Key** and **Secret Key**.
-2. In Supabase: **Authentication → Attack Protection → Enable Captcha protection**, provider *Turnstile*, paste the **Secret Key**, save.
-3. In `config.js`, set `turnstileSiteKey` to the **Site Key** and commit. The security check then appears on sign-in and password reset.
+**One-time technical setup** (already done for edMotion's project):
+- Two Edge Functions, both with *Verify JWT with legacy secret* turned off because they check the caller themselves: `invite-user` ([code](../supabase/functions/invite-user/index.ts)) and `platform-admin` ([code](../supabase/functions/platform-admin/index.ts)).
+- The first platform administrator comes from the `platform_admin_emails` table (`byron.neji@gmail.com`). Because sign-up is closed, that person's very first invitation is sent from the Supabase dashboard: **Authentication → Users → Add user → Send invitation**. After that, everything happens in the console.
+- Secrets typed into the console (SMTP password, Turnstile secret, the access token) go to Supabase or to a table only the server function can read. They are never shown again in the browser.
 
 ## 3. Host on GitHub Pages
 
