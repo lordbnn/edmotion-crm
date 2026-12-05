@@ -171,3 +171,28 @@ The **Email** tab on a lead, contact, account, opportunity or case sends real em
 1. Deploy the `send-email` function from `supabase/functions/send-email/index.ts` and turn **off** *Verify JWT with legacy secret*.
 2. **Secrets → Add new secret:** name `RESEND_API_KEY`, value: a Resend API key with sending access for your domain.
 3. Optional secrets: `RESEND_FROM` (another verified sender address, e.g. `crm@edmotion.co` once that domain is verified) and `EMAIL_DAILY_CAP`.
+
+## Prospecting tools: setup and settings
+
+**1. Load the course catalogue** (once): **Setup → Products and Sample Data → Load the course catalogue**, then set each per-seat price in the Standard Price Book.
+
+**2. Set targets and reminders:** **Setup → Company Information → Prospecting targets and health**.
+
+| Setting | Default | Used for |
+|---|---|---|
+| Touches per person per working day | 60 | The activity signal and the Prospecting Report |
+| Pipeline coverage goal | 3× | The coverage signal |
+| Top-of-pyramid goal | 10 | Hot leads or buying windows within 60 days |
+| Reminder switches | All on | Turn any reminder type off for the whole organisation |
+| Replace after / going cold after / window within / referral after | 7 / 14 / 30 / 30 days | When reminders appear |
+| Weekly email digest | On | Tuesday-evening email to each person; people can turn theirs off |
+
+**3. Share list views:** build a list view and choose **All users can see this list view** to give everyone the same pyramid view. Only administrators can share; everyone can make private views.
+
+**4. Weekly digest (one time, Supabase):**
+1. **Edge Functions → Deploy a new function → Via Editor**, name it `weekly-digest`, paste `supabase/functions/weekly-digest/index.ts`, deploy, and turn **off** *Verify JWT with legacy secret*. It uses the same `RESEND_API_KEY` secret as email sending.
+2. **SQL Editor:** run `supabase/digest-schedule.sql`. It schedules the digest for Tuesdays at 18:00 Lagos time.
+3. The function only emails each person about their own records, at most once a week (recorded in the `digest_log` table), so an accidental extra run can't spam anyone.
+
+**Database:** these features use the `listview` record type, the `digest` column on `org_members` and the `digest_log` table, all created by `supabase/schema.sql`. Re-run the schema after updating.
+

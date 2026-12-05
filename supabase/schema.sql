@@ -79,6 +79,7 @@ alter table public.org_members add column if not exists role_id text;
 alter table public.org_members add column if not exists marketing_user boolean not null default false;
 alter table public.org_members add column if not exists active boolean not null default true;
 alter table public.org_members add column if not exists quota numeric check (quota is null or quota >= 0);  -- personal quarterly revenue target
+alter table public.org_members add column if not exists digest boolean not null default true;  -- weekly prospecting email; each person can switch theirs off
 -- upgrade from the older owner/admin/manager/member roles: remove old rules that depend on the old columns
 drop policy if exists members_delete on public.org_members;
 drop policy if exists members_update on public.org_members;
@@ -174,7 +175,7 @@ create or replace function public.obj_perms(prof text, mkt boolean, c text) retu
     else coalesce((select p from (values
       ('lead','CRED'),('account','CRED'),('contact','CRED'),('opp','CRED'),('case','CRE'),
       ('campaign','R'),('segment','R'),('product','R'),('pricebook','R'),('article','CRED'),
-      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R')
+      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R'),('listview','CRED')
     ) as t(k, p) where k = c), 'R') end $$;
 
 -- Is the record owner in a role below mine?
@@ -200,6 +201,8 @@ begin
   if m.profile = 'System Administrator' then return 4; end if;
   own := coalesce(nullif(d->>'owner',''), d->>'createdBy', '');
   if own <> '' and own = auth.uid()::text then return 4; end if;
+  -- list views: private to their owner (handled above) unless an admin shared them with all users
+  if c = 'listview' then return case when d->>'share' = 'all' then 1 else 0 end; end if;
   k := case when c in ('task','event') then 'activity' else c end;
   select sharing into sh from orgs where id = o;
   hier := case when k = 'article' then coalesce((sh->>'articleHierarchy')::boolean, true) else true end;
@@ -274,6 +277,7 @@ begin
     if m.profile <> 'System Administrator' then
       p := obj_perms(m.profile, m.marketing_user, c);
       if c in ('settings','member') then raise exception 'Only a System Administrator can change this.'; end if;
+      if c = 'listview' and coalesce(it->'data'->>'share','') = 'all' then raise exception 'Only a System Administrator can share a list view with all users.'; end if;
       if not found or ex.deleted then
         if del then continue; end if;
         if position('C' in p) = 0 then raise exception 'Your profile does not allow you to create this kind of record.'; end if;
@@ -349,6 +353,15 @@ create table if not exists public.email_log (
 );
 create index if not exists email_log_user_sent on public.email_log(user_id, sent_at);
 
+-- One weekly digest per person per week (written only by the weekly-digest function).
+create table if not exists public.digest_log (
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  user_id uuid not null,
+  week text not null,
+  sent_at timestamptz not null default now(),
+  primary key (org_id, user_id, week)
+);
+
 -- ---------- row-level security ----------
 alter table public.platform_admins enable row level security;
 alter table public.platform_admin_emails enable row level security;
@@ -365,6 +378,8 @@ create policy platform_settings_admin_read on public.platform_settings for selec
 drop policy if exists platform_settings_write on public.platform_settings;
 create policy platform_settings_write on public.platform_settings for all to authenticated using (is_platform_admin()) with check (is_platform_admin());
 revoke all on public.platform_secrets from anon, authenticated;
+alter table public.digest_log enable row level security;
+revoke all on public.digest_log from anon, authenticated;
 alter table public.email_log enable row level security;
 revoke all on public.email_log from anon;
 grant select on public.email_log to authenticated;

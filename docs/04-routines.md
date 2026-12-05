@@ -7,9 +7,13 @@ A CRM only works if people use it a little every day. These routines take 15–2
 ## Every morning (10 minutes)
 
 **Sales**
-1. Open the **To Do List**. Do the **Overdue** items first, then **Today**.
-2. **Sales → Leads → My Leads.** Any *New* leads? Contact them today. Any *Contacted* leads due a follow-up?
-3. **Sales → Opportunities → My Opportunities.** For each open deal ask: *Is the close date still true? Is there a next step?* Fix anything that is not.
+1. Read the **morning summary** and the **bell**. Do what they say first; each reminder has a button that opens the right list.
+2. Glance at the **pipeline health** panel on Home. If it's amber or red, do its **Fix this first** today.
+3. Open the **To Do List**. Do the **Overdue** items first, then **Today**.
+4. **First phone block (9:00–10:30):** Sales → Leads → **Hot: call first**, then **Inbound and referrals**, then **Buying window in 60 days**. Tap each number to call and log the result.
+5. **Sales → Opportunities → Open, no next step.** Give every deal a dated next task.
+
+**During the day:** a second phone block around 14:00, an email and LinkedIn block, and a quick look at **Not touched in 14 days** before you finish.
 
 **Service**
 1. **Service → Cases → All Open Cases.** Sort by **Priority**. Anything *New* with no owner? Take it.
@@ -22,11 +26,13 @@ A CRM only works if people use it a little every day. These routines take 15–2
 
 ## After every customer conversation (1 minute)
 
-- Log it: **Log a Call**, or send the email from the record.
+- Log it: tap the result in **Log a Call** (or the box after you dial), or send the email from the record.
 - Update the stage or status if it changed.
 - Create the next task with a date.
 
 ## Every Wednesday (30 minutes, as a team)
+
+Open **Analytics → Prospecting Report** (Whole company or My team, last 7 days) on the screen and walk through it. Everyone receives their own summary by email on Tuesday evening, so come prepared. Then use the checklist below.
 
 | Check | Where | What good looks like |
 |---|---|---|

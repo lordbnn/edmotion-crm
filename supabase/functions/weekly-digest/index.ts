@@ -1,0 +1,98 @@
+// edMotion CRM: weekly-digest Edge Function.
+// Emails each active person their prospecting status and top three actions, once a week
+// (Tuesday evening, before the Wednesday team review). Scheduled by supabase/digest-schedule.sql.
+//
+// Safe to call without signing in: it only ever emails each person about their own records,
+// and never more than once per person per week (digest_log), so a stray call can't spam anyone.
+//
+// Uses the same Supabase secrets as send-email:
+//   RESEND_API_KEY (required), RESEND_FROM (optional, default crm@teams.edmotion.co)
+//   APP_URL (optional, default https://lordbnn.github.io/edmotion-crm/)
+// Deploy: Dashboard > Edge Functions > Deploy a new function > Via Editor, name it "weekly-digest",
+// then turn OFF "Verify JWT with legacy secret".
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const addD = (s: string, n: number) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return day(d); };
+const isoWeek = (d: Date) => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-W${String(Math.ceil(((+t - +y) / 864e5 + 1) / 7)).padStart(2, "0")}`; };
+const naira = (v: number) => "₦" + (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(Math.round(v)));
+const TOUCH = ["Call", "Email", "WhatsApp", "LinkedIn"];
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const url = Deno.env.get("SUPABASE_URL")!;
+    let service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (!service) { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); service = k.default || Object.values(k)[0] || ""; } catch (_) { /* ignore */ } }
+    const resendKey = Deno.env.get("RESEND_API_KEY") || "";
+    if (!service || !resendKey) return json({ error: "Missing service key or RESEND_API_KEY." }, 503);
+    const from = (Deno.env.get("RESEND_FROM") || "crm@teams.edmotion.co").trim();
+    const app = Deno.env.get("APP_URL") || "https://lordbnn.github.io/edmotion-crm/";
+    const db = createClient(url, service, { auth: { persistSession: false } });
+    const now = new Date(), today = day(now), week = isoWeek(now), wk = addD(today, -6), m14 = addD(today, -14);
+    let sent = 0, skipped = 0;
+    const { data: orgs } = await db.from("orgs").select("id, name, status").eq("status", "active");
+    for (const org of orgs || []) {
+      const { data: recs } = await db.from("records").select("coll, id, data").eq("org_id", org.id).eq("deleted", false).in("coll", ["task", "opp", "lead", "settings", "event"]);
+      const R = (c: string) => (recs || []).filter((r) => r.coll === c).map((r) => ({ id: r.id, ...(r.data as Record<string, any>) }));
+      const settings = R("settings").find((s) => s.id === "main") || {};
+      if (settings.digest === false) continue;
+      const daily = Number(settings.dailyTouches ?? 60) || 60;
+      const tasks = R("task"), opps = R("opp"), leads = R("lead"), events = R("event");
+      // last activity per record key
+      const last: Record<string, string> = {}, next: Record<string, boolean> = {};
+      for (const t of tasks) { const k = t.rel; if (!k) continue; if (t.status === "Completed") { const d = String(t.doneAt || t.due || "").slice(0, 10); if (!last[k] || d > last[k]) last[k] = d; } else next[k] = true; }
+      for (const e of events) { const k = e.rel; if (!k) continue; const d = String(e.start || "").slice(0, 10); if (d <= today) { if (!last[k] || d > last[k]) last[k] = d; } else next[k] = true; }
+      const { data: members } = await db.from("org_members").select("user_id, display_name, email, active, digest").eq("org_id", org.id).eq("active", true);
+      for (const m of members || []) {
+        if (m.digest === false || !m.email) continue;
+        const { data: done } = await db.from("digest_log").select("week").eq("org_id", org.id).eq("user_id", m.user_id).eq("week", week).maybeSingle();
+        if (done) { skipped++; continue; }
+        const mine = (r: any) => r.owner === m.user_id;
+        const T = tasks.filter((t) => mine(t) && t.status === "Completed" && TOUCH.includes(t.type) && String(t.doneAt || t.due || "").slice(0, 10) >= wk);
+        const target = daily * 5;
+        const calls = T.filter((t) => t.type === "Call"), booked = T.filter((t) => t.callResult === "Meeting booked");
+        const mo = opps.filter(mine), isClosed = (o: any) => String(o.stage || "").startsWith("Closed");
+        const newO = mo.filter((o) => String(o.createdAt || "").slice(0, 10) >= wk), closed = mo.filter((o) => isClosed(o) && String(o.closeDate || "").slice(0, 10) >= wk && String(o.closeDate || "").slice(0, 10) <= today);
+        const open = mo.filter((o) => !isClosed(o)), openAmt = open.reduce((a, o) => a + (Number(o.amount) || 0), 0);
+        const openL = leads.filter((l) => mine(l) && !["Converted", "Unqualified"].includes(l.status));
+        const pool = [...openL.filter((l) => ["Hot", "Warm"].includes(l.rating)).map((l) => "lead:" + l.id), ...open.map((o) => "opp:" + o.id)];
+        const stale = pool.filter((k) => !last[k] || last[k] < m14), nonext = pool.filter((k) => !next[k]);
+        const overdue = tasks.filter((t) => mine(t) && t.status !== "Completed" && t.due && t.due < today);
+        const top = openL.filter((l) => l.rating === "Hot" || (l.buyingWindow && l.buyingWindow >= today && l.buyingWindow <= addD(today, 60)));
+        const actPct = Math.round((T.length / target) * 100);
+        const reds = [actPct < 60, closed.length > newO.length * 2, pool.length > 0 && stale.length / pool.length > 0.4].filter(Boolean).length;
+        const ambers = [actPct < 90, closed.length > newO.length, nonext.length > 0].filter(Boolean).length;
+        const status = reds >= 2 ? ["Drying up", "#c0392b", "#fbeeec"] : reds || ambers >= 2 ? ["Weakening", "#8a5a00", "#fff3d6"] : ["Healthy", "#11713f", "#e6f6ed"];
+        const actions: string[] = [];
+        if (closed.length > newO.length) actions.push(`Open ${closed.length - newO.length} new ${closed.length - newO.length === 1 ? "opportunity" : "opportunities"} to replace what closed (Law of Replacement).`);
+        if (actPct < 90) actions.push(`Book a prospecting block every working day: you logged ${T.length} of ${target} touches this week.`);
+        if (stale.length) actions.push(`Call the ${stale.length} ${stale.length === 1 ? "prospect" : "prospects"} with no contact for 14 days.`);
+        if (nonext.length) actions.push(`Set a dated next step on ${nonext.length} open ${nonext.length === 1 ? "record" : "records"}.`);
+        if (overdue.length) actions.push(`Clear ${overdue.length} overdue ${overdue.length === 1 ? "task" : "tasks"}.`);
+        if (!actions.length) actions.push("Keep the daily blocks going and bring one win to Wednesday's review.");
+        const first = String(m.display_name || "").split(" ")[0];
+        const row = (l: string, v: string) => `<tr><td style="padding:8px 0;color:#5b6472;border-bottom:1px solid #eef2f7">${l}</td><td style="padding:8px 0;text-align:right;font-weight:700;color:#0f1b2d;border-bottom:1px solid #eef2f7">${v}</td></tr>`;
+        const html = `<div style="font-family:Montserrat,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1f2937">
+<img src="${app}assets/img/logo.png" alt="edMotion" width="96" style="display:block;margin:0 0 18px">
+<p style="margin:0 0 6px">${first ? "Hi " + esc(first) + "," : "Hello,"}</p>
+<h2 style="margin:0 0 12px;color:#0f1b2d;font-size:20px">Your prospecting week at ${esc(org.name)}</h2>
+<p style="display:inline-block;margin:0 0 16px;padding:5px 12px;border-radius:99px;background:${status[2]};color:${status[1]};font-weight:700;font-size:13px">Pipeline: ${status[0]}</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px">${row("Touches logged (last 7 days)", `${T.length} of ${target}`)}${row("Calls · meetings booked", `${calls.length} · ${booked.length}`)}${row("New vs closed opportunities", `${newO.length} new · ${closed.length} closed`)}${row("Open pipeline", naira(openAmt))}${row("Top of the pyramid (Hot or buying soon)", String(top.length))}${row("Going cold · no next step", `${stale.length} · ${nonext.length}`)}</table>
+<h3 style="margin:22px 0 8px;color:#0077E3;font-size:15px">Your top actions this week</h3>
+<ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.6">${actions.slice(0, 3).map((a) => `<li>${esc(a)}</li>`).join("")}</ol>
+<p style="text-align:center;margin:26px 0"><a href="${app}#sales-rep-prospect" style="background:#0077E3;color:#fff;text-decoration:none;padding:12px 26px;border-radius:24px;font-weight:700">Open your Prospecting Report</a></p>
+<p style="font-size:12px;color:#5b6472">You get this every Tuesday before the Wednesday review. Turn it off in the CRM: Setup → Company Information → Your weekly digest.</p></div>`;
+        const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: `edMotion CRM <${from}>`, to: [m.email], subject: `Your prospecting week: ${status[0].toLowerCase()} (${T.length} touches, ${newO.length} new deals)`, html, tags: [{ name: "source", value: "weekly_digest" }] }) });
+        if (r.ok) { await db.from("digest_log").insert({ org_id: org.id, user_id: m.user_id, week }); sent++; } else { skipped++; }
+      }
+    }
+    return json({ ok: true, week, sent, skipped });
+  } catch (e) {
+    return json({ error: (e as Error).message || String(e) }, 500);
+  }
+});

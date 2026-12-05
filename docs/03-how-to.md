@@ -86,9 +86,9 @@ The middle column of any lead, contact, account, opportunity or case has four ta
 
 | Tab | Use it for | Notes |
 |---|---|---|
-| **✉ Email** | Writing to the customer | **To** is filled from the record (or the primary contact role). **Insert Quick Text** adds saved snippets. **Send** logs it and opens your email app. |
+| **✉ Email** | Writing to the customer | **To** is filled from the record (or the primary contact role). **Insert Quick Text** adds saved snippets. **Send** delivers the email and logs it on the timeline. Replies come to your own email. |
 | **☑ New Task** | Something to do later | Set the due date and **Assigned To**. It appears in that person's To Do List. |
-| **☏ Log a Call** | A call that happened | Write what was agreed. |
+| **☏ Log a Call** | A call, WhatsApp or LinkedIn message that happened | Pick the channel, tap the **result**, add notes. A follow-up task is created for you (untick to skip). See section 15. |
 | **▦ New Event** | A meeting | Appears on the Calendar. Add a Zoom or Meet link in Location. |
 
 Tick a task's checkbox to complete it. Click a task or event to edit it.
@@ -265,6 +265,8 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 
 ## 13. Set up products and price books
 
+**Quickest:** **Setup → Products and Sample Data → Load the course catalogue** adds the Team Diagnostic and the five edMotion for Teams courses. Then open the Standard Price Book and type each per-seat price. To add products by hand:
+
 1. **Sales → Products → New** for each thing you sell: name, code, **Product Family**, Active.
 2. **Sales → Price Books → New** → name it (e.g. "Standard Price Book"), tick **Active** and **Is Standard Price Book**.
 3. On the price book, **Add Products**: pick a product, enter its **List Price** in Naira, Save. Repeat.
@@ -285,3 +287,97 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 3. They get an email with a link to choose a new password. Their old password keeps working until they do.
 
 Nobody, including administrators, can see or type another person's password. This matches Salesforce.
+
+## 15. Log calls and messages in seconds
+
+Every call and message you log counts towards your prospecting numbers, so log each one, even voicemails.
+
+**From a phone number (fastest)**
+1. Tap any phone number in a list or on a record. Your phone dials it.
+2. When you come back to the CRM, a **Log this call** box is already open.
+3. Tap the result: *Reached, Voicemail, No answer, Wrong person* or *Meeting booked*. Add a note if useful.
+4. Check the **Follow up on** date (3 days ahead by default) and click **Save**.
+
+**WhatsApp:** tap the green WhatsApp icon next to a number. WhatsApp opens with the right +234 number, and a **Log this WhatsApp message** box opens in the CRM.
+
+**From the record:** open **Log a Call**, choose **Call**, **WhatsApp** or **LinkedIn**, tap the result and save.
+
+What the CRM does for you:
+- A lead that was *New* moves to *Contacted* automatically after its first logged touch.
+- *Meeting booked* opens **New Event** so you can put the diagnostic in the calendar straight away.
+- Clicking an email address opens the record's **Email** tab, so the email is sent and logged in one place.
+
+## 16. Work from the prospecting pyramid with list views
+
+Start each day at the top of the pyramid, not with whoever is first in the list (book Ch. 10).
+
+**Ready-made lead views** (Sales → Leads → the list name):
+
+| View | Shows | Use it |
+|---|---|---|
+| Hot: call first | Open leads rated Hot | First phone block of the day |
+| Inbound and referrals | Diagnostic form, referrals, web and phone inquiries | Follow up the same day |
+| Buying window in 60 days | Leads whose Buying Window date is close | Call before they decide |
+| Not touched in 14 days | No logged contact for two weeks | Rescue them before they go cold |
+| No next task | Open leads without a dated task | Set a next step on each |
+
+Opportunities also have **Open, not touched in 14 days** and **Open, no next step**.
+
+**Build your own**
+1. Open the list name and choose **＋ New list view…** at the bottom.
+2. Name it, for example "Hot microfinance leads".
+3. Add up to five filters, such as *Rating equals Hot* and *Industry equals Microfinance*. Special filters: *Days since last activity* and *Has a next task*.
+4. **Save**. Your view is private. Administrators can choose **All users can see this list view**.
+5. To change or delete it later, pick it and click the ✎ next to its name.
+
+## 17. Record trigger events and buying windows
+
+Leads and accounts have a **Prospecting** section:
+
+- **Trigger Event:** what makes them likely to buy now, with the source and date, e.g. "Hiring 4 analysts (LinkedIn, 2 Dec)".
+- **Buying Window:** the date they are likely to decide or set budget.
+- **Budget Owner:** who signs off the spend.
+
+Fill them in as you learn them. They power the **Buying window in 60 days** view, the reminders and the top of the pyramid on Home.
+
+## 18. Read your pipeline health and reminders
+
+**The health panel on Home** gives one verdict: *Healthy*, *Weakening* or *Drying up*, from five signals:
+
+| Signal | Green when | Book idea |
+|---|---|---|
+| Prospecting activity | 90%+ of the touch target in the last 30 days | 30-Day Rule (Ch. 5) |
+| Replacement | At least as many new opportunities as closed ones | Law of Replacement (Ch. 5) |
+| Coverage | Open pipeline at least 3× the target still to win | Law of Need (Ch. 5) |
+| Freshness | 80%+ of Hot, Warm and open deals touched in 14 days, with a next step | Own your database (Ch. 11) |
+| Top of the pyramid | 10+ Hot leads or buying windows within 60 days | Prospecting pyramid (Ch. 10) |
+
+The weekly bars show new opportunities for the last 12 weeks; they turn red when new deals fall three weeks running. **Fix this first** names the one action that matters most. "Show only mine" switches the panel to your own numbers.
+
+**Reminders** (the bell, top right) tell you what to do, most urgent first, up to five at a time:
+- **Replace a closed deal**, **Pipeline is drying up**, **Coverage is low**
+- **No prospecting logged today** (after midday on working days)
+- **Going cold**, **No next step**, **Buying window opening**, **Ask for a referral**, **Overdue tasks**
+- Managers also see one line per person below them who has stopped opening new deals.
+
+Each reminder has one action button. It disappears once you've done it. **Snooze 1 day** hides it until tomorrow (it comes back sooner if things get worse); **Dismiss** hides it for good. Once a day, a short morning summary lists what needs doing today.
+
+## 19. Use the Prospecting Report
+
+**Analytics → Prospecting Report** (or "See the full Prospecting Report" under the health panel).
+
+1. Pick the period (**7, 30 or 90 days**) and the scope (**Me**, **My team** or **Whole company**).
+2. Read it top down. Each section starts with a headline that states the finding, shows one chart, says **So what**, and gives a **Next step**:
+    1. The headline numbers and health signals
+    2. Are we prospecting enough? Daily touches against target
+    3. Is it working? The funnel from calls to won deals, with the biggest drop in red
+    4. Are we replacing what we close? New against closed, week by week
+    5. Is next quarter safe? Coverage against 3× the target left
+    6. Which channels pay off? Meetings booked per 100 touches
+    7. Who are we winning? Win rate by industry
+    8. What do our courses sell? Won revenue and seats by course
+    9. Pipeline at risk: open deals gone quiet or past their close date
+    10. People (team and company views): each person against their own target
+    11. Next period's plan: a checklist built from the weakest signals
+3. **Download PDF** opens your browser's print window: choose *Save as PDF*. The PDF leaves out menus and buttons.
+

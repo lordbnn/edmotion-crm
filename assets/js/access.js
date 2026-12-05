@@ -27,7 +27,7 @@ const OWD_LABEL={lead:'Lead',account:'Account and Order',contact:'Contact',opp:'
 // Defaults as configured in the edMotion Salesforce org
 const OWD_DEFAULT={lead:'Public Read/Write/Transfer',account:'Public Read/Write',contact:'Controlled by Parent',opp:'Public Read/Write',case:'Public Read/Write/Transfer',campaign:'Public Full Access',activity:'Private',calendar:'Hide Details and Add Events',pricebook:'Use',product:'Public Read/Write',invoice:'Public Read/Write',quicktext:'Private',article:'Public Read/Write',articleHierarchy:true};
 // Standard User profile object permissions (Read, Create, Edit, Delete)
-const STD_PERMS={lead:'CRED',account:'CRED',contact:'CRED',opp:'CRED',case:'CRE',campaign:'R',segment:'R',product:'R',pricebook:'R',article:'CRED',quicktext:'R',invoice:'CRED',task:'CRED',event:'CRED',settings:'R',member:'R'};
+const STD_PERMS={lead:'CRED',account:'CRED',contact:'CRED',opp:'CRED',case:'CRE',campaign:'R',segment:'R',product:'R',pricebook:'R',article:'CRED',quicktext:'R',invoice:'CRED',task:'CRED',event:'CRED',settings:'R',member:'R',listview:'CRED'};
 const SYSADMIN='System Administrator',STANDARD='Standard User';
 const LEVEL={'Private':0,'Public Read Only':1,'Public Read/Write':2,'Public Read/Write/Transfer':3,'Public Full Access':4,'No Access':0,'View Only':1,'Use':1};
 
@@ -39,6 +39,7 @@ function level(ctx,c,d,get,depth=0){
  if(!ctx||!ctx.profile)return 0;
  if(ctx.profile===SYSADMIN)return 4;
  const own=ownerOf(d);if(own&&own===ctx.me)return 4;
+ if(c==='listview')return d&&d.share==='all'?1:0; // a list view: its owner (above) or everyone if shared
  const k=(c==='task'||c==='event')?'activity':c;
  const hier=k==='article'?((ctx.sharing||{}).articleHierarchy!==false):true;
  if(hier&&own&&isAbove(ctx,own))return 4;
@@ -54,6 +55,7 @@ function check(ctx,c,old,nu,get){
  if(ctx.profile===SYSADMIN)return '';
  const p=perms(ctx,c);
  if(c==='settings'||c==='member')return 'Only a System Administrator can change this.';
+ if(c==='listview'&&nu&&nu.share==='all')return 'Only a System Administrator can share a list view with all users.';
  if(!old){return p.includes('C')?'':'Your profile does not allow you to create this kind of record.'}
  const l=level(ctx,c,old,get);
  if(!nu){if(!p.includes('D'))return 'Your profile does not allow deleting this kind of record.';return l>=4?'':'Only the owner, someone above them in the role hierarchy, or an administrator can delete this record.'}

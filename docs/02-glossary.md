@@ -318,3 +318,82 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 | **Automation** | Rules that run when records change: create a kickoff task when a deal is won, a draft invoice when a deal is won, a discovery-call task when a lead is converted, an urgent task when a case is escalated, an acknowledgement task when a case is created. Admins switch them on and off in **Automation**. |
 | **Demo mode** | Running without a cloud database. Data stays in your browser only. Good for trying; not for real work. |
 | **Supabase** | The cloud database service that stores the organisation's data when the CRM is connected. |
+
+---
+
+## 11. Prospecting (the Fanatical Prospecting method)
+
+These terms come from Jeb Blount's *Fanatical Prospecting* and from the CRM features built around it. Chapter numbers point to the book.
+
+### Prospecting
+**Meaning:** finding and opening conversations with people who could buy, every working day, before you need them. The book's core idea: an empty pipeline is a prospecting problem, not a closing problem.
+**Where:** your daily phone, email and WhatsApp blocks, logged in the CRM.
+
+### Touch
+**Meaning:** one logged attempt to reach a prospect: a call, an email, a WhatsApp message or a LinkedIn message. The CRM counts touches to show whether you are prospecting enough.
+**Example:** a call that went to voicemail is still one touch.
+**Where:** Log a Call (Call, WhatsApp, LinkedIn) and Email on any record.
+
+### Call Result
+**Meaning:** what happened on a call, picked with one tap: *Reached, Voicemail, No answer, Wrong person, Meeting booked*. WhatsApp and LinkedIn use *Sent, Replied, Meeting booked*.
+**Why it matters:** without results you can't see your ratios (Ch. 6, Know your numbers).
+**Where:** Log a Call tab, or the box that opens after you tap a phone number.
+
+### Reach rate / Booking rate
+**Meaning:** reach rate = share of calls that reached someone; booking rate = share of those conversations that booked a meeting. Together they show where your process leaks.
+**Where:** Analytics → Prospecting Activity and the Prospecting Report.
+
+### Last Activity
+**Meaning:** the date of the last logged call, email, message or past meeting on a record. The CRM works it out; nobody types it. It turns red after 14 days.
+**Where:** a column in Leads, Contacts, Accounts and Opportunities, and in each record's History section.
+
+### Next step
+**Meaning:** an open task with a date on a lead or deal. Every open lead and deal should have one.
+**Where:** the list view **No next task**, and the "no next step" note in a record's History.
+
+### Trigger Event
+**Meaning:** something that makes a company more likely to buy now: hiring analysts, a new system, new regulation, a new leader, budget season (Ch. 13).
+**Example:** "Hiring 4 data analysts (LinkedIn, last week)".
+**Where:** the Prospecting section on leads and accounts.
+
+### Buying Window
+**Meaning:** the date a prospect is likely to decide or set budget. Leads whose window opens within 60 days sit at the top of the pyramid.
+**Where:** the Prospecting section; the list view **Buying window in 60 days**.
+
+### Budget Owner
+**Meaning:** the person who signs off the training spend, often the Head of HR or L&D.
+**Where:** the Prospecting section on leads and accounts.
+
+### Strike zone
+**Meaning:** the profile of a company most likely to buy and stay happy (Ch. 9). For edMotion for Teams: 100 to 1,000 staff, in fintech and microfinance, insurance, healthcare and HMOs, or logistics and FMCG, with reporting pain and a training budget.
+
+### Prospecting pyramid
+**Meaning:** your prospects ordered by how close they are to buying: buying window at the top, then inbound and referrals, then warm, then cold, then companies not yet in the CRM (Ch. 10). Each day starts at the top.
+**Where:** the ready-made lead views **Hot: call first**, **Inbound and referrals**, **Buying window in 60 days**.
+
+### List view
+**Meaning:** a saved filter on a list, like "Hot microfinance leads". Ready-made views come with the CRM; you can build your own with **＋ New list view…**. Your views are private; administrators can share a view with everyone.
+**Where:** the list name at the top of any list.
+
+### 30-Day Rule
+**Meaning:** what you prospect in any 30 days shows up as deals over the next 90 (Ch. 5). A quiet month now means a thin quarter later.
+
+### Law of Replacement
+**Meaning:** every deal you close or lose must be replaced by a new opportunity (Ch. 5). The CRM compares new opportunities with closed ones.
+
+### Coverage
+**Meaning:** open pipeline divided by the revenue still to win this quarter. The goal is 3× (set in Setup). Under 2× is red.
+
+### Pipeline health
+**Meaning:** a green, amber or red verdict from five signals: prospecting activity, replacement, coverage, freshness and the top of the pyramid.
+**Where:** the panel on Home, under the blue banner.
+
+### Reminder
+**Meaning:** a prompt under the bell at the top of the screen that tells you one thing to do, such as "Replace a closed deal". It clears itself once you've done it. You can snooze it for a day or dismiss it.
+
+### Weekly digest
+**Meaning:** a Tuesday-evening email with your week's numbers and top three actions, before the Wednesday review. You can turn yours off in Setup → Company Information.
+
+### Prospecting Report
+**Meaning:** the full story of your prospecting for 7, 30 or 90 days, for you, your team or the company, with a chart, a "so what" and a next step in each section. **Download PDF** makes a printable copy.
+**Where:** Analytics → Prospecting Report, or the link at the bottom of the health panel.

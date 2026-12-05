@@ -62,7 +62,8 @@ Everything is linked. Open an account and you see its contacts, deals, cases and
 | **Search bar** | Find any lead, contact, account, deal, case, article, campaign, product or invoice by name, email, company or subject. |
 | **Tabs** (under the top bar) | The pages inside the current workspace, for example Leads, Opportunities, Calendar. |
 | **To Do List** (bottom left) | Your open tasks: what you must do today and what is overdue. |
-| **Your initial** (top right) | Your account menu: setup, guides, sign out. |
+| **Bell** (top right) | Reminders: what to do next, most urgent first. Each clears itself when done. |
+| **Your initial** (top right) | Your account menu: setup, guides, change password, sign out. |
 
 ### Three kinds of page
 
