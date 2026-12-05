@@ -321,12 +321,12 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 
 ---
 
-## 11. Prospecting (the Fanatical Prospecting method)
+## 11. Prospecting
 
-These terms come from Jeb Blount's *Fanatical Prospecting* and from the CRM features built around it. Chapter numbers point to the book.
+These terms describe the prospecting method edMotion uses and the CRM features built around it.
 
 ### Prospecting
-**Meaning:** finding and opening conversations with people who could buy, every working day, before you need them. The book's core idea: an empty pipeline is a prospecting problem, not a closing problem.
+**Meaning:** finding and opening conversations with people who could buy, every working day, before you need them. The core idea: an empty pipeline is a prospecting problem, not a closing problem.
 **Where:** your daily phone, email and WhatsApp blocks, logged in the CRM.
 
 ### Touch
@@ -336,7 +336,7 @@ These terms come from Jeb Blount's *Fanatical Prospecting* and from the CRM feat
 
 ### Call Result
 **Meaning:** what happened on a call, picked with one tap: *Reached, Voicemail, No answer, Wrong person, Meeting booked*. WhatsApp and LinkedIn use *Sent, Replied, Meeting booked*.
-**Why it matters:** without results you can't see your ratios (Ch. 6, Know your numbers).
+**Why it matters:** without results you can't see your ratios.
 **Where:** Log a Call tab, or the box that opens after you tap a phone number.
 
 ### Reach rate / Booking rate
@@ -352,7 +352,7 @@ These terms come from Jeb Blount's *Fanatical Prospecting* and from the CRM feat
 **Where:** the list view **No next task**, and the "no next step" note in a record's History.
 
 ### Trigger Event
-**Meaning:** something that makes a company more likely to buy now: hiring analysts, a new system, new regulation, a new leader, budget season (Ch. 13).
+**Meaning:** something that makes a company more likely to buy now: hiring analysts, a new system, new regulation, a new leader, budget season.
 **Example:** "Hiring 4 data analysts (LinkedIn, last week)".
 **Where:** the Prospecting section on leads and accounts.
 
@@ -365,10 +365,10 @@ These terms come from Jeb Blount's *Fanatical Prospecting* and from the CRM feat
 **Where:** the Prospecting section on leads and accounts.
 
 ### Strike zone
-**Meaning:** the profile of a company most likely to buy and stay happy (Ch. 9). For edMotion for Teams: 100 to 1,000 staff, in fintech and microfinance, insurance, healthcare and HMOs, or logistics and FMCG, with reporting pain and a training budget.
+**Meaning:** the profile of a company most likely to buy and stay happy. For edMotion for Teams: 100 to 1,000 staff, in fintech and microfinance, insurance, healthcare and HMOs, or logistics and FMCG, with reporting pain and a training budget.
 
 ### Prospecting pyramid
-**Meaning:** your prospects ordered by how close they are to buying: buying window at the top, then inbound and referrals, then warm, then cold, then companies not yet in the CRM (Ch. 10). Each day starts at the top.
+**Meaning:** your prospects ordered by how close they are to buying: buying window at the top, then inbound and referrals, then warm, then cold, then companies not yet in the CRM. Each day starts at the top.
 **Where:** the ready-made lead views **Hot: call first**, **Inbound and referrals**, **Buying window in 60 days**.
 
 ### List view
@@ -376,10 +376,10 @@ These terms come from Jeb Blount's *Fanatical Prospecting* and from the CRM feat
 **Where:** the list name at the top of any list.
 
 ### 30-Day Rule
-**Meaning:** what you prospect in any 30 days shows up as deals over the next 90 (Ch. 5). A quiet month now means a thin quarter later.
+**Meaning:** what you prospect in any 30 days shows up as deals over the next 90. A quiet month now means a thin quarter later.
 
 ### Law of Replacement
-**Meaning:** every deal you close or lose must be replaced by a new opportunity (Ch. 5). The CRM compares new opportunities with closed ones.
+**Meaning:** every deal you close or lose must be replaced by a new opportunity. The CRM compares new opportunities with closed ones.
 
 ### Coverage
 **Meaning:** open pipeline divided by the revenue still to win this quarter. The goal is 3× (set in Setup). Under 2× is red.

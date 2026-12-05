@@ -2,7 +2,7 @@
 
 ## December 2026: prospecting tools
 
-Built around Jeb Blount's *Fanatical Prospecting*, so the CRM helps the team prospect every day and see whether it's working.
+New tools so the CRM helps the team prospect every day and see whether it's working.
 
 **Log every touch in seconds**
 - Tap a phone number to call; a **Log this call** box opens with one-tap results (*Reached, Voicemail, No answer, Wrong person, Meeting booked*) and a follow-up date.

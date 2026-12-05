@@ -309,7 +309,7 @@ What the CRM does for you:
 
 ## 16. Work from the prospecting pyramid with list views
 
-Start each day at the top of the pyramid, not with whoever is first in the list (book Ch. 10).
+Start each day at the top of the pyramid, not with whoever is first in the list.
 
 **Ready-made lead views** (Sales → Leads → the list name):
 
@@ -344,13 +344,13 @@ Fill them in as you learn them. They power the **Buying window in 60 days** view
 
 **The health panel on Home** gives one verdict: *Healthy*, *Weakening* or *Drying up*, from five signals:
 
-| Signal | Green when | Book idea |
+| Signal | Green when | Idea behind it |
 |---|---|---|
-| Prospecting activity | 90%+ of the touch target in the last 30 days | 30-Day Rule (Ch. 5) |
-| Replacement | At least as many new opportunities as closed ones | Law of Replacement (Ch. 5) |
-| Coverage | Open pipeline at least 3× the target still to win | Law of Need (Ch. 5) |
-| Freshness | 80%+ of Hot, Warm and open deals touched in 14 days, with a next step | Own your database (Ch. 11) |
-| Top of the pyramid | 10+ Hot leads or buying windows within 60 days | Prospecting pyramid (Ch. 10) |
+| Prospecting activity | 90%+ of the touch target in the last 30 days | 30-Day Rule |
+| Replacement | At least as many new opportunities as closed ones | Law of Replacement |
+| Coverage | Open pipeline at least 3× the target still to win | Law of Need |
+| Freshness | 80%+ of Hot, Warm and open deals touched in 14 days, with a next step | Own your database |
+| Top of the pyramid | 10+ Hot leads or buying windows within 60 days | Prospecting pyramid |
 
 The weekly bars show new opportunities for the last 12 weeks; they turn red when new deals fall three weeks running. **Fix this first** names the one action that matters most. "Show only mine" switches the panel to your own numbers.
 
