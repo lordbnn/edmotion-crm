@@ -26,7 +26,7 @@ A CRM only works if people use it a little every day. These routines take 15–2
 - Update the stage or status if it changed.
 - Create the next task with a date.
 
-## Every Friday (30 minutes, as a team)
+## Every Wednesday (30 minutes, as a team)
 
 | Check | Where | What good looks like |
 |---|---|---|

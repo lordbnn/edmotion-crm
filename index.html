@@ -51,6 +51,7 @@ a{color:inherit}
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/swd.css">
 <link rel="stylesheet" href="assets/css/dykes.css">
+<link rel="stylesheet" href="assets/css/ui.css">
 </head><body>
 <div id="gate" hidden></div>
 <div id="shell" hidden>
@@ -64,8 +65,8 @@ a{color:inherit}
   <div class="umenu"><button type="button" id="ubtn" aria-label="Account menu" aria-expanded="false"></button><div class="pop" id="upop" hidden></div></div>
  </header>
  <div class="tabbar"><h2 id="wsname">Home</h2><nav class="tabs" id="tabs"></nav></div>
- <div class="note" id="note"></div>
- <div class="samp" id="samp"><span>Showing <b id="sampN"></b> sample records (made-up companies and people) so you can see every flow working.</span><button type="button" class="btn" id="clrS">Clear sample data</button></div>
+ <div class="note" id="note" role="status" aria-live="polite"></div>
+ <div class="samp" id="samp"><span><span class="dot" aria-hidden="true"></span><b id="sampN"></b> sample records<span class="hide-md"> (made-up companies and people) so you can see every flow working</span>.</span><button type="button" class="btn sm" id="clrS">Clear sample data</button></div>
  <main id="app" class="page"></main>
 </div>
 <button type="button" class="todobar" id="todoBtn">☰ To Do List</button>
@@ -73,7 +74,7 @@ a{color:inherit}
 </div>
 <div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js" defer></script>
+<script src="assets/js/vendor/marked.min.js"></script>
 <script src="assets/js/access.js"></script>
 <script src="assets/js/store.js"></script>
 <script src="assets/js/seed.js"></script>
