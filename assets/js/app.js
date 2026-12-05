@@ -1038,14 +1038,22 @@ function phHeadline(o,sig,st){const worst=[...sig].filter(s=>s.lvl!=='na').sort(
  if(o==='g')return 'Your pipeline is healthy: keep the daily blocks going';
  const why={activity:'prospecting has slowed below target',replace:'new deals aren\'t replacing the ones that closed',coverage:'there isn\'t enough open pipeline for the target',fresh:'too many prospects are going cold',top:'too few prospects are close to buying'}[worst.k];
  return `Your pipeline is ${o==='r'?'drying up':'weakening'}: ${why}`}
-function healthPanel(sc){const st=phStats(sc),sig=phSignals(st,sc),o=phOverall(sig);const worst=[...sig].filter(s=>s.lvl!=='na').sort((x,y)=>'rag'.indexOf(x.lvl)-'rag'.indexOf(y.lvl))[0];
- const mx=Math.max(1,...st.weekly.map(w=>w[1]));
- const bars=st.weekly.map((w,i)=>{const h=Math.max(4,Math.round(w[1]/mx*100));const late=st.falling&&i>=9;return `<i style="height:${h}%" class="${late?'r':''}" title="Week of ${esc(fdate(w[0]))}: ${w[1]} new, ${w[2]} closed"></i>`}).join('');
- return `<section class="health h-${o}" aria-label="Prospecting pipeline health"><div class="hh"><div><span class="step">Prospecting pipeline health · last 30 days · ${esc(sc.label.toLowerCase())}</span><h2>${esc(phHeadline(o,sig,st))}</h2></div><span class="hpill ${o}">${PH_WORD[o]}</span></div>
- <div class="hsig">${sig.map(s=>`<div class="sig"><span class="dot ${s.lvl}" aria-label="${PH_WORD[s.lvl]}"></span><div><b>${esc(s.name)}</b><small>${esc(s.law)}</small></div><div class="v"><b>${esc(s.val)}</b><small class="${s.lvl}">${esc(s.sub)}</small></div></div>`).join('')}</div>
- <div class="hweek"><small>New opportunities per week, last 12 weeks</small><div class="wbars">${bars}</div>${st.falling?'<small class="r">Down 3 weeks in a row: by the 30-Day Rule, expect a thin quarter in about 90 days.</small>':''}</div>
- ${o!=='g'&&worst?`<div class="hfix"><span><b>Fix this first:</b> ${esc(worst.fix)}</span><a class="btn p sm" href="${worst.go}"${worst.view?` data-a="gotoview" data-v="${worst.view}"`:''}>${esc(worst.btn)}</a></div>`:''}
- <a class="hrep" href="#sales-rep-prospect">See the full Prospecting Report ›</a></section>`}
+function healthPanel(sc){const st=phStats(sc),sig=phSignals(st,sc),o=phOverall(sig),P=st.P;const worst=[...sig].filter(s=>s.lvl!=='na').sort((x,y)=>'rag'.indexOf(x.lvl)-'rag'.indexOf(y.lvl))[0];
+ const pc=(a,b)=>b?Math.round(a/b*100):0,cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+ const rep=st.closedO.length?st.newO.length/st.closedO.length:null,cov=st.remaining?st.openAmt/st.remaining:null,fr=st.pool.length?pc(st.fresh.length,st.pool.length):100;
+ const T={activity:[pc(st.T.length,st.target)+'%',`${st.T.length.toLocaleString()} of ${st.target.toLocaleString()} touches`,pc(st.T.length,st.target)],
+  replace:[rep==null?(st.newO.length?'New':'–'):rep.toFixed(1)+'×',`${st.newO.length} new for ${st.closedO.length} closed`,rep==null?(st.newO.length?100:0):rep*100],
+  coverage:[cov==null?(sc.target?'Met':'–'):cov.toFixed(1)+'×',cov==null?(sc.target?'Target reached':'No target set'):`${ms(st.openAmt)} open vs ${ms(st.remaining)} left`,cov==null?(sc.target?100:0):cov/P.covGoal*100],
+  fresh:[fr+'%',`${st.fresh.length} of ${st.pool.length} touched in 14 days`,fr],
+  top:[String(st.top.length),`Hot or buying soon · aim ${P.topGoal}+`,st.top.length/P.topGoal*100]};
+ const mx=Math.max(1,...st.weekly.map(w=>w[1])),n=st.weekly.length;
+ const bars=st.weekly.map((w,i)=>{const h=Math.max(6,Math.round(w[1]/mx*100));const late=st.falling&&i>=n-3;return `<i style="height:${h}%" class="${late?'r':i===n-1?'now':''}" title="Week of ${esc(fdate(w[0]))}: ${w[1]} new, ${w[2]} closed"></i>`}).join('');
+ const tot=st.weekly.reduce((a,w)=>a+w[1],0);
+ return `<section class="health h-${o}" aria-label="Pipeline health"><div class="hh"><div><span class="heb">Pipeline health · last 30 days · ${esc(sc.label)}</span><h2>${esc(phHeadline(o,sig,st))}</h2></div><span class="hpill ${o}"><i></i>${PH_WORD[o]}</span></div>
+ <div class="tiles">${sig.map(s=>{const t=T[s.k];return `<div class="tile t-${s.lvl}" title="${esc(s.law)}"><div class="tlh"><span>${esc(s.name)}</span><i class="dot ${s.lvl}" aria-label="${PH_WORD[s.lvl]}"></i></div><b class="big">${esc(t[0])}</b><div class="meter"><i style="width:${cl(t[2])}%"></i></div><small>${esc(t[1])}</small></div>`}).join('')}</div>
+ <div class="hfoot"><div class="hweek"><div class="hwl"><span>New opportunities per week</span><b>${tot} in 12 weeks</b></div><div class="wbars">${bars}</div>${st.falling?'<small class="r">Down 3 weeks in a row. Expect a thinner quarter in about 90 days.</small>':''}</div>
+ ${o!=='g'&&worst?`<div class="hfix"><span class="hfk">Fix this first</span><p>${esc(worst.fix)}</p><a class="btn p sm" href="${worst.go}"${worst.view?` data-a="gotoview" data-v="${worst.view}"`:''}>${esc(worst.btn)}</a></div>`:`<div class="hfix ok"><span class="hfk">Keep going</span><p>Every signal is on track. Keep the daily prospecting blocks in the calendar.</p></div>`}</div>
+ <a class="hrep" href="#sales-rep-prospect">Open the full Prospecting Report <span aria-hidden="true">→</span></a></section>`}
 
 /* ================= reminders: each says what to do, shows once, and clears itself when done ================= */
 const remKey=()=>'edm_rem_'+S.org+'_'+S.me;
