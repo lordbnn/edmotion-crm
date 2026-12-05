@@ -158,3 +158,16 @@ Records are stored as JSON, so adding a field needs no database change: add it t
 | "Can't reach the database" | Project paused (open Supabase and restore) or wrong URL/key in `config.js`. |
 | Invited person sees "Create your organisation" | They signed up with a different email than the invite. Invite the email they used, then click *check again*. |
 | Changes by a teammate don't appear live | Make sure the last statement of `schema.sql` (realtime publication) ran. Refreshing the page always shows the latest. |
+
+## Sending email from records
+
+The **Email** tab on a lead, contact, account, opportunity or case sends real email through Resend, and logs a copy on the record's timeline (like Salesforce's Send).
+
+- It arrives as **"Your Name (edMotion)" <crm@teams.edmotion.co>**. Replies go to the sender's own email address.
+- Each person can send up to 50 emails a day (change with the `EMAIL_DAILY_CAP` secret). Resend's free plan allows 100 a day in total, shared with invitations and password resets.
+- If sending fails, the email is not logged and the error is shown.
+
+**One-time setup (Supabase → Edge Functions):**
+1. Deploy the `send-email` function from `supabase/functions/send-email/index.ts` and turn **off** *Verify JWT with legacy secret*.
+2. **Secrets → Add new secret:** name `RESEND_API_KEY`, value: a Resend API key with sending access for your domain.
+3. Optional secrets: `RESEND_FROM` (another verified sender address, e.g. `crm@edmotion.co` once that domain is verified) and `EMAIL_DAILY_CAP`.

@@ -335,6 +335,20 @@ create table if not exists public.platform_secrets (
   updated_at timestamptz not null default now()
 );
 
+-- Emails sent from records through Resend (written only by the send-email function).
+-- Used for the per-person daily limit and as an audit trail; System Administrators can read their org's.
+create table if not exists public.email_log (
+  id bigint generated always as identity primary key,
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  user_id uuid not null,
+  to_list text not null,
+  subject text,
+  rel text,
+  provider_id text,
+  sent_at timestamptz not null default now()
+);
+create index if not exists email_log_user_sent on public.email_log(user_id, sent_at);
+
 -- ---------- row-level security ----------
 alter table public.platform_admins enable row level security;
 alter table public.platform_admin_emails enable row level security;
@@ -351,6 +365,11 @@ create policy platform_settings_admin_read on public.platform_settings for selec
 drop policy if exists platform_settings_write on public.platform_settings;
 create policy platform_settings_write on public.platform_settings for all to authenticated using (is_platform_admin()) with check (is_platform_admin());
 revoke all on public.platform_secrets from anon, authenticated;
+alter table public.email_log enable row level security;
+revoke all on public.email_log from anon;
+grant select on public.email_log to authenticated;
+drop policy if exists email_log_read on public.email_log;
+create policy email_log_read on public.email_log for select to authenticated using (is_admin(org_id) or user_id = auth.uid());
 alter table public.orgs enable row level security;
 alter table public.org_members enable row level security;
 alter table public.org_roles enable row level security;
