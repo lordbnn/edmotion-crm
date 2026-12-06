@@ -21,7 +21,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 
 ## 1. Process your first lead
 
-**When:** someone replied to an email, filled the diagnostic, was referred, or you found a promising prospect.
+**When:** someone replied to an email, filled in the Get in Touch form, was referred, or you found a promising prospect.
 
 1. Go to **Sales → Leads** and **search** for the person or company first. If they already exist, use that record.
 2. Click **New**. Fill in at least **Last Name**, **Company** and **Lead Status** (New). Add **Email**, **Phone**, **Title**, **Lead Source** and **Rating** if you know them. Click **Save**.
@@ -65,7 +65,7 @@ What moves over: phone, email, title, address, industry, size and lead source go
 
 **c. Move through the stages.** For each stage, read the guidance, do the work, then **✓ Mark Stage as Complete**:
 - **Qualify:** confirm need, budget, timing, competitors.
-- **Meet & Present:** run the diagnostic or demo with all key people. Book it with **▦ New Event**.
+- **Meet & Present:** run the discovery call or demo with all key people. Book it with **▦ New Event**.
 - **Propose:** send the proposal; products must be on the deal.
 - **Negotiate:** handle questions, agree price and dates.
 
@@ -265,7 +265,7 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 
 ## 13. Set up products and price books
 
-**Quickest:** **Setup → Products and Sample Data → Load the course catalogue** adds the Team Diagnostic and the five edMotion for Teams courses. Then open the Standard Price Book and type each per-seat price. To add products by hand:
+**Quickest:** **Setup → Products and Sample Data → Load the course catalogue** adds the five edMotion for Teams courses. Then open the Standard Price Book and type each per-seat price. To add products by hand:
 
 1. **Sales → Products → New** for each thing you sell: name, code, **Product Family**, Active.
 2. **Sales → Price Books → New** → name it (e.g. "Standard Price Book"), tick **Active** and **Is Standard Price Book**.
@@ -304,7 +304,7 @@ Every call and message you log counts towards your prospecting numbers, so log e
 
 What the CRM does for you:
 - A lead that was *New* moves to *Contacted* automatically after its first logged touch.
-- *Meeting booked* opens **New Event** so you can put the diagnostic in the calendar straight away.
+- *Meeting booked* opens **New Event** so you can put the meeting in the calendar straight away.
 - Clicking an email address opens the record's **Email** tab, so the email is sent and logged in one place.
 
 ## 16. Work from the prospecting pyramid with list views
@@ -316,7 +316,7 @@ Start each day at the top of the pyramid, not with whoever is first in the list.
 | View | Shows | Use it |
 |---|---|---|
 | Hot: call first | Open leads rated Hot | First phone block of the day |
-| Inbound and referrals | Diagnostic form, referrals, web and phone inquiries | Follow up the same day |
+| Inbound and referrals | Get in Touch form, referrals, web and phone inquiries | Follow up the same day |
 | Buying window in 60 days | Leads whose Buying Window date is close | Call before they decide |
 | Not touched in 14 days | No logged contact for two weeks | Rescue them before they go cold |
 | No next task | Open leads without a dated task | Set a next step on each |

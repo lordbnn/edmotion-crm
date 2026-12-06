@@ -35,6 +35,6 @@ New tools so the CRM helps the team prospect every day and see whether it's work
 - **Prospecting Activity** report: touches, call results and booking rates per person.
 
 **Products**
-- One-click **course catalogue**: the Team Diagnostic and the five edMotion for Teams courses.
+- One-click **course catalogue**: the five edMotion for Teams courses.
 
 See **How to**, sections 15 to 19, for step-by-step instructions.

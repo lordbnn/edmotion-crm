@@ -28,7 +28,7 @@ const T={ // by data-a
  anaf:'Filter this report',anacoll:'Collapse or expand this section',prdays:'Change the period the report covers',prscope:'Show the report for you, your team or the whole company',prprint:'Save the report as a PDF or print it',
  gotoview:'Open the list that fixes this',fxq:'Get an answer from your CRM data',fxclose:'Close this answer',bell:'Reminders: what to do next, most urgent first',remgo:'Do this now',remsnooze:'Hide this reminder until tomorrow',remdismiss:'Hide this reminder for good',
  lvedit:'Edit or delete this list view',lvadd:'Add another filter',lvrm:'Remove this filter',lvsave:'Save this list view',lvdel:'Delete this list view',lvfield:'Choose a field to filter on',lvop:'Choose how to compare',
- loadsample:'Fill the CRM with made-up records so you can try every feature',loadcat:'Add the Team Diagnostic and the five courses as products',
+ loadsample:'Fill the CRM with made-up records so you can try every feature',loadcat:'Add the five edMotion for Teams courses as products',
  saveorg:'Save your company details',savename:'Save your name',saveph:'Save the prospecting targets and reminder settings',mydigest:'Turn your Tuesday summary email on or off',
  invite:'Email an invitation to join this organisation',newuser:'Invite a new person to your organisation',rmmember:'Remove this person from the organisation',revoke:'Cancel this invitation',
  mreset:'Email this person a link to reset their password',chpw:'Change your password',roleadd:'Add a role to the hierarchy',roleedit:'Rename or move this role',roledel:'Delete this role',

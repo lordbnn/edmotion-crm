@@ -68,7 +68,7 @@ Each term has a plain-English meaning, an **edMotion example**, and **where you 
 | Stage | Probability | Forecast Category | What has happened |
 |---|---|---|---|
 | **Qualify** | 10% | Pipeline | We are checking fit: need, budget, timing, decision makers. |
-| **Meet & Present** | 25% | Pipeline | We presented how edMotion solves their problem (often after the team diagnostic). |
+| **Meet & Present** | 25% | Pipeline | We presented how edMotion solves their problem (often after a discovery call with their team leads). |
 | **Propose** | 50% | Pipeline | A written proposal with products, seats and price has been sent. |
 | **Negotiate** | 75% | Pipeline | Discussing price, terms, dates; answering objections. |
 | **Closed Won** | 100% | Closed | They said yes. This is revenue. |
@@ -135,7 +135,7 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 ## 3. Products and pricing
 
 ### Product
-**Meaning:** something we sell. edMotion's products include the Data Analytics Team Programme (per seat), Data Storytelling Programme, SQL for Teams, Platform Access (annual), Partnership Licence and the Team Diagnostic.
+**Meaning:** something we sell. edMotion for Teams sells five courses, priced per trained seat: Data Literacy for Everyone, Presenting with Data, SQL and Excel for Analysts, AI at Work, and Automation: More Time for Real Work.
 **Product Family:** the category used for revenue reports: *Corporate Training*, *Access Fees*, *Partnerships*, *Others*.
 **Product Code:** a short unique code, for example DA-TEAM.
 **Where:** Sales → Products, Commerce → Products.
@@ -205,7 +205,7 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 **Meaning:** a saved group of leads or contacts that match rules, for example "Rating equals Hot AND Status not equal to Converted". The member list updates by itself as records change. Use **Add All to Campaign** to target the segment.
 
 ### Lead Source
-**Meaning:** where a lead came from: Web, Phone Inquiry, Partner Referral, Purchased List, Cold Email, Diagnostic Form, LinkedIn, Event, Other. Analytics → Leads by Source shows which sources convert best.
+**Meaning:** where a lead came from: Web, Phone Inquiry, Partner Referral, Purchased List, Cold Email, Get in Touch Form, LinkedIn, Event, Other. Analytics → Leads by Source shows which sources convert best.
 
 ### Rating
 **Meaning:** a quick gut-feel score for a lead: *Hot*, *Warm*, *Cold*.
