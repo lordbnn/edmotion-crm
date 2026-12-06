@@ -461,3 +461,4 @@ ul.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.plan li{displ
 .hero .num{background:linear-gradient(90deg,var(--brand),#13b5d8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .eyebrow{font-weight:600}.hero a{color:var(--brand)}
 .hero .btn.ghost{background:var(--panel);color:var(--head);border:1px solid var(--line)}
+.brand img{height:34px}@media (max-width:760px){.brand img{height:30px}}
