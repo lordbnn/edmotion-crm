@@ -1,5 +1,16 @@
 # What's new
 
+## December 2026: a new Home page
+
+- A headline that tells you how far you are from target and how much you need per day.
+- An **Ask bar** with suggested questions (who to call first, deals at risk, your phone block, closing the gap) that answers from your CRM data, and searches every record.
+- **Pipeline health** as a score out of 100.
+- A **forecast** of where the quarter is likely to land.
+- **Next best actions**, ranked by likely impact.
+- A **live activity** feed.
+
+See **How to**, section 20.
+
 ## December 2026: prospecting tools
 
 New tools so the CRM helps the team prospect every day and see whether it's working.

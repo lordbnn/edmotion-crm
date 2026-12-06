@@ -342,7 +342,7 @@ Fill them in as you learn them. They power the **Buying window in 60 days** view
 
 ## 18. Read your pipeline health and reminders
 
-**The health panel on Home** gives one verdict: *Healthy*, *Weakening* or *Drying up*, from five signals:
+**The health card on Home** gives a score out of 100 and one verdict, *Healthy*, *Weakening* or *Drying up*, from five signals:
 
 | Signal | Green when | Idea behind it |
 |---|---|---|
@@ -380,4 +380,25 @@ Each reminder has one action button. It disappears once you've done it. **Snooze
     10. People (team and company views): each person against their own target
     11. Next period's plan: a checklist built from the weakest signals
 3. **Download PDF** opens your browser's print window: choose *Save as PDF*. The PDF leaves out menus and buttons.
+
+## 20. Use the Home page
+
+Home answers three questions: how far you are from target, whether the pipeline is healthy, and what to do next.
+
+| Part | What it shows | Use it |
+|---|---|---|
+| **Headline** | How far you are from target, days left and the amount needed per day | "Show only mine" switches to your own numbers |
+| **Ask bar** | Answers from your CRM data, or a search of every record | Type a name, company or question, or tap a suggested question |
+| **Pipeline health** | A score out of 100 from the five signals, plus *Fix this first* | Do the fix today when it's amber or red |
+| **Forecast** | Revenue won so far and the likely landing by quarter end, with a range | The likely figure adds each open deal due this quarter, weighted by its stage probability |
+| **Next best actions** | Up to five actions ranked by likely impact on this quarter | The % is the deal's stage probability, or for leads, their rating (Hot 60%, Warm 35%, Cold 15%) |
+| **Live activity** | The latest calls, messages, new deals and wins | See what the team has done today |
+
+The suggested questions are:
+- **Who should I call first today?** Hot, new and buying-soon leads, in order, with a Call button.
+- **Which deals are at risk?** Open deals with a passed close date, no contact for 14 days, or no next step.
+- **Plan my phone block.** The lead lists to work through, in order, with counts.
+- **How do I close the gap to target?** The deals that would cover the gap, or how far short you'd still be.
+
+The Ask bar does not use an AI service: it works out each answer from your records, and anything else you type searches your records by name, company, email or phone.
 
