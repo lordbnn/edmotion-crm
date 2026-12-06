@@ -438,7 +438,7 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 **Meaning:** a conversation counts as an opportunity when you know most of four things: the **need**, the **decision-maker**, the **budget** and the **timeline** (start within 1–2 quarters). By default a lead needs 3 of the 4 before it converts.
 **Where:** the "Ready to convert?" checklist on each open lead.
 
-### Training Need / Budget / PO / Agreement Reference
-**Meaning:** what the customer needs (Training Need), roughly what they can spend (Budget), and the purchase order or signed agreement number (PO / Agreement Reference). Recording them is what ticks the matching stage checks, so stages are based on evidence, not memory.
+### Need / Budget / PO / Agreement Reference
+**Meaning:** what the customer needs (Need), roughly what they can spend (Budget), and the purchase order or signed agreement number (PO / Agreement Reference). Recording them is what ticks the matching stage checks, so stages are based on evidence, not memory.
 **Where:** the Prospecting section on leads; the Qualification section on opportunities.
 

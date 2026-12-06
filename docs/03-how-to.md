@@ -276,7 +276,7 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 
 ## 13. Set up products and price books
 
-**Quickest:** **Setup → Products and Sample Data → Load the course catalogue** adds the five edMotion for Teams courses. Then open the Standard Price Book and type each per-seat price. To add products by hand:
+**Quickest (edMotion only):** **Setup → Products and Sample Data → Load the course catalogue** adds the five edMotion for Teams courses. Then open the Standard Price Book and type each per-seat price. To add products by hand:
 
 1. **Sales → Products → New** for each thing you sell: name, code, **Product Family**, Active.
 2. **Sales → Price Books → New** → name it (e.g. "Standard Price Book"), tick **Active** and **Is Standard Price Book**.
@@ -386,7 +386,7 @@ Each reminder has one action button. It disappears once you've done it. **Snooze
     5. Is next quarter safe? Coverage against 3× the target left
     6. Which channels pay off? Meetings booked per 100 touches
     7. Who are we winning? Win rate by industry
-    8. What do our courses sell? Won revenue and seats by course
+    8. What do our products sell? Won revenue and units by product
     9. Pipeline at risk: open deals gone quiet or past their close date
     10. People (team and company views): each person against their own target
     11. Next period's plan: a checklist built from the weakest signals
@@ -448,9 +448,9 @@ An **engaged lead** has shown real interest. The CRM marks a lead Engaged automa
 
 Stage requirements make every stage mean the same thing for everyone, so a deal in *Propose* really has a decision maker and a budget, not just a hopeful click.
 
-**On a lead:** under the path, **Ready to convert?** lists four checks, and each one ticks itself from what you record on the lead: **Need** from *Training Need*, **Budget** from *Budget*, **Decision-maker** from *Budget Owner*, and **Timeline** from a *Buying Window* within 6 months. Each open check has a link that opens the right field. By default 3 of the 4 are needed. Training Need and Budget carry over to the opportunity when you convert.
+**On a lead:** under the path, **Ready to convert?** lists four checks, and each one ticks itself from what you record on the lead: **Need** from *Need*, **Budget** from *Budget*, **Decision-maker** from *Budget Owner*, and **Timeline** from a *Buying Window* within 6 months. Each open check has a link that opens the right field. By default 3 of the 4 are needed. Need and Budget carry over to the opportunity when you convert.
 
-**On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. By default every check comes from something recorded: a contact role and a logged meeting (Meet & Present); a Decision Maker, Training Need and Budget (Propose); a proposal email sent from the record, courses added as products and a future close date (Negotiate); a PO / Agreement Reference (Closed Won); a loss reason (Closed Lost). Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, courses added as products, a future close date, a loss reason). When one is still open, its blue link (for example "Fill in Budget Owner →" or "Add a Decision Maker in Contact Roles →") takes you straight to the right field or window. Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
+**On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. By default every check comes from something recorded: a contact role and a logged meeting (Meet & Present); a Decision Maker, Need and Budget (Propose); a proposal email sent from the record, products added and a future close date (Negotiate); a PO / Agreement Reference (Closed Won); a loss reason (Closed Lost). Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, products added, a future close date, a loss reason). When one is still open, its blue link (for example "Fill in Budget Owner →" or "Add a Decision Maker in Contact Roles →") takes you straight to the right field or window. Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
 
 **Two modes (Setup → Stage Requirements, System Administrator):**
 - **Free:** move stages by hand, as in Salesforce. The checklist shows as a suggestion.
@@ -465,10 +465,10 @@ An administrator can change any requirement's wording, choose whether it is tick
 **When:** you send the same kind of email at each stage (first touch, follow-up, proposal, welcome) or say the same things on the phone. Templates and scripts save time and keep the whole team consistent.
 
 **Email templates** (standard Salesforce: *Email Templates*)
-1. Go to **Sales → Email Templates**. The first time, click **Add starter templates**: you get 13 ready-made emails, each tagged with the stage it's for (*Use At*), such as *Lead: New*, *Qualify* or *Propose*.
+1. Go to **Sales → Email Templates**. The first time, click **Add starter templates**: you get 13 ready-made emails written for your kind of business (edMotion's mention training; other organisations get general wording with gaps like [your product] to fill in), each tagged with the stage it's for (*Use At*), such as *Lead: New*, *Qualify* or *Propose*.
 2. Open any template and click **Edit** to make it sound like you. Change the **Subject** and **Message**, or untick **Active** to hide it. Click **New** to write your own.
 3. On a lead, contact, account or opportunity, open the **Email** tab. Under **Insert Template**, the templates for that record's stage are listed first (*Suggested for Propose*, for example). Pick one and the subject and message fill in.
-4. Words in double curly brackets are **merge fields** and are replaced with the record's details: `{{Recipient.FirstName}}`, `{{Company}}`, `{{Opportunity.Amount}}`, `{{TrainingNeed}}`, `{{Budget}}`, `{{Sender.Name}}` and others. If a detail isn't recorded, you get a gap in square brackets, like **[first name]**, and a message lists every gap to fill before you click **Send**.
+4. Words in double curly brackets are **merge fields** and are replaced with the record's details: `{{Recipient.FirstName}}`, `{{Company}}`, `{{Opportunity.Amount}}`, `{{Need}}`, `{{Budget}}`, `{{Sender.Name}}` and others. If a detail isn't recorded, you get a gap in square brackets, like **[first name]**, and a message lists every gap to fill before you click **Send**.
 5. If a message is already typed, the CRM asks before replacing it.
 
 **Tip:** in Guided mode, the stage check *Proposal sent by email* opens the Email tab with the **Proposal** template already filled in.

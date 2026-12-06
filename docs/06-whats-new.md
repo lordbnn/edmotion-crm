@@ -8,6 +8,12 @@
 
 See **How to**, section 24.
 
+## December 2026: wording that fits any business
+
+- Stage checklists, stage guidance, field names and report titles no longer assume you sell training. *Training Need* is now **Need**, and "courses" are now **products**.
+- Starter email templates and call scripts use general wording outside edMotion; the course catalogue only appears for edMotion.
+- Clearer tooltips on workspace tabs, the path, user settings and report links.
+
 ## December 2026: safer sample data
 
 - Administrators can load or clear sample data for everyone or for one person.

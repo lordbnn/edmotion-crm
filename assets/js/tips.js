@@ -8,25 +8,25 @@ const ACT={ // record actions (data-act)
  del:'Delete this record. You will be asked to confirm',tocamp:'Add this person to a marketing campaign',newcontact:'Create a contact linked to this account',
  newopp:'Create a new opportunity (deal) for this account',newcase:'Log a new support case for this account',invoice:'Create an invoice from this order or deal',
  close:'Mark this case as resolved',publish:'Make this article visible to the team',archive:'Hide this article from the knowledge base without deleting it',
- addmembers:'Add leads or contacts to this campaign',post:'Mark this invoice as posted to accounts',paid:'Record that this invoice has been paid'};
+ addmembers:'Add leads or contacts to this campaign',post:'Mark this invoice as final and sent to the customer',paid:'Record that this invoice has been paid'};
 const NEWC={lead:'Add a new lead: a person who might buy',contact:'Add a new contact person',account:'Add a new company or organisation',opp:'Start a new opportunity (deal)',
  case:'Log a new support case',task:'Create a task with a due date',event:'Put a meeting or call in the calendar',campaign:'Create a new marketing campaign',segment:'Create a new audience segment',
- product:'Add a product or course to sell',pricebook:'Create a new price book',order:'Create a new order',invoice:'Create a new invoice',article:'Write a new knowledge article',quicktext:'Save a reusable text snippet'};
+ product:'Add a product or service you sell',pricebook:'Create a new price book',order:'Create a new order',invoice:'Create a new invoice',article:'Write a new knowledge article',quicktext:'Save a reusable text snippet'};
 const T={ // by data-a
  new:e=>NEWC[e.dataset.c]||'Create a new record',
  act:e=>ACT[e.dataset.act],
- view:'Change which records this list shows',sort:'Sort the list by this column; click again to reverse',disp:'Switch between the table and the board (Kanban) view',
+ view:'Change which records this list shows',sort:'Sort by this column. Click again to reverse the order',disp:'Switch between the table and the board (Kanban) view',
  sel:'Select this row for a bulk action',selall:'Select every row on this page',massowner:'Give the selected records to another user',massstage:'Move the selected deals to another stage',
  massdel:'Delete the selected records. You will be asked to confirm',masscamp:'Add the selected people to a campaign',mstatus:'Change the status of the selected records',
  import:'Bring in records from a CSV file',expand:'Show more or fewer items',done:'Mark this task as completed',linemenu:'More actions for this line',
  dial:'Call this number on your phone, then log the result',wa:'Open WhatsApp with this number, then log the message',mailrec:'Write and send an email from this record; it is logged on the timeline',
- ctab:'Switch between Email, Log a Call, New Task and New Event',cchan:'Choose how you made contact',ccall:'Save this call or message to the timeline',ctask:'Create this task',cevent:'Add this event to the calendar',csend:'Send this email and log it on the timeline',
- cvtask:'Turn this into a task',openact:'Open this task or event', qt:'Insert a saved Quick Text snippet', attach:'Attach a file to this record',detach:'Remove this attachment',addcomment:'Post your comment',
- pset:'Move the record to this stage on the path',psel:'Select this stage to see what to do in it',pnext:'Move on to the next stage',closedstage:'Choose how the deal ended: won or lost',
- todof:'Filter your to-do list',todoclose:'Close the to-do list',calm:'Move the calendar',calday:'See everything on this day',
- settarget:'Set the revenue target this progress bar measures against',mine:'Switch between your own numbers and the whole team or company',
- anaf:'Filter this report',anacoll:'Collapse or expand this section',prdays:'Change the period the report covers',prscope:'Show the report for you, your team or the whole company',prprint:'Save the report as a PDF or print it',
- gotoview:'Open the list that fixes this',tplseed:'Add ready-made templates for each stage (you can edit them)',qtseed:'Add ready-made call scripts, voicemails, objection replies and WhatsApp/LinkedIn messages',tpl:'Fill the subject and message from a template',gfix:'Go to where this is filled in',gchk:'Tick when this is true',stadd:'Add a requirement to this stage',strm:'Remove this requirement',stsave:'Save stage requirements and how stages move',streset:'Load the recommended requirements',line:'Show the pipeline for this product line',lnadd:'Add another product line',lnrm:'Remove this product line',lnsave:'Save product lines and who sells them',prline:'Show the report for one product line',fxq:'Get an answer from your CRM data',fxclose:'Close this answer',bell:'Reminders: what to do next, most urgent first',remgo:'Do this now',remsnooze:'Hide this reminder until tomorrow',remdismiss:'Hide this reminder for good',
+ ctab:'Switch between Email, Log a Call, New Task and New Event',cchan:'Choose how you made contact',ccall:'Save this call or message to the timeline',ctask:'Save this task on the record',cevent:'Add this event to the calendar',csend:'Send this email and log it on the timeline',
+ cvtask:'Create a follow-up task on the new opportunity',openact:'Open this task or event', qt:'Insert a saved Quick Text snippet', attach:'Attach a file to this record',detach:'Remove this attachment',addcomment:'Post your comment',
+ pset:'Move the record to the selected stage',psel:'Select this stage to see what to do in it',pnext:'Move on to the next stage',closedstage:'Choose how the deal ended: won or lost',
+ todof:'Filter your to-do list',todoclose:'Close the to-do list',calm:'Show the previous or next period',calday:'See everything on this day',
+ settarget:'Set the revenue target this progress bar measures against',mine:'Show your own numbers, or the whole team or company',
+ anaf:'Filter this report',anacoll:'Show or hide this section',prdays:'Change the period the report covers',prscope:'Show the report for you, your team or the whole company',prprint:'Save the report as a PDF or print it',
+ gotoview:'Open the records this is about',tplseed:'Add ready-made templates for each stage (you can edit them)',qtseed:'Add ready-made call scripts, voicemails, objection replies and WhatsApp/LinkedIn messages',tpl:'Fill the subject and message from a template',gfix:'Go to where this is filled in',gchk:'Tick this once it is true',stadd:'Add a requirement to this stage',strm:'Remove this requirement',stsave:'Save stage requirements and how stages move',streset:'Load the recommended requirements',line:'Show the pipeline for this product line',lnadd:'Add another product line',lnrm:'Remove this product line',lnsave:'Save product lines and who sells them',prline:'Show the report for one product line',fxq:'Ask a question; the answer comes from your CRM records',fxclose:'Close this answer',bell:'Reminders: what to do next, most urgent first',remgo:'Open the record to do this now',remsnooze:'Hide this reminder until tomorrow',remdismiss:'Hide this reminder for good',
  lvedit:'Edit or delete this list view',lvadd:'Add another filter',lvrm:'Remove this filter',lvsave:'Save this list view',lvdel:'Delete this list view',lvfield:'Choose a field to filter on',lvop:'Choose how to compare',
  loadsample:'Load made-up records (only before real records exist)',smpfor:'Choose whether sample data is for everyone or one person',clrall:'Remove the chosen sample data (everyone, or one person)',loadcat:'Add the five edMotion for Teams courses as products',
  saveorg:'Save your company details',savename:'Save your name',saveph:'Save the prospecting targets and reminder settings',mydigest:'Turn your Tuesday summary email on or off',
@@ -36,17 +36,20 @@ const T={ // by data-a
  auto:'Turn this automation on or off',addentry:'Add a price book entry',rmentry:'Remove this entry',addiline:'Add a line to this invoice',newrel:'Create a related record',
  insertart:'Insert this article into your reply',viewart:'Read this article',vote:'Mark this article as helpful',segcamp:'Send this segment to a campaign',
  delorg:'Permanently delete this organisation and all its data. You will be asked to confirm',rmuser:'Remove this user',
+ mupd:e=>({profile:'Choose what this person can do (their profile)',role_id:'Choose where this person sits in the role hierarchy',marketing_user:'Let this person manage campaigns and segments',active:'Untick to stop this person signing in, without deleting them',quota:'This person\'s revenue target for the quarter'})[e.dataset.f]||'',
  kq:'Search the knowledge base',lq:'Search this list',paadduser:'Create a user in any organisation',paaddadmin:'Give someone Super Admin access',parmadmin:'Remove Super Admin access',
  pareset:'Send a password reset email',pareinv:'Send the invitation email again',pablock:'Block or unblock this user from signing in',paclear:'Clear this setting',
- pasave:'Save these platform settings',patoken:'Save the Supabase access token',patpl:'Fill in the branded edMotion email template',pauq:'Search users',pfcreate:'Create the organisation and invite its administrator',pfstatus:'Suspend or reactivate this organisation'
+ pasave:'Save these platform settings',patoken:'Save the database access key (from Supabase)',patpl:'Fill in the branded edMotion email template',pauq:'Search users',pfcreate:'Create the organisation and invite its administrator',pfstatus:'Suspend or reactivate this organisation'
 };
 const LBL={ // by visible label, for buttons without an action above
+ '☰ To Do List':'Show your tasks: overdue first, then today and upcoming','Open deal':'Open this opportunity','Open':'Open this organisation','View':'Open this record','Reminder settings ›':'Change how many touches and reminders you get',
  'Save':'Save your changes','Cancel':'Close without saving','Save & New':'Save and start another one straight away','Clear sample data':'Remove every sample record for all users in this organisation',
  'View All':'Open the full list','Edit company target':'Set the revenue target for the whole company','Set my target':'Set your own revenue target','Sign out':'Sign out of edMotion CRM',
  'Next ›':'Go forward','‹ Previous':'Go back','Today':'Jump to today','Download PDF':'Save the report as a PDF or print it','Open leads':'Go to your leads list'};
 const RAIL={home:'Your quarter, pipeline health and what to do next',contacts:'People and companies',accounts:'Companies and organisations you work with',sales:'Leads, opportunities, quotes and sales reports',
  service:'Support cases and the knowledge base',marketing:'Campaigns, segments and email',commerce:'Products, price books, orders and invoices',automation:'Rules that do routine work for you',
  learn:'Guides, routines and the glossary',settings:'Company, users, roles and other setup',platform:'Super Admin console for every organisation'};
+const TAB={lead:'People who might buy, before they are qualified',contact:'People you deal with at your accounts',account:'Companies and organisations you work with',opp:'Deals you are working on, stage by stage',product:'What you sell',pricebook:'Prices for each product',emailtpl:'Reusable emails for each stage',quicktext:'Call scripts and reusable text snippets',calendar:'Your meetings and calls by day, week or month',analytics:'Reports and dashboards',invoice:'Bills sent to customers',order:'Orders customers have placed',case:'Customer questions and problems to resolve',article:'Help articles for the team and customers',campaign:'Marketing campaigns and their results',segment:'Groups of leads and contacts to target',home:'Overview of this workspace'};
 const ID={q:'Search all records by name, email or phone',orgsel:'Switch between organisations you belong to',ubtn:'Your account: setup, guides, password and sign out',mode:'You are in demo mode: data stays in this browser'};
 function text(el){
  if(el.dataset.tip)return el.dataset.tip;
@@ -54,7 +57,9 @@ function text(el){
  if(el.id&&ID[el.id])return ID[el.id];
  const a=el.dataset.a;if(a&&T[a]){const v=typeof T[a]==='function'?T[a](el):T[a];if(v)return v}
  if(el.closest('#rail')){const h=(el.getAttribute('href')||'').replace('#','').split('-')[0];if(RAIL[h])return RAIL[h]}
+ if(el.closest('.tabs')){const m=(el.getAttribute('href')||'').match(/^#[a-z]+(?:-([a-z]+))?$/);if(m&&TAB[m[1]||'home'])return TAB[m[1]||'home']}
  const l=(el.textContent||'').trim();if(LBL[l])return LBL[l];
+ const o=l.match(/^Open (.+) ›$/);if(o)return 'Open the '+o[1]+' this report is based on';
  if(!l&&el.getAttribute('aria-label'))return el.getAttribute('aria-label'); // icon-only buttons
  return '';
 }
