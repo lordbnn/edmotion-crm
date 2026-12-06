@@ -1,5 +1,11 @@
 # What's new
 
+## December 2026: emailing several people
+
+- **Send List Email**: tick leads or contacts on a list and send each one a personal email (up to 50 at a time), logged on every record.
+- The Email tab takes several addresses in To, plus **Cc** and **Bcc**.
+- New **Email Opt Out** tick box on leads and contacts; list emails skip anyone who has opted out.
+
 ## December 2026: email signatures
 
 - **Setup → Email Signature**: upload the company logo and set the website, phone, address and brand colour. Each person adds their job title and phone.

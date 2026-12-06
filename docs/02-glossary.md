@@ -176,6 +176,13 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 **Meaning:** a saved email (subject and message) for a particular stage, such as a first touch for a new lead or a proposal cover email. Insert it from the **Email** tab on a record; templates for the record's stage are listed first.
 **Where:** Sales → Email Templates.
 
+### Send List Email
+**Meaning:** sends the same message to many selected leads or contacts, as a separate personal email to each, with merge fields filled in per person.
+**Where:** tick records on the Leads or Contacts list, then click **Send List Email**.
+
+### Email Opt Out
+**Meaning:** a tick box on leads and contacts. When ticked, Send List Email skips that person.
+
 ### Email signature
 **Meaning:** the block added to the end of emails: your name, job title and phone, plus the company's logo, website and brand colour. Administrators set the company part; each person adds their own details.
 **Where:** Setup → Email Signature.

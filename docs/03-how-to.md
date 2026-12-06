@@ -28,6 +28,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 23. Move stages with stage requirements
 24. Email templates and call scripts
 25. Email signature
+26. Email several people at once
 
 ---
 
@@ -494,4 +495,23 @@ An administrator can change any requirement's wording, choose whether it is tick
 2. Click **Save my details**. Your name and email come from your user details. The **Preview** shows exactly what people will see.
 
 **When sending:** the **Email** tab on a record shows your signature under the message with **Add my signature** ticked. Untick it for a quick reply without one. Click **Edit signature** to change it.
+
+---
+
+## 26. Email several people at once
+
+**One email to a few people** (for example a client and their manager):
+1. Open the record and go to the **Email** tab.
+2. In **To**, type several addresses separated by commas.
+3. Click **Add Cc or Bcc** to copy people in. Everyone in To and Cc can see each other; people in Bcc are hidden.
+
+**A personal email to many leads or contacts (Send List Email):**
+1. Go to **Leads** or **Contacts** and tick the people you want to email.
+2. Click **Send List Email**.
+3. Choose a template or write your own. Use `{{Recipient.FirstName}}` and `{{Company}}` so each email greets the person by name.
+4. Click **Send**. Each person gets their own email (they can't see who else it went to), and it's logged on each record's timeline.
+
+**Good to know:**
+- Up to 50 people at a time. Each email counts towards your daily sending limit (50 a day unless your administrator changed it).
+- People without an email address, or with **Email Opt Out** ticked, are skipped. Tick **Email Opt Out** on a lead or contact when someone asks not to be emailed.
 
