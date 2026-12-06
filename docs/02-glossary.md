@@ -386,7 +386,7 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 
 ### Pipeline health
 **Meaning:** a green, amber or red verdict from five signals: prospecting activity, replacement, coverage, freshness and the top of the pyramid.
-**Where:** the panel on Home, under the blue banner.
+**Where:** the Pipeline health card on Home, shown as a score out of 100.
 
 ### Reminder
 **Meaning:** a prompt under the bell at the top of the screen that tells you one thing to do, such as "Replace a closed deal". It clears itself once you've done it. You can snooze it for a day or dismiss it.
@@ -396,4 +396,4 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 
 ### Prospecting Report
 **Meaning:** the full story of your prospecting for 7, 30 or 90 days, for you, your team or the company, with a chart, a "so what" and a next step in each section. **Download PDF** makes a printable copy.
-**Where:** Analytics → Prospecting Report, or the link at the bottom of the health panel.
+**Where:** Analytics → Prospecting Report, or the link in the Pipeline health card on Home.

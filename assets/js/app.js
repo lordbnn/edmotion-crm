@@ -13,7 +13,7 @@ const fdate=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{day:'2-digi
 const fdt=s=>{if(!s)return '';const t=String(s).slice(11,16);return fdate(s)+(t?', '+t:'')};
 const mon=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No date'};
 const money=n=>(n===''||n==null||isNaN(+n))?'':'₦'+(+n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
-const ms=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?'₦'+(n/1e9).toFixed(2)+'B':a>=1e6?'₦'+(n/1e6).toFixed(2)+'M':a>=1e3?'₦'+(n/1e3).toFixed(1)+'k':'₦'+Math.round(n)};
+const ms=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?'₦'+(n/1e9).toFixed(2)+'B':a>=1e6?'₦'+(n/1e6).toFixed(2)+'M':a>=1e3?'₦'+(a%1e3?(n/1e3).toFixed(1):(n/1e3).toFixed(0))+'K':'₦'+Math.round(n)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pn=r=>[r.firstName,r.lastName].filter(Boolean).join(' ');
 const num=v=>v===''||v==null?0:(+v||0);
@@ -740,7 +740,7 @@ const TPL_RESET=()=>`<div style="font-family:Montserrat,Arial,sans-serif;max-wid
 </div>`;
 function platformPage(r){if(!S.platform)return '<div class="card empty">Only edMotion platform administrators can open this page.</div>';
  const sub=PSECT.some(x=>x[0]===r.sub)?r.sub:'overview';
- const nav=`<nav class="card" style="padding:8px"><div class="meta" style="padding:6px 12px">Super admin</div>${PSECT.map(([k,l])=>`<a href="#platform-${k}" aria-current="${k===sub?'page':'false'}">${esc(l)}</a>`).join('')}</nav>`;
+ const nav=`<nav class="card" style="padding:8px"><div class="meta" style="padding:6px 12px">Super Admin</div>${PSECT.map(([k,l])=>`<a href="#platform-${k}" aria-current="${k===sub?'page':'false'}">${esc(l)}</a>`).join('')}</nav>`;
  return `<div class="anav">${nav}<div id="pabody">${paBody(sub)}</div></div>`}
 const authCfg=()=>(PA.status&&PA.status.auth)||null;
 function needToken(){const st=PA.status;if(!st)return '<div class="card empty">Loading…</div>';if(st.demo)return '<div class="card"><h3>Demo mode</h3><p class="meta">These settings belong to the Supabase project. Demo mode has none, so there is nothing to configure here.</p></div>';if(!st.hasToken)return `<div class="card"><h3>Connect Supabase first</h3><p class="meta">Changing sign-up, email and security settings needs a Supabase access token. Add it once under <a href="#platform-connection">Connection</a>.</p></div>`;if(st.authError)return `<div class="card"><h3>Couldn't read the settings</h3><p class="meta">${esc(st.authError)}</p><p class="meta">Check the token under <a href="#platform-connection">Connection</a>.</p></div>`;return ''}
@@ -750,7 +750,7 @@ function paBody(sub){const a=authCfg();
  switch(sub){
  case 'overview':{const st=PA.status;const chk=(ok,label,href,detail)=>`<div class="row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><span class="pill${ok===true?' g':ok===false?' r':''}" style="min-width:64px;text-align:center">${ok===true?'Done':ok===false?'To do':'…'}</span><div style="flex:1"><b>${label}</b>${detail?`<div class="meta">${detail}</div>`:''}</div><a class="btn sm" href="#platform-${href}" style="text-decoration:none;display:inline-flex;align-items:center">Open</a></div>`;
   const has=st&&st.hasToken&&a;
-  return `<div class="card"><h1 style="font-size:24px">Super admin</h1><p class="meta">Everything edMotion controls about the platform, in one place. Customer organisations manage their own users, roles and sharing under Setup.</p></div>
+  return `<div class="card"><h1 style="font-size:24px">Super Admin</h1><p class="meta">Everything edMotion controls about the platform, in one place. Customer organisations manage their own users, roles and sharing under Setup.</p></div>
   <div class="card"><h3>Launch checklist</h3>
   ${chk(st?!!st.hasToken:null,'Connect Supabase','connection','Lets this console change sign-up, email and security settings.')}
   ${chk(has?a.disable_signup===true:null,'Public sign-up is off','access','Only invited people can get an account.')}
@@ -1156,21 +1156,33 @@ function fxTiles(st,sc){const P=st.P,pc=(a,b)=>b?Math.round(a/b*100):0,cl=v=>Mat
   fresh:[fr+'%',`${st.fresh.length} of ${st.pool.length} touched in 14 days`,cl(fr)],
   top:[String(st.top.length),`Hot or buying soon · aim ${P.topGoal}+`,cl(st.top.length/P.topGoal*100)]}}
 function fxForecast(own,q0,q1,target){const t=today(),won=S.d.opp.filter(o=>o.stage==='Closed Won'&&own(o)&&o.closeDate>=q0&&o.closeDate<=q1);
- const due=S.d.opp.filter(o=>!isClosed(o)&&own(o)&&o.closeDate>=t&&o.closeDate<=q1);const wonAmt=won.reduce((a,o)=>a+num(o.amount),0);
+ const due=S.d.opp.filter(o=>!isClosed(o)&&own(o)&&o.closeDate>=t&&o.closeDate<=q1);const wonAmt=won.reduce((a,o)=>a+num(o.amount),0);const tgt=num(target);
  const wt=due.reduce((a,o)=>a+num(o.amount)*num(o.probability)/100,0),hiAdd=due.reduce((a,o)=>a+num(o.amount)*Math.min(1,num(o.probability)/100+.25),0);
  const likely=wonAmt+wt,low=wonAmt+wt*.6,high=wonAmt+hiAdd;const D=Math.max(1,Math.round((pd(q1)-pd(q0))/864e5)),di=d=>Math.max(0,Math.min(D,Math.round((pd(d)-pd(q0))/864e5))),ti=di(t);
- const W=760,H=290,top=Math.max(num(target),high,1)*1.08,X=d=>Math.round(d/D*W),Y=v=>Math.round(H-v/top*(H-12));
- const pts=[[0,0]];let cum=0;[...won].sort((a,b)=>a.closeDate<b.closeDate?-1:1).forEach(o=>{const d=di(o.closeDate);pts.push([d,cum]);cum+=num(o.amount);pts.push([d,cum])});pts.push([ti,cum]);
+ const W=760,PW=600,H=280,top=Math.max(tgt,high,1)*1.1,X=d=>Math.round(d/D*PW),Y=v=>Math.round(H-v/top*(H-16));
+ const sorted=[...won].sort((a,b)=>a.closeDate<b.closeDate?-1:1);const pts=[[0,0]];let cum=0;sorted.forEach(o=>{const d=di(o.closeDate);pts.push([d,cum]);cum+=num(o.amount);pts.push([d,cum])});pts.push([ti,cum]);
  const line=pts.map((p,i)=>(i?'L':'M')+X(p[0])+' '+Y(p[1])).join(' ');
+ const sd=d=>new Date(pd(d)).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  const mon=[];for(let m=0;m<3;m++){const d=new Date(pd(q0));d.setMonth(d.getMonth()+m);mon.push([di(d.toISOString().slice(0,10)),d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})])}
- const svg=`<svg class="fxchart" viewBox="0 0 ${W} ${H+22}" role="img" aria-label="Revenue won so far, ${esc(ms(wonAmt))}, and the likely landing by ${esc(fdate(q1))}, ${esc(ms(likely))}">
- ${num(target)?`<line x1="0" x2="${W}" y1="${Y(num(target))}" y2="${Y(num(target))}" class="tg"/><text x="${W-4}" y="${Y(num(target))-6}" text-anchor="end" class="tgl">${esc(ms(num(target)))} target</text>`:''}
- <line x1="0" x2="${W}" y1="${H}" y2="${H}" class="ax"/>
- <path d="M${X(ti)} ${Y(wonAmt)} L${W} ${Y(high)} L${W} ${Y(low)} Z" class="band"/>
- <path d="${line}" class="won"/><path d="M${X(ti)} ${Y(wonAmt)} L${W} ${Y(likely)}" class="proj"/>
+ const notes=[];const fd=sorted.length?di(sorted[0].closeDate):ti;
+ if(fd>=21)notes.push(`<text x="${X(fd/2)}" y="${H-12}" text-anchor="middle" class="an mute">No wins until ${esc(sd(sorted.length?sorted[0].closeDate:t))}</text>`);
+ if(sorted.length>1){let bi=0;sorted.forEach((o,i)=>{if(num(o.amount)>num(sorted[bi].amount))bi=i});const bo=sorted[bi],bd=di(bo.closeDate);let c=0;sorted.slice(0,bi+1).forEach(o=>c+=num(o.amount));const lx=X(bd),ly=Y(c);
+  notes.push(`<line x1="${lx}" y1="${ly-4}" x2="${lx}" y2="${ly-30}" class="lead"/><text x="${lx-6}" y="${ly-36}" text-anchor="end" class="an">Biggest win: ${esc(String(bo.name).split(' - ')[0].slice(0,26))} · ${esc(ms(num(bo.amount)))}</text>`)}
+ const ex=PW,yl=Y(likely),yt=Y(tgt);let gapEl='';
+ if(tgt){const short=tgt-likely;const cls=short>0?'bad':'good';gapEl=`<line x1="${ex+14}" y1="${Math.min(yl,yt)}" x2="${ex+14}" y2="${Math.max(yl,yt)}" class="brk ${cls}"/><line x1="${ex+9}" y1="${yt}" x2="${ex+19}" y2="${yt}" class="brk ${cls}"/><line x1="${ex+9}" y1="${yl}" x2="${ex+19}" y2="${yl}" class="brk ${cls}"/><text x="${ex+26}" y="${(yl+yt)/2+4}" class="gap ${cls}">${esc(ms(Math.abs(short)))} ${short>0?'short':'over'}</text>`}
+ const svg=`<svg class="fxchart" viewBox="0 0 ${W} ${H+24}" role="img" aria-label="Won so far ${esc(ms(wonAmt))}. Likely landing by ${esc(fdate(q1))} ${esc(ms(likely))}${tgt?', against a target of '+esc(ms(tgt)):''}.">
+ <line x1="0" x2="${PW}" y1="${H}" y2="${H}" class="ax"/>
+ ${tgt?`<line x1="0" x2="${PW}" y1="${yt}" y2="${yt}" class="tg"/><text x="4" y="${yt-7}" class="tgl">Target ${esc(ms(tgt))}</text>`:''}
+ <path d="M${X(ti)} ${Y(wonAmt)} L${PW} ${Y(high)} L${PW} ${Y(low)} Z" class="band"/>
+ <path d="${line}" class="won"/><path d="M${X(ti)} ${Y(wonAmt)} L${PW} ${yl}" class="proj"/>
  <circle cx="${X(ti)}" cy="${Y(wonAmt)}" r="13" class="halo"/><circle cx="${X(ti)}" cy="${Y(wonAmt)}" r="5.5" class="dotc"/>
- ${mon.map(([d,l])=>`<text x="${X(d)}" y="${H+17}" class="ml">${esc(l)}</text>`).join('')}<text x="${W}" y="${H+17}" text-anchor="end" class="ml">${esc(fdate(q1))}</text></svg>`;
- return {wonAmt,likely,low,high,due,svg}}
+ <text x="${X(ti)}" y="${Y(wonAmt)+30}" text-anchor="middle" class="an strong">Today · ${esc(ms(wonAmt))} won</text>
+ <circle cx="${PW}" cy="${yl}" r="4.5" class="dotl"/><text x="${PW+26}" y="${yl+(tgt&&Math.abs(yl-yt)<34?(yl>yt?30:-22):4)}" class="an strong">Likely ${esc(ms(likely))}</text>
+ <text x="${PW+26}" y="${Y(low)+(Math.abs(Y(low)-yl)<40?36:14)}" class="an mute"><tspan x="${PW+26}">Range</tspan><tspan x="${PW+26}" dy="15">${esc(ms(low))}–${esc(ms(high))}</tspan></text>
+ ${gapEl}${notes.join('')}
+ ${mon.map(([d,l])=>`<text x="${X(d)}" y="${H+18}" class="ml">${esc(l)}</text>`).join('')}<text x="${PW}" y="${H+18}" text-anchor="end" class="ml">${esc(sd(q1))}</text></svg>`;
+ const pick=[...due].sort((a,b)=>num(b.amount)*num(b.probability)-num(a.amount)*num(a.probability)).slice(0,3);
+ const dueAll=due.reduce((a,o)=>a+num(o.amount),0);return {wonAmt,likely,low,high,due,svg,pick,tgt,dueAll}}
 function fxActions(own){const t=today(),[,q1]=quarter(),out=[];const wonO=S.d.opp.filter(o=>o.stage==='Closed Won');const avg=wonO.length?wonO.reduce((a,o)=>a+num(o.amount),0)/wonO.length:num(phv().avgDeal)||500000;
  const rateP={Hot:60,Warm:35,Cold:15};
  S.d.opp.filter(o=>!isClosed(o)&&own(o)&&o.closeDate&&o.closeDate<=q1).forEach(o=>{const n=staleDays('opp',o),p=num(o.probability)||10,late=o.closeDate<t;
@@ -1214,18 +1226,19 @@ function fxTop({mine,tg,st,wonAmt,pct,gap,dl,ql,q0,q1}){const own=r=>mine?r.owne
  <form class="fx-ask" id="fxask" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><input id="fxq" aria-label="Ask edMotion or search your records" placeholder="Ask: Who should I call first today? Or search any record" autocomplete="off"><button class="btn p" type="submit" data-tip="Answer from your CRM data">Ask</button></form>
  <div class="fx-chips">${FX_Q.map(([k,l])=>`<button type="button" class="chip" data-a="fxq" data-v="${k}">${l}</button>`).join('')}</div>
  ${S.fxA?`<div class="fx-ans" id="fxans">${fxBox(...S.fxA)}</div>`:`<div class="fx-ans" id="fxans" hidden></div>`}</section>
- <div class="fx-g1"><section class="fxc fx-health h-${o}"><div class="fxh"><span>Pipeline health · 30 days</span><span class="hpill ${o}"><i></i>${PH_WORD[o]}</span></div>
+ <div class="fx-g1"><section class="fxc fx-health h-${o}"><div class="fxh"><span class="fxeb">Pipeline health · last 30 days</span><span class="hpill ${o}"><i></i>${PH_WORD[o]}</span></div>
  <div class="ring"><svg viewBox="0 0 180 180" role="img" aria-label="Health score ${score} of 100"><defs><linearGradient id="fxrg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><circle cx="90" cy="90" r="78" class="trk"/><circle cx="90" cy="90" r="78" class="val" stroke-dasharray="${ring} ${Math.round(C)}" transform="rotate(-90 90 90)"/></svg><div><b>${score}</b><small>of 100</small></div></div>
  <div class="fxsig">${sig.map(s=>`<div class="t-${s.lvl}" data-tip="${esc(s.name)}: ${esc(T[s.k][1])}"><span>${esc(s.name)}</span><div class="meter"><i style="width:${T[s.k][2]}%"></i></div><b>${esc(T[s.k][0])}</b></div>`).join('')}</div>
  ${o!=='g'&&worst?`<div class="fxfix"><span class="hfk">Fix this first</span><p>${esc(worst.fix)}</p><a class="btn sm" href="${worst.go}"${worst.view?` data-a="gotoview" data-v="${worst.view}"`:''}>${esc(worst.btn)}</a></div>`:''}
  <a class="hrep" href="#sales-rep-prospect">Open the Prospecting Report <span aria-hidden="true">→</span></a></section>
- <section class="fxc fx-fc"><div class="fxh"><span>Forecast to ${esc(fdate(q1))}</span><span class="fxleg"><i class="lw"></i>Won <i class="lb"></i>Likely range${st.target?' <i class="lt"></i>Target':''}</span></div>
- <h2>Likely landing: ${esc(ms(f.likely))}${st.target?` <small class="${lp>=100?'g':lp>=85?'a':'r'}">· ${lp}% of target</small>`:''}</h2>${f.svg}
- <div class="fxstats"><div><span>Won so far</span><b>${esc(ms(f.wonAmt))}</b></div><div><span>Likely from open deals</span><b>${esc(ms(f.likely-f.wonAmt))}</b></div><div><span>${st.target?(f.likely>=num(st.target)?'Likely over target':'Still uncovered'):'Range'}</span><b class="${st.target&&f.likely<num(st.target)?'r':''}">${st.target?esc(ms(Math.abs(num(st.target)-f.likely))):esc(ms(f.low))+' – '+esc(ms(f.high))}</b></div></div>
- <p class="fxnote">${f.due.length?`Based on ${f.due.length} open deal${f.due.length===1?'':'s'} due this quarter, weighted by stage probability. Range ${esc(ms(f.low))} to ${esc(ms(f.high))}.`:'No open deals close before the quarter ends, so the forecast is what you have already won.'}</p></section></div>
- <div class="fx-g2"><section class="fxc"><div class="fxh"><h2>Next best actions</h2><span>Ranked by likely impact on this quarter</span></div>
+ <section class="fxc fx-fc"><div class="fxh"><span class="fxeb">Forecast to ${esc(fdate(q1))}</span></div>
+ <h2>${!f.tgt?`Likely to land at ${esc(ms(f.likely))} this quarter`:f.likely>=f.tgt?`On course to beat target by ${esc(ms(f.likely-f.tgt))}, if open deals close as expected`:f.likely>=f.tgt*.95?`Close, but likely ${esc(ms(f.tgt-f.likely))} short of target`:`Likely to land ${esc(ms(f.tgt-f.likely))} short of target`}</h2>
+ <p class="fxdek">${esc(ms(f.wonAmt))} won so far${f.due.length?` + ${esc(ms(f.likely-f.wonAmt))} likely from ${f.due.length} open deal${f.due.length===1?'':'s'} due this quarter`:', and no open deals close before the quarter ends'}.</p>${f.svg}
+ ${f.pick.length?`<div class="fxnext"><span class="fxeb">${!f.tgt||f.likely>=f.tgt?'Keep these on track':f.wonAmt+f.dueAll>=f.tgt?'What closes the gap':'Your best bets this quarter'}</span>${f.tgt&&f.likely<f.tgt&&f.wonAmt+f.dueAll<f.tgt?`<p class="fxwarn">Even if every deal due this quarter closes, you’d still be ${esc(ms(f.tgt-f.wonAmt-f.dueAll))} short. Pull deals forward from next quarter or open new ones.</p>`:''}${f.pick.map(o=>`<a class="fxdeal" href="${href('opp',o.id)}"><b>${esc(o.name)}</b><span>${esc(ms(num(o.amount)))} · ${esc(o.stage)} · ${num(o.probability)}% · closes ${esc(fdate(o.closeDate))}</span></a>`).join('')}</div>`:''}
+ <p class="fxnote">Likely = won so far plus each open deal due this quarter × its stage probability.</p></section></div>
+ <div class="fx-g2"><section class="fxc"><div class="fxh"><span class="fxeb">Next best actions</span></div><h2 class="fxt">${acts.length?`${acts.length} move${acts.length===1?'':'s'}, ranked by likely impact on this quarter`:'Nothing urgent right now'}</h2>
  ${acts.length?acts.map(a=>`<div class="nba"><div class="nbp" data-tip="${a.key?'Based on the lead rating':'Based on the deal’s stage probability'}"><b>${a.p}%</b><small>chance</small></div><div class="nbt"><a href="${a.go}">${esc(a.title)}</a><small>${esc(a.why)}</small></div>${a.tel?`<a class="btn sm" href="tel:${esc(a.tel)}" data-a="dial" data-k="${a.key}">${a.btn}</a>`:`<a class="btn sm" href="${a.go}">${a.btn}</a>`}</div>`).join(''):'<div class="empty">Nothing urgent. A good moment to prospect new accounts.</div>'}</section>
- <section class="fxc"><div class="fxh"><h2>Live activity</h2><span>Latest across ${mine?'your records':'the team'}</span></div>
+ <section class="fxc"><div class="fxh"><span class="fxeb">Live activity</span></div><h2 class="fxt">Latest across ${mine?'your records':'the team'}</h2>
  ${feed.length?`<ul class="feed">${feed.map(([d,tx,c])=>`<li><i class="${c}"></i><div><p>${esc(tx)}</p><small>${esc(fxAgo(d))}</small></div></li>`).join('')}</ul>`:'<div class="empty">Calls, new deals and wins will appear here as they happen.</div>'}</section></div>`}
 
 boot();

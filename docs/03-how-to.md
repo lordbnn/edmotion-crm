@@ -364,7 +364,7 @@ Each reminder has one action button. It disappears once you've done it. **Snooze
 
 ## 19. Use the Prospecting Report
 
-**Analytics → Prospecting Report** (or "See the full Prospecting Report" under the health panel).
+**Analytics → Prospecting Report** (or "Open the Prospecting Report" in the Pipeline health card on Home).
 
 1. Pick the period (**7, 30 or 90 days**) and the scope (**Me**, **My team** or **Whole company**).
 2. Read it top down. Each section starts with a headline that states the finding, shows one chart, says **So what**, and gives a **Next step**:

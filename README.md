@@ -65,8 +65,8 @@ Brand: edMotion Primary Blue `#0077E3`, white, Montserrat.
 
 The interface follows Brent Dykes' *Effective Data Storytelling*: **data + narrative + visuals**. Styles live in `assets/css/swd.css` (clean base: decluttered tables, direct labels) and `assets/css/dykes.css` (the storytelling layer: brand colour, cards, hero banners, callouts).
 
-- **Story arc on the key pages.** Home and Marketing Home open with a blue hero that sets the scene (the headline number and what it means). Below it, "What stands out" gives the aha moment, for example how close the deals due this quarter would take you to target. "What to do next" lists numbered actions with links. The supporting charts and tables follow under "The details behind it".
+- **Story arc on the key pages.** Home opens with a light, data-led band: the headline states how far you are from target, followed by the Ask bar, pipeline health (score out of 100), a forecast that names the gap, ranked next best actions and live activity. Marketing Home and Analytics use the same light band for their headline numbers.
 - **Every report ends in an action.** The headline is the finding ("The largest share is Negotiate: ₦8.40M, 38% of the total"), and a Next step bar suggests what to do, with a button to the right list.
 - **Visuals point at the insight.** Context bars are a light brand tint, the insight bar is full blue and annotated "biggest". Trends use a line with the latest value labelled; progress to target uses a bullet bar with a gold target marker. Ties are never highlighted.
 - **Narrative beside every number.** Each tile leads with a sentence explaining the "so what"; the plain label sits above it in small blue capitals.
-- **Brand presence.** edMotion Blue sidebar and hero banners, Montserrat throughout, one warm gold accent kept for the aha moment.
+- **Brand presence.** edMotion Blue sidebar, light gridded banners with blue-to-cyan accents, Montserrat throughout, one warm gold accent kept for the aha moment.
