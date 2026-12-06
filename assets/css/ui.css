@@ -539,3 +539,15 @@ ul.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.plan li{displ
 .glink{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-color:color-mix(in srgb,var(--brand) 35%,transparent)}
 .glink:hover{text-decoration-color:var(--brand)}
 .fld.pulse{animation:fpulse 1.6s ease-out}@keyframes fpulse{0%,40%{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent);border-radius:10px}100%{box-shadow:0 0 0 0 transparent}}
+/* checklist polish */
+.gl li{display:block}
+.gitem{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:36px;padding:6px 8px;margin:-6px -8px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13px;color:var(--head);text-align:left;line-height:1.4;cursor:pointer;transition:background .15s}
+button.gitem:hover{background:color-mix(in srgb,var(--brand) 7%,transparent)}button.gitem:hover .gbox{border-color:var(--brand)}
+button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.gitem.auto{cursor:default}.gitem:disabled{cursor:default}
+.gl li.ok .gitem .gt{color:var(--mut)}
+.gwhy{margin-left:auto;font-size:12px;font-weight:600;color:#b54708;background:#fff4e5;border:1px solid #f5c27a;padding:3px 10px;border-radius:99px}
+.gwhy.ok{color:#067647;background:#e7f8ef;border-color:#a6e3c4}
+.gnote{margin:8px 0 0;font-size:12px;color:var(--mut)}
+@media (max-width:640px){.pathrow{flex-direction:column;align-items:stretch;gap:8px}.pathrow>.btn{width:100%}.pathrow .path{overflow-x:auto;scrollbar-width:none}.gwhy{margin-left:0}.gitem{min-height:44px}}
+.sgate.cswon{display:block;width:100%;box-sizing:border-box}.cswon .gl{grid-template-columns:1fr}.gcl input{width:18px;height:18px;accent-color:var(--brand);flex:none}.gcl{cursor:pointer;min-height:36px}
