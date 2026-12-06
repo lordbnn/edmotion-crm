@@ -203,3 +203,9 @@ If you sell more than one product line, set them up in **Setup → Product Lines
 ## Clearing sample data
 
 **Clear sample data** (in the banner, or **Setup → Products and Sample Data → Clear sample data for everyone**) removes every sample record for all users in the organisation in one step, whoever owns them. Only System Administrators see the button. Product lines, settings and real records stay. It uses the `clear_sample` database function in `supabase/schema.sql`, so re-run the schema after updating.
+
+## Stage requirements
+
+**Setup → Stage Requirements** sets what must be true before a lead converts or a deal moves stage (How to, section 23). Choose **Free** (checklist is a suggestion, as in Salesforce) or **Guided** (stages can't move forward until the checklist is met). New organisations start in Free; edMotion Technologies uses Guided. Requirements are stored with the organisation's settings; no database change is needed.
+
+**Replacement win rate:** in **Setup → Company Information → Prospecting targets and health**, *Win rate for replacement (%)* is blank by default, so the CRM uses your real win rate from the last 6 months. Type a figure to fix it.

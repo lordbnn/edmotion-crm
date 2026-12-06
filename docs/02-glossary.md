@@ -379,7 +379,8 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 **Meaning:** what you prospect in any 30 days shows up as deals over the next 90. A quiet month now means a thin quarter later.
 
 ### Law of Replacement
-**Meaning:** every deal you close or lose must be replaced by a new opportunity. The CRM compares new opportunities with closed ones.
+**Meaning:** every deal that closes or is lost must be replaced by enough new opportunities to keep the pipeline the same size. Because not every opportunity wins, one new opportunity is not enough: open about **1 ÷ win rate** new ones per deal closed or lost. At a 33% win rate that is 3 new opportunities for each deal.
+**Where:** the Replacement signal on Home, the reminders and the Prospecting Report. The CRM uses your real win rate from the last 6 months (33% until there are at least 3 closed deals), or a fixed rate an administrator sets in Setup → Company Information.
 
 ### Coverage
 **Meaning:** open pipeline divided by the revenue still to win this quarter. The goal is 3× (set in Setup). Under 2× is red.
@@ -389,7 +390,7 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 **Where:** the Pipeline health card on Home, shown as a score out of 100.
 
 ### Reminder
-**Meaning:** a prompt under the bell at the top of the screen that tells you one thing to do, such as "Replace a closed deal". It clears itself once you've done it. You can snooze it for a day or dismiss it.
+**Meaning:** a prompt under the bell at the top of the screen that tells you one thing to do, such as "Open 3 new opportunities". It clears itself once you've done it. You can snooze it for a day or dismiss it.
 
 ### Weekly digest
 **Meaning:** a Tuesday-evening email with your week's numbers and top three actions, before the Wednesday review. You can turn yours off in Setup → Company Information.
@@ -417,3 +418,16 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 ### Referred By
 **Meaning:** the contact who introduced a lead or opportunity. Their record lists everyone they referred.
 **Where:** the Engagement section on leads; the Source section on opportunities; the Referrals list on contacts and accounts.
+
+### Stage requirements
+**Meaning:** what must be true before a lead converts or a deal moves to the next stage, for example "Decision maker added as a contact role" before Propose. Some items tick themselves from the record; others you tick by hand.
+**Where:** Setup → Stage Requirements; the checklist under the path on leads and opportunities.
+
+### Free and Guided stages
+**Meaning:** two ways stages can move. *Free*: people move stages by hand and the checklist is a suggestion. *Guided*: a deal can't move forward, and a lead can't convert, until its checklist is met. Moving back is always allowed.
+**Where:** Setup → Stage Requirements.
+
+### Qualified (ready to convert)
+**Meaning:** a conversation counts as an opportunity when you know most of four things: the **need**, the **decision-maker**, the **budget** and the **timeline** (start within 1–2 quarters). By default a lead needs 3 of the 4 before it converts.
+**Where:** the "Ready to convert?" checklist on each open lead.
+

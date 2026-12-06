@@ -39,6 +39,8 @@ Open **Analytics → Prospecting Report** (Whole company or My team, last 7 days
 | Revenue vs target | Home | We know the gap and which deals close it. |
 | Pipeline by stage | Analytics → My Pipeline (All records), Kanban | No stage is clogged; deals move every week or two. |
 | Stale deals | Opportunities → Open, sort by Close Date | No open deal has a close date in the past. |
+| Replacement | Prospecting Report, section 4 | New opportunities opened ≥ deals closed or lost × 1 ÷ win rate (about 3 per deal at 33%). |
+| Stage checklists | Open deals in Propose and Negotiate | Every deal's checklist for its current stage is complete; if not, move it back or finish the checks. |
 | Forecast | Analytics → My Forecast | Commit deals are real; Best Case deals have a plan. |
 | Overdue tasks | To Do List → Overdue (each person) | Zero, or a clear reason. |
 | Lost deals | Opportunities → All, filter Closed Lost | We read the loss reasons and agree one thing to change. |

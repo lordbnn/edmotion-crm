@@ -1,5 +1,12 @@
 # What's new
 
+## December 2026: stage requirements and a truer replacement rule
+
+- **Stage requirements:** a short checklist under the path on every lead and opportunity, so stages mean the same thing for everyone. Leads show *Ready to convert?* (need, decision-maker, budget, timeline). In **Guided** mode, stages can't move forward until the checklist is met; in **Free** mode it's a suggestion. Set up in Setup → Stage Requirements.
+- **Law of Replacement, corrected:** each deal closed or lost now needs about 1 ÷ win rate new opportunities (3 at a 33% win rate), not just one. Home, reminders and the Prospecting Report all use it.
+
+See **How to**, section 23.
+
 ## December 2026: product lines and engaged leads
 
 - **Product lines:** a separate prospecting pipeline, targets and health verdict for each thing you sell. Home gets a tab per line and the overall verdict follows the weakest line. Set up in Setup → Product Lines.

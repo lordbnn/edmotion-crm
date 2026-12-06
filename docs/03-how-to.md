@@ -347,7 +347,7 @@ Fill them in as you learn them. They power the **Buying window in 60 days** view
 | Signal | Green when | Idea behind it |
 |---|---|---|
 | Prospecting activity | 90%+ of the touch target in the last 30 days | 30-Day Rule |
-| Replacement | At least as many new opportunities as closed ones | Law of Replacement |
+| Replacement | About 1 ÷ win rate new opportunities for every deal closed or lost (3 each at a 33% win rate) | Law of Replacement |
 | Coverage | Open pipeline at least 3× the target still to win | Law of Need |
 | Freshness | 80%+ of Hot, Warm and open deals touched in 14 days, with a next step | Own your database |
 | Top of the pyramid | 10+ Hot leads or buying windows within 60 days | Prospecting pyramid |
@@ -355,7 +355,7 @@ Fill them in as you learn them. They power the **Buying window in 60 days** view
 The weekly bars show new opportunities for the last 12 weeks; they turn red when new deals fall three weeks running. **Fix this first** names the one action that matters most. "Show only mine" switches the panel to your own numbers.
 
 **Reminders** (the bell, top right) tell you what to do, most urgent first, up to five at a time:
-- **Replace a closed deal**, **Pipeline is drying up**, **Coverage is low**
+- **Open N new opportunities** (replacing closed and lost deals), **Pipeline is drying up**, **Coverage is low**
 - **No prospecting logged today** (after midday on working days)
 - **Going cold**, **No next step**, **Buying window opening**, **Ask for a referral**, **Overdue tasks**
 - Managers also see one line per person below them who has stopped opening new deals.
@@ -371,7 +371,7 @@ Each reminder has one action button. It disappears once you've done it. **Snooze
     1. The headline numbers and health signals
     2. Are we prospecting enough? Daily touches against target
     3. Is it working? The funnel from calls to won deals, with the biggest drop in red
-    4. Are we replacing what we close? New against closed, week by week
+    4. Are we replacing what we close? New opportunities against the number needed (closed and lost × 1 ÷ win rate), week by week
     5. Is next quarter safe? Coverage against 3× the target left
     6. Which channels pay off? Meetings booked per 100 touches
     7. Who are we winning? Win rate by industry
@@ -432,3 +432,17 @@ An **engaged lead** has shown real interest. The CRM marks a lead Engaged automa
 - **Referred By** on leads and opportunities links to the contact who introduced them. That contact, and their account, show a **Referrals** list.
 - Home shows **engaged leads today and this week**, split by channel, with a link to the list view **Engaged, not yet contacted today**. Call those first.
 - The Prospecting Report's section **Where do engaged leads come from?** shows engaged leads by channel and the share of customers who referred another team (goal: 1 in 3).
+
+## 23. Move stages with stage requirements
+
+Stage requirements make every stage mean the same thing for everyone, so a deal in *Propose* really has a decision maker and a budget, not just a hopeful click.
+
+**On a lead:** under the path, **Ready to convert?** lists four checks: Need, Decision-maker, Budget and Timeline. Decision-maker ticks itself when Budget Owner is filled in, and Timeline when the Buying Window is within 6 months. Tick Need and Budget yourself when you know them. By default 3 of the 4 are needed.
+
+**On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, courses added as products, a future close date, a loss reason). Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
+
+**Two modes (Setup → Stage Requirements, System Administrator):**
+- **Free:** move stages by hand, as in Salesforce. The checklist shows as a suggestion.
+- **Guided:** **Mark Stage as Complete** and **Convert** stay greyed out until the checklist is met, and editing the stage directly or dragging on the board is blocked with a message saying what's missing. Moving a deal back is always allowed. **Closed Lost** only needs a loss reason, whatever stage it was lost at; **Closed Won** shows its own checklist in the close window.
+
+An administrator can change any requirement's wording, choose whether it is ticked by hand or checked automatically, add or remove requirements per stage, change how many qualification checks a lead needs, or click **Use recommended** to restore the defaults.
