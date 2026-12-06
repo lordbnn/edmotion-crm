@@ -1,6 +1,6 @@
 // edMotion CRM: send-email Edge Function.
 // Sends an email written on a record (lead, contact, opportunity, case...) through Resend,
-// the way Salesforce's Send button delivers email and logs it on the record.
+// and logs it on the record.
 //
 // The email goes out from the platform sender address with the user's name, e.g.
 //   "Byron Neji (edMotion)" <crm@teams.edmotion.co>

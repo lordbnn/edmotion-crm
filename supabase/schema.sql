@@ -9,7 +9,7 @@
 --   invites      pending invitations by email; accepted automatically when that email signs in
 --   records      every CRM record as JSON, tagged with org_id
 --
--- Security model (copied from Salesforce Starter)
+-- Security model
 --   Profiles     System Administrator: sees and changes everything, runs Setup.
 --                Standard User: Read/Create/Edit/Delete on leads, accounts, contacts, opportunities,
 --                invoices, knowledge, activities; Read/Create/Edit on cases; Read on campaigns,
@@ -157,7 +157,7 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from org_members m join orgs g on g.id = m.org_id
                  where m.org_id = o and m.user_id = auth.uid() and m.active and m.profile = 'System Administrator' and g.status = 'active') $$;
 
--- Salesforce defaults, as configured in the edMotion org
+-- Default sharing, as configured for the edMotion org
 create or replace function public.owd_default(k text) returns text language sql immutable set search_path = public as $$
   select case k
     when 'lead' then 'Public Read/Write/Transfer' when 'account' then 'Public Read/Write'
@@ -263,7 +263,7 @@ begin
   return n;
 end $$;
 
--- Save records, applying profile permissions and record access exactly like Salesforce.
+-- Save records, applying profile permissions and record access.
 create or replace function public.put_records(o uuid, items jsonb) returns integer
 language plpgsql security definer set search_path = public as $$
 declare it jsonb; ex record; m record; c text; p text; lvl integer; del boolean; n integer := 0;

@@ -4,7 +4,7 @@
 //   action "create_org": an edMotion platform administrator creates a new organisation
 //                        and invites its first System Administrator.
 //   action "reset_password": a System Administrator emails a password-reset link to a user
-//                        of their organisation (Salesforce: Setup > Users > Reset Password).
+//                        of their organisation (Setup > Users > Reset Password).
 // It sends Supabase's invitation email (the invitee clicks the link and sets a password).
 // If the person already has an account, the invitation is saved and accepted at their next sign-in.
 // Deploy: Supabase Dashboard > Edge Functions > Deploy a new function > Via Editor, name it "invite-user".

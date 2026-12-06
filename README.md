@@ -28,7 +28,7 @@ Every list has views, search, sort, bulk Change Owner / Add to Campaign / Change
 Access is invitation-only: public sign-up is off, edMotion creates customer organisations from the Platform console, and each organisation's administrator invites their team. Sign-in is protected by Cloudflare Turnstile.
 
 
-Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Security copies Salesforce: Profiles (System Administrator, Standard User), Marketing User, a role hierarchy, and Organization-Wide Defaults per object, all enforced by the database. Teammates join through email invites.
+Each organisation's records are isolated by Postgres row-level security in Supabase. People can belong to several organisations and switch between them. Security model: Profiles (System Administrator, Standard User), Marketing User, a role hierarchy, and Organization-Wide Defaults per object, all enforced by the database. Teammates join through email invites.
 
 ## Run it
 
@@ -49,7 +49,7 @@ Each organisation's records are isolated by Postgres row-level security in Supab
 ```
 index.html              app shell, brand tokens
 config.js               Supabase URL + anon key (empty = demo mode)
-assets/js/access.js     Salesforce-style permission rules (shared with the database)
+assets/js/access.js     Permission rules (shared with the database)
 assets/js/store.js      data layer: Supabase (cloud) or localStorage (demo)
 assets/js/app.js        the CRM: records, pages, flows, reports
 assets/js/seed.js       sample data for new organisations

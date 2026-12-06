@@ -1,10 +1,10 @@
-/* Record access, copied from Salesforce Starter's security model:
+/* Record access, security model:
    - Profiles: "System Administrator" (View All / Modify All Data, Setup) and "Standard User"
      (object permissions below, read from the Standard User profile).
    - Marketing User checkbox on the user: lets a Standard User create/edit/delete campaigns.
    - Role hierarchy: users see and edit everything owned by users in roles below theirs
      ("Grant Access Using Hierarchies", always on for standard objects, optional for Knowledge).
-   - Organization-Wide Defaults per object, with the same options and defaults as Salesforce.
+   - Organization-Wide Defaults per object, with the standard options and defaults.
    Access levels: 0 none, 1 read, 2 read/edit, 3 read/edit/transfer, 4 full (incl. delete).
    The same rules are enforced in the database (supabase/schema.sql) for cloud mode. */
 (function(){
@@ -24,7 +24,7 @@ const OWD_OPTIONS={
  article:['Private','Public Read Only','Public Read/Write']
 };
 const OWD_LABEL={lead:'Lead',account:'Account and Order',contact:'Contact',opp:'Opportunity',case:'Case',campaign:'Campaign',activity:'Activity',calendar:'Calendar',pricebook:'Price Book',product:'Product',invoice:'Invoice',quicktext:'Quick Text',article:'Knowledge'};
-// Defaults as configured in the edMotion Salesforce org
+// Defaults as configured for the edMotion org
 const OWD_DEFAULT={lead:'Public Read/Write/Transfer',account:'Public Read/Write',contact:'Controlled by Parent',opp:'Public Read/Write',case:'Public Read/Write/Transfer',campaign:'Public Full Access',activity:'Private',calendar:'Hide Details and Add Events',pricebook:'Use',product:'Public Read/Write',invoice:'Public Read/Write',quicktext:'Private',article:'Public Read/Write',articleHierarchy:true};
 // Standard User profile object permissions (Read, Create, Edit, Delete)
 const STD_PERMS={lead:'CRED',account:'CRED',contact:'CRED',opp:'CRED',case:'CRE',campaign:'R',segment:'R',product:'R',pricebook:'R',article:'CRED',quicktext:'R',invoice:'CRED',task:'CRED',event:'CRED',settings:'R',member:'R',listview:'CRED',emailtpl:'CRED'};

@@ -79,14 +79,14 @@ edMotion CRM is closed to the public: nobody can create an account by themselves
 3. Pending invitations are listed under the form with the person's name; **Revoke** cancels one.
 4. Super Admins can also add someone to any organisation from **Super Admin → Users → Add user**, and create a new customer with its first administrator (name and email) from **Super Admin → Organisations**.
 
-### Profiles, roles and sharing (copied from Salesforce)
+### Profiles, roles and sharing
 
-Setup has the same three controls as Salesforce:
+Setup has three controls:
 
 - **Users**: each person has a **Profile** (System Administrator or Standard User), an optional **Role**, a **Marketing User** checkbox and an **Active** checkbox. Deactivate people who leave instead of deleting them, so their records keep an owner.
 - **Roles**: build the hierarchy (Add Role, Edit, Del). A role "reports to" another role. Users in a role get full access to records owned by users in roles below.
 - **Profiles**: shows exactly what each profile can do per object (Read, Create, Edit, Delete).
-- **Sharing Settings**: Organization-Wide Defaults per object, with Salesforce's options. Click **Edit**, change, **Save**.
+- **Sharing Settings**: Organization-Wide Defaults per object, with the standard options. Click **Edit**, change, **Save**.
 
 | Standard User object permissions | Read | Create | Edit | Delete |
 |---|:-:|:-:|:-:|:-:|
@@ -97,7 +97,7 @@ Setup has the same three controls as Salesforce:
 
 The database enforces all of this (`access_level` and `put_records` in `schema.sql`), so it can't be bypassed from the browser. At least one active System Administrator must always remain.
 
-**Not yet copied from Salesforce:** sharing rules, manual sharing (the Sharing button on a record), public groups, queues, permission sets and field-level security.
+**Not yet available:** sharing rules, manual sharing (the Sharing button on a record), public groups, queues, permission sets and field-level security.
 
 **Upgrading:** running the current `schema.sql` again converts databases from the earlier version (owner/admin become System Administrator) without losing records.
 
@@ -161,7 +161,7 @@ Records are stored as JSON, so adding a field needs no database change: add it t
 
 ## Sending email from records
 
-The **Email** tab on a lead, contact, account, opportunity or case sends real email through Resend, and logs a copy on the record's timeline (like Salesforce's Send).
+The **Email** tab on a lead, contact, account, opportunity or case sends real email through Resend, and logs a copy on the record's timeline.
 
 - It arrives as **"Your Name (edMotion)" <crm@teams.edmotion.co>**. Replies go to the sender's own email address.
 - Each person can send up to 50 emails a day (change with the `EMAIL_DAILY_CAP` secret). Resend's free plan allows 100 a day in total, shared with invitations and password resets.
@@ -213,6 +213,6 @@ Clearing uses the `clear_sample` database function in `supabase/schema.sql`; re-
 
 ## Stage requirements
 
-**Setup → Stage Requirements** sets what must be true before a lead converts or a deal moves stage (How to, section 23). Choose **Free** (checklist is a suggestion, as in Salesforce) or **Guided** (stages can't move forward until the checklist is met). New organisations start in Free; edMotion Technologies uses Guided. Requirements are stored with the organisation's settings; no database change is needed.
+**Setup → Stage Requirements** sets what must be true before a lead converts or a deal moves stage (How to, section 23). Choose **Free** (checklist is a suggestion) or **Guided** (stages can't move forward until the checklist is met). New organisations start in Free; edMotion Technologies uses Guided. Requirements are stored with the organisation's settings; no database change is needed.
 
 **Replacement win rate:** in **Setup → Company Information → Prospecting targets and health**, *Win rate for replacement (%)* is blank by default, so the CRM uses your real win rate from the last 6 months. Type a figure to fix it.

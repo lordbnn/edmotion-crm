@@ -173,7 +173,7 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 **Where:** Sales → Quick Text or Service → Quick Text. Click **Add starter scripts** for ready-made call scripts, a voicemail, objection replies and WhatsApp/LinkedIn messages.
 
 ### Email Template
-**Meaning:** a saved email (subject and message) for a particular stage, such as a first touch for a new lead or a proposal cover email. Insert it from the **Email** tab on a record; templates for the record's stage are listed first. Standard Salesforce object.
+**Meaning:** a saved email (subject and message) for a particular stage, such as a first touch for a new lead or a proposal cover email. Insert it from the **Email** tab on a record; templates for the record's stage are listed first.
 **Where:** Sales → Email Templates.
 
 ### Merge field

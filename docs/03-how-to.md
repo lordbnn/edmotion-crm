@@ -224,7 +224,7 @@ Everyone in an organisation sees the same records. What makes the work personal 
 | A System Administrator, or anyone without roles below them, team view | The company target |
 
 **Setting targets**
-- **Your own:** on Home, switch to **Show only mine** and click **Set my target**. This works the way Salesforce's Quarterly Performance goal does.
+- **Your own:** on Home, switch to **Show only mine** and click **Set my target**.
 - **Anyone's (System Administrators):** **Setup → Users**, type the figure in the **Quarterly target** column. It saves when you leave the box.
 - **Company target (System Administrators):** **Setup → Company**. Leave it empty to use everyone's targets added up.
 - **Lock it down:** in **Setup → Company**, untick **Let users set their own quarterly target**. Then only System Administrators can change targets, and the database enforces it.
@@ -237,7 +237,7 @@ Everyone in an organisation sees the same records. What makes the work personal 
 - *Covering for someone:* open their records from the All views; the timeline tells you exactly where things stand.
 
 
-### How access works (same as Salesforce)
+### How access works
 
 Three settings decide what each person can see and do. An administrator sets them under **Setup**.
 
@@ -265,7 +265,7 @@ Roles form a tree, for example *Sales Manager → Sales Rep*. Anyone gets full a
 | Public Full Access | see, edit, reassign and delete it |
 | Controlled by Parent | get the same access as the parent (a contact follows its account; an activity follows its record) |
 
-edMotion's defaults copy the Salesforce org: Lead and Case *Public Read/Write/Transfer*; Account, Opportunity, Product and Invoice *Public Read/Write*; Contact *Controlled by Parent*; Campaign *Public Full Access*; Activity *Private* (you see activities on records you can see, but only the owner can change them); Calendar *Hide Details and Add Events* (others' meetings show as "Busy"); Price Book *Use*; Quick Text *Private*; Knowledge *Public Read/Write*.
+edMotion's defaults: Lead and Case *Public Read/Write/Transfer*; Account, Opportunity, Product and Invoice *Public Read/Write*; Contact *Controlled by Parent*; Campaign *Public Full Access*; Activity *Private* (you see activities on records you can see, but only the owner can change them); Calendar *Hide Details and Add Events* (others' meetings show as "Busy"); Price Book *Use*; Quick Text *Private*; Knowledge *Public Read/Write*.
 
 Whatever the settings, the **owner** of a record always has full access, and only the owner, someone above them, or an administrator can delete it.
 
@@ -297,7 +297,7 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 2. Click **Reset Password** next to the person, then **Send reset email**.
 3. They get an email with a link to choose a new password. Their old password keeps working until they do.
 
-Nobody, including administrators, can see or type another person's password. This matches Salesforce.
+Nobody, including administrators, can see or type another person's password.
 
 ## 15. Log calls and messages in seconds
 
@@ -453,7 +453,7 @@ Stage requirements make every stage mean the same thing for everyone, so a deal 
 **On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. By default every check comes from something recorded: a contact role and a logged meeting (Meet & Present); a Decision Maker, Need and Budget (Propose); a proposal email sent from the record, products added and a future close date (Negotiate); a PO / Agreement Reference (Closed Won); a loss reason (Closed Lost). Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, products added, a future close date, a loss reason). When one is still open, its blue link (for example "Fill in Budget Owner →" or "Add a Decision Maker in Contact Roles →") takes you straight to the right field or window. Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
 
 **Two modes (Setup → Stage Requirements, System Administrator):**
-- **Free:** move stages by hand, as in Salesforce. The checklist shows as a suggestion.
+- **Free:** move stages by hand. The checklist shows as a suggestion.
 - **Guided:** **Mark Stage as Complete** and **Convert** stay greyed out until the checklist is met, and editing the stage directly or dragging on the board is blocked with a message saying what's missing. Moving a deal back is always allowed. **Closed Lost** only needs a loss reason, whatever stage it was lost at; **Closed Won** shows its own checklist in the close window.
 
 An administrator can change any requirement's wording, choose whether it is ticked by hand or checked automatically, add or remove requirements per stage, change how many qualification checks a lead needs, or click **Use recommended** to restore the defaults.
@@ -464,7 +464,7 @@ An administrator can change any requirement's wording, choose whether it is tick
 
 **When:** you send the same kind of email at each stage (first touch, follow-up, proposal, welcome) or say the same things on the phone. Templates and scripts save time and keep the whole team consistent.
 
-**Email templates** (standard Salesforce: *Email Templates*)
+**Email templates**
 1. Go to **Sales → Email Templates**. The first time, click **Add starter templates**: you get 13 ready-made emails written for your kind of business (edMotion's mention training; other organisations get general wording with gaps like [your product] to fill in), each tagged with the stage it's for (*Use At*), such as *Lead: New*, *Qualify* or *Propose*.
 2. Open any template and click **Edit** to make it sound like you. Change the **Subject** and **Message**, or untick **Active** to hide it. Click **New** to write your own.
 3. On a lead, contact, account or opportunity, open the **Email** tab. Under **Insert Template**, the templates for that record's stage are listed first (*Suggested for Propose*, for example). Pick one and the subject and message fill in.
