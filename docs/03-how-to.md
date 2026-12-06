@@ -5,10 +5,10 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 **Contents**
 1. Process your first lead
 2. Convert a lead into a deal
-3. Close your first deal (products, contact roles, stages)
-4. Log your work: emails, calls, tasks, meetings
+3. Close your first deal
+4. Log your work
 5. Create an invoice
-6. Close your first case (with Knowledge)
+6. Close your first case
 7. Write a Knowledge article
 8. Run a marketing campaign
 9. Build a segment
@@ -16,6 +16,17 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 11. Read your reports
 12. Working as a team
 13. Set up products and price books
+14. Passwords
+15. Log calls and messages in seconds
+16. Work from the prospecting pyramid with list views
+17. Record trigger events and buying windows
+18. Read your pipeline health and reminders
+19. Use the Prospecting Report
+20. Use the Home page
+21. Work with product lines
+22. Engaged leads and referrals
+23. Move stages with stage requirements
+24. Email templates and call scripts
 
 ---
 
@@ -446,3 +457,24 @@ Stage requirements make every stage mean the same thing for everyone, so a deal 
 - **Guided:** **Mark Stage as Complete** and **Convert** stay greyed out until the checklist is met, and editing the stage directly or dragging on the board is blocked with a message saying what's missing. Moving a deal back is always allowed. **Closed Lost** only needs a loss reason, whatever stage it was lost at; **Closed Won** shows its own checklist in the close window.
 
 An administrator can change any requirement's wording, choose whether it is ticked by hand or checked automatically, add or remove requirements per stage, change how many qualification checks a lead needs, or click **Use recommended** to restore the defaults.
+
+---
+
+## 24. Email templates and call scripts
+
+**When:** you send the same kind of email at each stage (first touch, follow-up, proposal, welcome) or say the same things on the phone. Templates and scripts save time and keep the whole team consistent.
+
+**Email templates** (standard Salesforce: *Email Templates*)
+1. Go to **Sales → Email Templates**. The first time, click **Add starter templates**: you get 13 ready-made emails, each tagged with the stage it's for (*Use At*), such as *Lead: New*, *Qualify* or *Propose*.
+2. Open any template and click **Edit** to make it sound like you. Change the **Subject** and **Message**, or untick **Active** to hide it. Click **New** to write your own.
+3. On a lead, contact, account or opportunity, open the **Email** tab. Under **Insert Template**, the templates for that record's stage are listed first (*Suggested for Propose*, for example). Pick one and the subject and message fill in.
+4. Words in double curly brackets are **merge fields** and are replaced with the record's details: `{{Recipient.FirstName}}`, `{{Company}}`, `{{Opportunity.Amount}}`, `{{TrainingNeed}}`, `{{Budget}}`, `{{Sender.Name}}` and others. If a detail isn't recorded, you get a gap in square brackets, like **[first name]**, and a message lists every gap to fill before you click **Send**.
+5. If a message is already typed, the CRM asks before replacing it.
+
+**Tip:** in Guided mode, the stage check *Proposal sent by email* opens the Email tab with the **Proposal** template already filled in.
+
+**Call scripts and message snippets** (in Quick Text)
+1. Go to **Sales → Quick Text** (also under Service). An administrator clicks **Add starter scripts** (Quick Text is read-only for Standard Users). You get 10: a 5-step phone opener, a voicemail, replies to three common objections ("not interested", "send me information", "we train in-house"), WhatsApp messages after a call or an event, a LinkedIn connection note, a warm "do you know anyone?" message and a reply framework.
+2. Keep a script open on screen during your phone block. Snippets can also be dropped into an email with **Insert Quick Text**.
+3. Edit them freely. Clicking **Add starter scripts** again only adds ones you've deleted; it never overwrites your edits.
+

@@ -170,7 +170,14 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 
 ### Quick Text
 **Meaning:** saved snippets you insert into emails (greetings, common answers, sign-offs) so replies are fast and consistent.
-**Where:** Service → Quick Text.
+**Where:** Sales → Quick Text or Service → Quick Text. Click **Add starter scripts** for ready-made call scripts, a voicemail, objection replies and WhatsApp/LinkedIn messages.
+
+### Email Template
+**Meaning:** a saved email (subject and message) for a particular stage, such as a first touch for a new lead or a proposal cover email. Insert it from the **Email** tab on a record; templates for the record's stage are listed first. Standard Salesforce object.
+**Where:** Sales → Email Templates.
+
+### Merge field
+**Meaning:** a placeholder in a template, written in double curly brackets, like `{{Recipient.FirstName}}` or `{{Company}}`. When you insert the template, it's replaced with the record's details. If the detail isn't recorded, you see a gap in square brackets, like [first name], to fill in.
 
 ### Timeline (Activity history)
 **Meaning:** the middle column of a record. *Upcoming & Overdue* shows what is due; below that, past activity grouped by month.
@@ -309,7 +316,7 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 |---|---|
 | **Organisation (tenant)** | Your company's private space in the CRM. Records in one organisation are invisible to every other organisation. One person can belong to several organisations and switch between them at the top. |
 | **Multi-tenant** | One CRM serving many separate organisations, each with its own data. |
-| **Profile** | What a user may do with each kind of record. **System Administrator**: everything, including Setup. **Standard User**: works with leads, accounts, contacts, opportunities, cases (no delete), invoices, Knowledge and activities; read-only on campaigns, products, price books and Quick Text. |
+| **Profile** | What a user may do with each kind of record. **System Administrator**: everything, including Setup. **Standard User**: works with leads, accounts, contacts, opportunities, cases (no delete), invoices, Knowledge and activities; creates and edits email templates; read-only on campaigns, products, price books and Quick Text. |
 | **Marketing User** | A checkbox on a user that lets a Standard User manage campaigns and segments. |
 | **Role / Role hierarchy** | A tree of job positions (e.g. Sales Manager above Sales Rep). People get full access to records owned by anyone in a role below theirs. |
 | **Organization-Wide Defaults (Sharing Settings)** | The starting access users have to each other's records, set per object: Private, Public Read Only, Public Read/Write, Public Read/Write/Transfer, Public Full Access, or Controlled by Parent. |

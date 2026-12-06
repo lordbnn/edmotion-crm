@@ -175,7 +175,7 @@ create or replace function public.obj_perms(prof text, mkt boolean, c text) retu
     else coalesce((select p from (values
       ('lead','CRED'),('account','CRED'),('contact','CRED'),('opp','CRED'),('case','CRE'),
       ('campaign','R'),('segment','R'),('product','R'),('pricebook','R'),('article','CRED'),
-      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R'),('listview','CRED')
+      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R'),('listview','CRED'),('emailtpl','CRED')
     ) as t(k, p) where k = c), 'R') end $$;
 
 -- Is the record owner in a role below mine?

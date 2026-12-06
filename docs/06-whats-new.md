@@ -1,5 +1,13 @@
 # What's new
 
+## December 2026: email templates and call scripts
+
+- **Email Templates** (Sales → Email Templates): editable emails for each stage, with merge fields that fill in the person's name, company, training need, budget and more. Click **Add starter templates** for 13 ready-made ones.
+- **Insert Template** on a record's Email tab lists the templates for that record's stage first, and tells you which gaps to fill before sending.
+- **Starter call scripts** in Quick Text: a phone opener, a voicemail, three objection replies, WhatsApp and LinkedIn messages, and a referral ask. Quick Text now also appears under Sales.
+
+See **How to**, section 24.
+
 ## December 2026: safer sample data
 
 - Administrators can load or clear sample data for everyone or for one person.

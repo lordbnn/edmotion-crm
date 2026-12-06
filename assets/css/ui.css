@@ -551,3 +551,4 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .gnote{margin:8px 0 0;font-size:12px;color:var(--mut)}
 @media (max-width:640px){.pathrow{flex-direction:column;align-items:stretch;gap:8px}.pathrow>.btn{width:100%}.pathrow .path{overflow-x:auto;scrollbar-width:none}.gwhy{margin-left:0}.gitem{min-height:44px}}
 .sgate.cswon{display:block;width:100%;box-sizing:border-box}.cswon .gl{grid-template-columns:1fr}.gcl input{width:18px;height:18px;accent-color:var(--brand);flex:none}.gcl{cursor:pointer;min-height:36px}
+.tplsug{margin-left:6px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--brand) 10%,var(--panel));color:var(--brand);font-size:11px;font-weight:600;white-space:nowrap}.tpl0{display:inline-block;margin-top:8px;font-size:13px;font-weight:600}
