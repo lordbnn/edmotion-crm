@@ -5,7 +5,7 @@
 - **Setup → Email Signature**: upload the company logo and set the website, phone, address and brand colour. Each person adds their job title and phone.
 - Emails sent from a record end with the signature (untick **Add my signature** to leave it off).
 - Emails now show the sender as *Your name (your organisation's name)*.
-- The Home headline now says whose target it is, for example "edMotion is ₦31.9M from the company target" or "Byron, you're ₦2M from your target".
+- A simpler Home banner: the amount still to win (for example "₦8.75M to go") with whose target it is, the % won with days left and the amount needed per day, and one box to search records or ask a question.
 
 ## December 2026: stage checklists always apply
 

@@ -559,3 +559,20 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .sglogo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sglogo img{max-height:48px;max-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}.sglogo i{color:var(--mut);font-size:13px}
 .fld.sigrow{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px}.fld.sigrow .sigbox{flex-basis:100%}
 #sg_col{max-width:120px;height:40px;padding:4px}
+/* ---------- Home banner, calmer layout (Dec 2026) ---------- */
+.fx{background-image:linear-gradient(135deg,#0b6ee0 0%,#0757c2 60%,#0a4aa8 100%);background-size:auto;padding:22px 28px 22px;border-radius:20px}
+.fx-top .eyebrow{font-size:12.5px;font-weight:500;letter-spacing:0;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-top .eyebrow b{color:#fff;font-weight:600}
+.fx-main{display:grid;grid-template-columns:minmax(0,60%) minmax(0,1fr);gap:24px 40px;align-items:end;margin:14px 0 18px}
+.fx h1{margin:0;font-size:clamp(28px,3.2vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
+.fx-sub{margin:6px 0 0;font-size:14.5px;color:#dbe9ffe6;max-width:46ch}
+.fx-prog{max-width:420px;justify-self:end;width:100%}
+.fx-pct{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.fx-pct b{font-size:22px;font-weight:700;color:#fff}.fx-pct span{font-size:12.5px;color:#dbe9ffcc}
+.fx-bar{height:6px;border-radius:99px;background:#ffffff2e;overflow:hidden}.fx-bar i{display:block;height:100%;border-radius:inherit;background:#fff}
+.fx-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}.fx-kv div{min-width:0}.fx-kv dt{font-size:11.5px;color:#dbe9ffbf}.fx-kv dd{margin:2px 0 0;font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-ask{max-width:60%;height:48px;border-radius:12px;box-shadow:none;color:#667085;padding:0 6px 0 14px}.fx-ask:focus-within{box-shadow:0 0 0 4px #ffffff40}
+.fx-ask input{font-size:14.5px}.fx-ask .btn{height:36px;border-radius:9px;padding:0 16px}
+.fx-chips{align-items:center;gap:6px;margin-top:10px}.fx-chips>span{font-size:12.5px;color:#dbe9ffbf;margin-right:2px}
+.fx .chip{height:28px;padding:0 11px;font-size:12.5px;background:transparent;border-color:#ffffff38}
+.fx-ans{max-width:60%}
+@media (max-width:900px){.fx-main{grid-template-columns:1fr}.fx-prog{justify-self:start;max-width:none}.fx-ask,.fx-ans{max-width:none}.fx-top .eyebrow{max-width:100%;white-space:normal}}

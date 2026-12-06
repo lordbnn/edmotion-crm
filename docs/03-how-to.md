@@ -399,7 +399,7 @@ Home answers three questions: how far you are from target, whether the pipeline 
 
 | Part | What it shows | Use it |
 |---|---|---|
-| **Headline** | How far you are from target, days left and the amount needed per day | "Show only mine" switches to your own numbers |
+| **Banner** | The amount still to win and whose target it is, then on the right the % won, days left and the amount needed per day. Below it, a box to search records or ask a question | "Show only mine" switches to your own numbers |
 | **Ask bar** | Answers from your CRM data, or a search of every record | Type a name, company or question, or tap a suggested question |
 | **Pipeline health** | A percentage score from the five signals, plus *Fix this first* | Do the fix today when it's amber or red |
 | **Forecast** | Revenue won so far and the likely landing by quarter end, with a range | The likely figure adds each open deal due this quarter, weighted by its stage probability |
