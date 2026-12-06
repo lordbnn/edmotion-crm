@@ -28,7 +28,7 @@ const T={ // by data-a
  anaf:'Filter this report',anacoll:'Collapse or expand this section',prdays:'Change the period the report covers',prscope:'Show the report for you, your team or the whole company',prprint:'Save the report as a PDF or print it',
  gotoview:'Open the list that fixes this',line:'Show the pipeline for this product line',lnadd:'Add another product line',lnrm:'Remove this product line',lnsave:'Save product lines and who sells them',prline:'Show the report for one product line',fxq:'Get an answer from your CRM data',fxclose:'Close this answer',bell:'Reminders: what to do next, most urgent first',remgo:'Do this now',remsnooze:'Hide this reminder until tomorrow',remdismiss:'Hide this reminder for good',
  lvedit:'Edit or delete this list view',lvadd:'Add another filter',lvrm:'Remove this filter',lvsave:'Save this list view',lvdel:'Delete this list view',lvfield:'Choose a field to filter on',lvop:'Choose how to compare',
- loadsample:'Fill the CRM with made-up records so you can try every feature',loadcat:'Add the five edMotion for Teams courses as products',
+ loadsample:'Fill the CRM with made-up records so you can try every feature',clrall:'Remove every sample record for all users in this organisation',loadcat:'Add the five edMotion for Teams courses as products',
  saveorg:'Save your company details',savename:'Save your name',saveph:'Save the prospecting targets and reminder settings',mydigest:'Turn your Tuesday summary email on or off',
  invite:'Email an invitation to join this organisation',newuser:'Invite a new person to your organisation',rmmember:'Remove this person from the organisation',revoke:'Cancel this invitation',
  mreset:'Email this person a link to reset their password',chpw:'Change your password',roleadd:'Add a role to the hierarchy',roleedit:'Rename or move this role',roledel:'Delete this role',
@@ -41,7 +41,7 @@ const T={ // by data-a
  pasave:'Save these platform settings',patoken:'Save the Supabase access token',patpl:'Fill in the branded edMotion email template',pauq:'Search users',pfcreate:'Create the organisation and invite its administrator',pfstatus:'Suspend or reactivate this organisation'
 };
 const LBL={ // by visible label, for buttons without an action above
- 'Save':'Save your changes','Cancel':'Close without saving','Save & New':'Save and start another one straight away','Clear sample data':'Remove all the made-up sample records',
+ 'Save':'Save your changes','Cancel':'Close without saving','Save & New':'Save and start another one straight away','Clear sample data':'Remove every sample record for all users in this organisation',
  'View All':'Open the full list','Edit company target':'Set the revenue target for the whole company','Set my target':'Set your own revenue target','Sign out':'Sign out of edMotion CRM',
  'Next ›':'Go forward','‹ Previous':'Go back','Today':'Jump to today','Download PDF':'Save the report as a PDF or print it','Open leads':'Go to your leads list'};
 const RAIL={home:'Your quarter, pipeline health and what to do next',contacts:'People and companies',accounts:'Companies and organisations you work with',sales:'Leads, opportunities, quotes and sales reports',

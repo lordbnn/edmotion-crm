@@ -89,7 +89,7 @@ Everything is linked. Open an account and you see its contacts, deals, cases and
 5. **Open the new opportunity.** Add products (Products → Actions → Add Products), then move it through the stages. Close it as **Closed Won** and check Home again: revenue went up.
 6. **Open Service → Cases.** Open case *00001001*, search Knowledge for "login", attach the article, and close the case.
 7. **Read the Glossary** for any word that was new.
-8. When you are ready for real work, go to **Setup → Sample data** and click **Clear sample data** (the banner at the top also has the button).
+8. When you are ready for real work, a System Administrator goes to **Setup → Products and Sample Data** and clicks **Clear sample data for everyone** (the banner at the top also has the button). It removes the sample records for every user in the organisation at once.
 
 ---
 

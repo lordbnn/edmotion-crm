@@ -72,6 +72,7 @@ function LocalStore(){
   async acceptInvites(){const u=api.user();if(!u)return 0;const mine=db.invites.filter(i=>i.email===u.email);for(const i of mine){if(!db.members.some(m=>m.org_id===i.org_id&&m.user_id===u.id))db.members.push({org_id:i.org_id,user_id:u.id,profile:i.profile||A.STANDARD,role_id:i.role_id||null,marketing_user:!!i.marketing_user,active:true,display_name:u.name,email:u.email,joined_at:now()})}db.invites=db.invites.filter(i=>i.email!==u.email);save();return mine.length},
   subscribe(org,onBatch){must(org);const s={push(){const r=db.records[org]||{};onBatch(Object.fromEntries(Object.entries(r).map(([c,docs])=>[c,Object.entries(docs).filter(([id,d])=>canSee(org,c,d)).map(([id,d])=>({id,...d}))])),true)}};subs.add(s);setTimeout(()=>s.push(),0);return ()=>subs.delete(s)},
   async put(org,coll,id,data){must(org);guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
+  async clearSample(org){must(org);const r=db.records[org]||{};let n=0;for(const c in r)for(const id in r[c])if(r[c][id]&&r[c][id].sample){delete r[c][id];n++}save();subs.forEach(s=>s.push());return n},
   async putMany(org,items){must(org);for(const [coll,id,data] of items)guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};for(const [coll,id,data] of items)(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
   async del(org,coll,id){must(org);if(((db.records[org]||{})[coll]||{})[id])guard(org,coll,id,null);const r=(db.records[org]||{})[coll];if(r)delete r[id];save();subs.forEach(s=>s.push())}
  };
@@ -151,6 +152,7 @@ function CloudStore(cfg){
    return ()=>{alive=false;sb.removeChannel(ch);document.removeEventListener('visibilitychange',onVis)};
   },
   async put(org,coll,id,data){chk(await sb.rpc('put_records',{o:org,items:[{coll,id,data}]}))},
+  async clearSample(org){const {data,error}=await sb.rpc('clear_sample',{o:org});if(error)throw new Error(friendly(error.message));return data||0},
   async putMany(org,items){for(let i=0;i<items.length;i+=200)chk(await sb.rpc('put_records',{o:org,items:items.slice(i,i+200).map(([coll,id,data])=>({coll,id,data}))}))},
   async del(org,coll,id){chk(await sb.rpc('put_records',{o:org,items:[{coll,id,data:{},deleted:true}]}))}
  };

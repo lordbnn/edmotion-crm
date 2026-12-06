@@ -467,6 +467,19 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 -- ---------- function privileges ----------
+
+-- Clear every sample record in an organisation, whoever owns it or can see it (System Administrators only)
+create or replace function public.clear_sample(o uuid) returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if not is_admin(o) then raise exception 'Only a System Administrator can clear sample data.'; end if;
+  update records set data = '{}'::jsonb, deleted = true
+    where org_id = o and not deleted and coalesce(data->>'sample','') = 'true';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 -- Nobody signed out may call these. Signed-in users may call only what the app needs; each function
 -- checks the caller itself. Trigger functions are not callable through the API at all.
 do $$
@@ -475,7 +488,7 @@ begin
   foreach f in array array[
     'public.is_member(uuid)','public.is_admin(uuid)','public.is_platform_admin()',
     'public.role_is_above(uuid,text,text)','public.access_level(uuid,text,jsonb,integer)',
-    'public.create_org(text,text)','public.accept_invites(text)','public.put_records(uuid,jsonb)',
+    'public.create_org(text,text)','public.accept_invites(text)','public.put_records(uuid,jsonb)','public.clear_sample(uuid)',
     'public.platform_orgs()','public.platform_set_status(uuid,text)',
     'public.owd_default(text)','public.obj_perms(text,boolean,text)'
   ] loop

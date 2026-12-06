@@ -198,5 +198,5 @@ The **Email** tab on a lead, contact, account, opportunity or case sends real em
 
 ## Product lines
 
-If you sell more than one product line, set them up in **Setup → Product Lines** (see How to, section 21): a name per line (matching Product Family), touches per person per day, coverage goal, top-of-pyramid goal and quarterly target, then tick who sells each line. Settings are stored with the organisation, so no database change is needed. Loading sample data never overwrites your product lines or company settings.
+If you sell more than one product line, set them up in **Setup → Product Lines** (see How to, section 21): a name per line (matching Product Family), touches per person per day, coverage goal, top-of-pyramid goal and quarterly target, then tick who sells each line. Settings are stored with the organisation, so no database change is needed. Loading sample data never overwrites your product lines or company settings. **Clear sample data** (the banner, or Setup → Products and Sample Data) removes every sample record for all users in the organisation in one step; only System Administrators see the button. It uses the `clear_sample` database function created by `supabase/schema.sql`.
 
