@@ -402,3 +402,33 @@ The suggested questions are:
 
 The Ask bar does not use an AI service: it works out each answer from your records, and anything else you type searches your records by name, company, email or phone.
 
+## 21. Work with product lines
+
+If your organisation sells more than one product line, give each line its own prospecting pipeline, so a busy line can't hide a quiet one.
+
+**Set up (System Administrator)**
+1. **Setup → Product Lines → ＋ Add product line**. Use the same names as **Product Family** on your products, for example *Corporate Training*, *edMotion LMS*, *edMotion CRM*.
+2. For each line set **touches per person per day**, the **coverage goal**, the **top-of-pyramid goal** and the **quarterly target (₦)**.
+3. Under **Who sells each line**, tick the lines each person prospects for. Their daily touch target is the sum of their lines: three lines at 100 touches each means 300 a day. A line with nobody ticked counts everyone.
+4. Click **Save**.
+
+**Tag your records**
+- Leads and accounts: **Product Interest** (in the Prospecting section).
+- Opportunities: **Product Line**, or leave it blank and the CRM uses the Product Family of the deal's products.
+- Calls, emails, tasks and events take the line of the record they're logged on, so you never tag them by hand.
+
+**What changes on Home**
+- A row of tabs appears: **All lines** plus one tab per line, each with a coloured dot (green, amber, red).
+- **All lines** shows one row per line (touches today against target, and its score). The overall verdict follows the weakest line, and a red note names it.
+- Click a line's tab to see that line's own target, health, forecast, next best actions and activity.
+- Reminders name the line that needs attention, for example "edMotion CRM: pipeline is drying up".
+- **Analytics → Prospecting Report** has an **All lines / one line** switch, and list views can filter on Product Interest or Product Line.
+
+## 22. Engaged leads and referrals
+
+An **engaged lead** has shown real interest. The CRM marks a lead Engaged automatically when you log a call or message as *Reached*, *Replied* or *Meeting booked*, or when it arrives through the **Get in Touch Form**. You can also tick **Engaged** by hand in the lead's Engagement section.
+
+- **Channel** groups where a lead came from: *Warm, Content, Cold, Paid, Referral, Partner*. If you leave it blank, the CRM works it out from Lead Source (and *Referral* when Referred By is filled).
+- **Referred By** on leads and opportunities links to the contact who introduced them. That contact, and their account, show a **Referrals** list.
+- Home shows **engaged leads today and this week**, split by channel, with a link to the list view **Engaged, not yet contacted today**. Call those first.
+- The Prospecting Report's section **Where do engaged leads come from?** shows engaged leads by channel and the share of customers who referred another team (goal: 1 in 3).

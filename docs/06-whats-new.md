@@ -1,5 +1,14 @@
 # What's new
 
+## December 2026: product lines and engaged leads
+
+- **Product lines:** a separate prospecting pipeline, targets and health verdict for each thing you sell. Home gets a tab per line and the overall verdict follows the weakest line. Set up in Setup → Product Lines.
+- **Engaged leads:** marked automatically when a lead replies, is reached, books a meeting or sends a Get in Touch request. Shown on Home by channel, with a new list view.
+- **Channel** and **Referred By** fields on leads; **Referrals** lists on contacts and accounts.
+- The Prospecting Report adds a product-line switch and a section on where engaged leads come from.
+
+See **How to**, sections 21 and 22.
+
 ## December 2026: a new Home page
 
 - A headline that tells you how far you are from target and how much you need per day.

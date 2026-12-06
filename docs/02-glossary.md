@@ -397,3 +397,23 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 ### Prospecting Report
 **Meaning:** the full story of your prospecting for 7, 30 or 90 days, for you, your team or the company, with a chart, a "so what" and a next step in each section. **Download PDF** makes a printable copy.
 **Where:** Analytics → Prospecting Report, or the link in the Pipeline health card on Home.
+
+### Product line
+**Meaning:** a group of products sold to its own market, with its own prospecting pipeline and targets, for example *Corporate Training*, *edMotion LMS* or *edMotion CRM*. Product lines share their names with Product Family.
+**Where:** Setup → Product Lines; the tabs at the top of Home's pipeline section.
+
+### Product Interest / Product Line
+**Meaning:** the field that says which product line a lead or account (Product Interest) or an opportunity (Product Line) belongs to.
+**Where:** the Prospecting section of leads and accounts; the About section of opportunities.
+
+### Engaged lead
+**Meaning:** a lead who has shown real interest: replied, was reached, booked a meeting, or sent a Get in Touch request. The daily number to grow.
+**Where:** the Engagement section on leads; the engaged-leads box on Home; the list view *Engaged, not yet contacted today*.
+
+### Channel
+**Meaning:** the broad route a lead came through: Warm, Content, Cold, Paid, Referral or Partner.
+**Where:** the Engagement section on leads.
+
+### Referred By
+**Meaning:** the contact who introduced a lead or opportunity. Their record lists everyone they referred.
+**Where:** the Engagement section on leads; the Source section on opportunities; the Referrals list on contacts and accounts.

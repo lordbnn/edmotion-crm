@@ -196,3 +196,7 @@ The **Email** tab on a lead, contact, account, opportunity or case sends real em
 
 **Database:** these features use the `listview` record type, the `digest` column on `org_members` and the `digest_log` table, all created by `supabase/schema.sql`. Re-run the schema after updating.
 
+## Product lines
+
+If you sell more than one product line, set them up in **Setup → Product Lines** (see How to, section 21): a name per line (matching Product Family), touches per person per day, coverage goal, top-of-pyramid goal and quarterly target, then tick who sells each line. Settings are stored with the organisation, so no database change is needed. Loading sample data never overwrites your product lines or company settings.
+
