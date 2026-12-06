@@ -486,3 +486,22 @@ ul.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.plan li{displ
 @media (max-width:760px){.lnrow{grid-template-columns:1fr 1fr}.lnrow .fld:first-child{grid-column:1/-1}.lnr{grid-template-columns:minmax(0,1fr) auto 30px}.lnr .lnm{display:none}.fxeng a{margin-left:0}.refrate{grid-template-columns:1fr auto}.refrate .meter{grid-column:1/-1}}
 .lnn .dot,.lnt .dot{flex:none}
 @media (max-width:760px){.lnbar{flex-wrap:nowrap;width:100%;scrollbar-width:none}.lnbar::-webkit-scrollbar{display:none}}
+/* ---------- blue banners (Home band + page heroes), Dec 2026 ---------- */
+.fx,.hero{color:#fff;border:1px solid #ffffff1f;box-shadow:0 1px 2px #0f1b2d14,0 22px 48px -22px #0055b8aa;
+ background-color:#0a64d8;
+ background-image:radial-gradient(640px 340px at 95% -25%,#5fd0ff80,transparent 65%),radial-gradient(560px 320px at -8% 125%,#7c5cff66,transparent 65%),linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px),linear-gradient(135deg,#0b74e8 0%,#0757c2 55%,#0a46a6 100%);
+ background-size:auto,auto,44px 44px,44px 44px,auto}
+.fx h1,.hero h1,.hero h2{color:#fff}
+.fx-sub,.hero p,.fx-top .eyebrow,.hero .eyebrow{color:#dbe9ffd9}.fx-sub b,.hero p b{color:#fff}
+.fxg,.hero .num{background:linear-gradient(90deg,#ffffff,#9be7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx .lnk,.hero .lnk{color:#fff;text-decoration-color:#ffffff80}
+.fx-live{color:#eafff4;background:#ffffff1f;border-color:#ffffff3d}.fx-live i{background:#5dffb0;color:#5dffb0}
+.fx-top .btn,.hero .btn,.hero .btn.ghost{background:#ffffff1f;color:#fff;border:1px solid #ffffff4d;backdrop-filter:blur(6px)}
+.fx-top .btn:hover,.hero .btn:hover{background:#ffffff33}
+.fx-ask{background:#fff;border-color:#ffffff;color:var(--brand);box-shadow:0 0 0 5px #ffffff26,0 18px 40px -20px #00265e99}
+.fx-ask:focus-within{border-color:#fff;box-shadow:0 0 0 6px #ffffff40,0 18px 40px -20px #00265eaa}
+.fx .chip{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.fx .chip:hover,.fx .chip[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--brand)}
+.fx-ans{color:var(--head)}
+.hero .bullet text{fill:#dbe9ff}
+.lnt{flex:none}
