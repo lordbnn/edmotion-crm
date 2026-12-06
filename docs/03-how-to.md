@@ -353,7 +353,7 @@ Fill them in as you learn them. They power the **Buying window in 60 days** view
 
 ## 18. Read your pipeline health and reminders
 
-**The health card on Home** gives a score out of 100 and one verdict, *Healthy*, *Weakening* or *Drying up*, from five signals:
+**The health card on Home** gives a percentage score (the average of the five signals) and one verdict, *Healthy*, *Weakening* or *Drying up*, from five signals:
 
 | Signal | Green when | Idea behind it |
 |---|---|---|
@@ -400,7 +400,7 @@ Home answers three questions: how far you are from target, whether the pipeline 
 |---|---|---|
 | **Headline** | How far you are from target, days left and the amount needed per day | "Show only mine" switches to your own numbers |
 | **Ask bar** | Answers from your CRM data, or a search of every record | Type a name, company or question, or tap a suggested question |
-| **Pipeline health** | A score out of 100 from the five signals, plus *Fix this first* | Do the fix today when it's amber or red |
+| **Pipeline health** | A percentage score from the five signals, plus *Fix this first* | Do the fix today when it's amber or red |
 | **Forecast** | Revenue won so far and the likely landing by quarter end, with a range | The likely figure adds each open deal due this quarter, weighted by its stage probability |
 | **Next best actions** | Up to five actions ranked by likely impact on this quarter | The % is the deal's stage probability, or for leads, their rating (Hot 60%, Warm 35%, Cold 15%) |
 | **Live activity** | The latest calls, messages, new deals and wins | See what the team has done today |

@@ -394,7 +394,7 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 
 ### Pipeline health
 **Meaning:** a green, amber or red verdict from five signals: prospecting activity, replacement, coverage, freshness and the top of the pyramid.
-**Where:** the Pipeline health card on Home, shown as a score out of 100.
+**Where:** the Pipeline health card on Home, shown as a percentage (the average of five checks).
 
 ### Reminder
 **Meaning:** a prompt under the bell at the top of the screen that tells you one thing to do, such as "Open 3 new opportunities". It clears itself once you've done it. You can snooze it for a day or dismiss it.

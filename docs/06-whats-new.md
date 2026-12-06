@@ -44,7 +44,7 @@ See **How to**, sections 21 and 22.
 
 - A headline that tells you how far you are from target and how much you need per day.
 - An **Ask bar** with suggested questions (who to call first, deals at risk, your phone block, closing the gap) that answers from your CRM data, and searches every record.
-- **Pipeline health** as a score out of 100.
+- **Pipeline health** as a percentage score.
 - A **forecast** of where the quarter is likely to land.
 - **Next best actions**, ranked by likely impact.
 - A **live activity** feed.
