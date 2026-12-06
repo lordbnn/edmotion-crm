@@ -200,9 +200,16 @@ The **Email** tab on a lead, contact, account, opportunity or case sends real em
 
 If you sell more than one product line, set them up in **Setup → Product Lines** (see How to, section 21): a name per line (matching Product Family), touches per person per day, coverage goal, top-of-pyramid goal and quarterly target, then tick who sells each line. Settings are stored with the organisation, so no database change is needed. Loading sample data never overwrites your product lines or company settings. **Clear sample data** (the banner, or Setup → Products and Sample Data) removes every sample record for all users in the organisation in one step; only System Administrators see the button. It uses the `clear_sample` database function created by `supabase/schema.sql`.
 
-## Clearing sample data
+## Sample data
 
-**Clear sample data** (in the banner, or **Setup → Products and Sample Data → Clear sample data for everyone**) removes every sample record for all users in the organisation in one step, whoever owns them. Only System Administrators see the button. Product lines, settings and real records stay. It uses the `clear_sample` database function in `supabase/schema.sql`, so re-run the schema after updating.
+**Setup → Products and Sample Data → Sample Data** (System Administrators only):
+
+- **For:** choose *Everyone (shared sample data)* or one person. Sample data loaded for one person is owned by them and marked as theirs, so it can be cleared on its own.
+- **Load sample data** is available only while the organisation is new, with no real leads, accounts, contacts, opportunities, cases, tasks, events, invoices or campaigns. Once real work starts, loading is switched off so sample records never mix with real ones.
+- **Clear** stays available whenever sample data exists: all of it, or one person's. It removes the records for every user in one step, whoever owns them, and keeps real records, product lines and settings.
+- **If sample and real records are mixed,** the banner at the top turns amber, the Sample Data card shows a red note, and administrators get a reminder every day under the bell ("Clear the sample data") until it's cleared. Reports, targets and pipeline health count both until then.
+
+Clearing uses the `clear_sample` database function in `supabase/schema.sql`; re-run the schema after updating.
 
 ## Stage requirements
 

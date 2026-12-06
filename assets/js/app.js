@@ -231,7 +231,14 @@ async function refreshMeta(){if(!S.org)return;try{S.orgs=await Store.myOrgs();co
 /* don't wipe what someone is typing when they come back from another tab */
 function formDirty(){return [...document.querySelectorAll('#app .fld input,#app .fld textarea,#app .fld select,#app .strow input,#app .strow select,#app .modes input,#app .lnppl input')].filter(e=>!e.dataset.a&&!e.disabled).some(e=>e.type==='checkbox'||e.type==='radio'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.selected!==o.defaultSelected):e.value!==e.defaultValue)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshMeta()});
-async function loadSample(){const items=window.EDM_SEED(S.me).filter(x=>!(x[0]==='settings'&&S.d.settings.some(z=>z.id===x[1])));flash('Loading sample data…',1);try{await Store.putMany(S.org,items);flash('Sample data loaded.',1)}catch(e){flash('Could not load sample data: '+e.message)}}
+const TXC=['lead','account','contact','opp','case','task','event','invoice','campaign'];
+const realCount=()=>TXC.reduce((a,c)=>a+S.d[c].filter(r=>!r.sample).length,0);
+const orgLive=()=>realCount()>0;
+function seedFor(uid){let items=window.EDM_SEED(uid||S.me).filter(x=>!(x[0]==='settings'&&S.d.settings.some(z=>z.id===x[1])));if(!uid)return items;
+ const tag=String(uid).replace(/[^a-z0-9]/gi,'').slice(0,6);const mem=new Set(items.filter(x=>x[0]==='member').map(x=>x[1]));items=items.filter(x=>x[0]!=='member'&&x[0]!=='settings');const ids=new Set(items.map(x=>x[1]));
+ const fix=(v,k)=>{if(typeof v==='string'){if(k==='owner'||k==='createdBy'||k==='updatedBy'||k==='by')return mem.has(v)||v===uid?uid:v;if(ids.has(v))return v+'_'+tag;const m=v.match(/^([a-z]+):(.+)$/);if(m&&ids.has(m[2]))return m[1]+':'+m[2]+'_'+tag;return v}if(Array.isArray(v))return v.map(x=>fix(x));if(v&&typeof v==='object'){const o={};for(const kk in v)o[kk]=fix(v[kk],kk);return o}return v};
+ return items.map(([c,id,d])=>[c,id+'_'+tag,{...fix(d),sampleFor:uid}])}
+async function loadSample(uid){if(orgLive()){flash('Sample data can only be loaded before your organisation has real records.');return}const items=seedFor(uid||'');flash('Loading sample data…',1);try{await Store.putMany(S.org,items);flash(uid?`Sample data loaded for ${who(uid)}.`:'Sample data loaded.',1)}catch(e){flash('Could not load sample data: '+e.message)}}
 async function boot(){
  try{await Store.init()}catch(e){showGate(`<h1>Setup problem</h1><p>${esc(e.message)}</p>`);return}
  await loadTsKey();
@@ -257,7 +264,7 @@ function render(){
  $('#orgsel').innerHTML=S.orgs.map(o=>`<option value="${esc(o.id)}"${o.id===S.org?' selected':''}>${esc(o.name)}</option>`).join('')+(S.platform?'<option value="__new">+ New organisation…</option>':'');
  const me=Store.user()||{};$('#ubtn').textContent=(me.name||me.email||'?').trim().charAt(0).toUpperCase();
  $('#mode').textContent=Store.mode==='cloud'?'':'Demo mode';$('#mode').hidden=Store.mode==='cloud';
- const ns=COLS.reduce((a,c)=>a+S.d[c].filter(x=>x.sample).length,0);$('#samp').style.display=ns?'flex':'none';$('#sampN').textContent=ns;$('#clrS').hidden=!isAdmin();
+ const ns=COLS.reduce((a,c)=>a+S.d[c].filter(x=>x.sample).length,0);$('#samp').style.display=ns?'flex':'none';$('#sampN').textContent=ns;$('#clrS').hidden=!isAdmin();{const mixed=ns&&orgLive();$('#samp').classList.toggle('warn',!!mixed);const t=$('#sampT');if(t)t.textContent=mixed?(isAdmin()?' are mixed with your real records. Clear them so reports and targets stay accurate':' are mixed with real records. Ask your System Administrator to clear them'):' (made-up companies and people) so you can see every flow working'}
  let h;
  if(r.rec)h=recPage(r.rec,r.id);
  else if(O[r.tab])h=listPage(r.tab);
@@ -720,7 +727,8 @@ function setSharing(){const adm=isAdmin();const ed=adm&&S.shEdit;const sh={...AX
  <div class="scroll"><table class="t"><thead><tr><th>Object</th><th>Default Internal Access</th><th>Grant Access Using Hierarchies</th></tr></thead><tbody>${keys.map(k=>`<tr><td>${AX.OWD_LABEL[k]}</td><td>${ed?`<select class="btn sm" id="sh_${k}" aria-label="${AX.OWD_LABEL[k]}">${AX.OWD_OPTIONS[k].map(o=>`<option${o===sh[k]?' selected':''}>${o}</option>`).join('')}</select>`:esc(sh[k])}</td><td>${k==='article'?`<input type="checkbox" id="sh_articleHierarchy"${sh.articleHierarchy!==false?' checked':''}${ed?'':' disabled'} aria-label="Grant access using hierarchies for Knowledge">`:'<input type="checkbox" checked disabled aria-label="Always granted">'}</td></tr>`).join('')}</tbody></table></div>
  ${adm?'':'<p class="meta">Only a System Administrator can change sharing settings.</p>'}</div>`}
 function setSample(){const have=new Set(S.d.product.filter(p=>!p.sample).map(p=>p.code));const missing=CATALOGUE.filter(c=>!have.has(c[0]));return `<div class="card"><h1 style="font-size:24px">Course Catalogue</h1><p class="meta">The edMotion for Teams offer as products: the five courses. Prices start blank; set each per-seat price once in the Standard Price Book.</p><ul class="cat">${CATALOGUE.map(c=>`<li><b>${esc(c[1])}</b> <span class="meta">${esc(c[0])} · ${esc(c[2])}</span>${have.has(c[0])?' <span class="pill g">Loaded</span>':''}</li>`).join('')}</ul>${isAdmin()?(missing.length?`<button type="button" class="btn p" data-a="loadcat">Load ${missing.length===CATALOGUE.length?'the course catalogue':missing.length+' missing product'+(missing.length===1?'':'s')}</button>`:'<a class="btn" href="#sales-pricebook">Open price books</a>'):'<p class="meta">Only a System Administrator can load products.</p>'}</div>
- <div class="card"><h1 style="font-size:24px">Sample Data</h1><p class="meta">Sample records are made-up companies and people, marked so they can be removed in one go. Clearing removes them for every user in the organisation, whoever owns them.</p>${isAdmin()?`<div class="row" style="gap:8px">${sampleCount()?'':'<button type="button" class="btn" data-a="loadsample">Load sample data</button>'}${sampleCount()?`<button type="button" class="btn" data-a="clrall">Clear sample data for everyone (${sampleCount()})</button>`:'<span class="meta">No sample records in this organisation.</span>'}</div>`:'<p class="meta">Only a System Administrator can load or clear sample data.</p>'}</div>
+ <div class="card"><h1 style="font-size:24px">Sample Data</h1>${sampleCard()}</div>
+
  <div class="card"><h3>Picklists and stages</h3><div class="scroll"><table class="t"><thead><tr><th>Opportunity Stage</th><th class="n">Probability</th><th>Forecast Category</th></tr></thead><tbody>${OPP_ST.map(s=>`<tr><td>${esc(s[0])}</td><td class="n">${s[1]}%</td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table></div><p class="meta">Lead Status: ${LEAD_ST.map(x=>x[0]).join(' → ')} · Case Status: ${CASE_ST.map(x=>x[0]).join(' → ')}</p></div>`}
 async function invList(){const el=$('#invl');if(!el||!isAdmin())return;try{const iv=await Store.invites(S.org);el.innerHTML=iv.length?`<div class="meta" style="margin-top:8px">Pending invitations</div>`+iv.map(i=>`<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span>${i.full_name?`<b>${esc(i.full_name)}</b> · `:''}${esc(i.email)} · ${esc(i.profile||'')}${i.role_id?' · '+esc(roleName(i.role_id)):''}${i.marketing_user?' · Marketing User':''}</span><button type="button" class="btn sm" data-a="revoke" data-id="${esc(i.id)}">Revoke</button></div>`).join(''):''}catch(e){}}
 
@@ -923,8 +931,8 @@ document.addEventListener('click',async e=>{
  case 'invite':{const em=$('#iv_e').value.trim(),fnm=$('#iv_n').value.trim();if(!fnm){flash('Enter their full name.');$('#iv_n').focus();break}if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter a valid email.');break}try{const res=await Store.invite(S.org,em,{full_name:fnm,profile:$('#iv_p').value,role_id:$('#iv_r').value||null,marketing_user:$('#iv_m').checked})||{};$('#iv_e').value='';$('#iv_n').value='';flash(res.emailed?'Invitation email sent to '+fnm+' ('+em+').':res.existing?em+' already has an account. They join this organisation at their next sign-in.':'Invitation saved for '+em+'. Ask them to sign up with that email.',1);invList()}catch(err){flash(err.message)}break}
  case 'revoke':try{await Store.revokeInvite(S.org,id);invList()}catch(err){flash(err.message)}break;
  case 'rmuser':{const u=d.u;const self=u===S.me;confirmM(self?'Leave organisation?':'Remove teammate?',self?'You will lose access to its records.':'They will lose access to this organisation\'s records. Records they own keep their name.',self?'Leave':'Remove',async()=>{try{await Store.removeMember(S.org,u);if(self){S.org=null;await afterAuth()}else{await loadMembers();render()}}catch(err){flash(err.message)}});break}
- case 'loadsample':await loadSample();break;
- case 'clrall':clearSampleAll();break;
+ case 'loadsample':await loadSample(($('#smp_for')||{}).value||'');break;
+ case 'clrall':clearSampleAll(d.u||'');break;
  case 'loadcat':await loadCatalogue();break;
  case 'gotoview':LS('lead').view=d.v;break;
  case 'line':S.line=d.v||'';S.fxA=null;render();break;
@@ -972,7 +980,7 @@ document.addEventListener('click',async e=>{
  case 'todof':S.todoF=d.v;todoRender();break;
  }
 }catch(err){failed=true;throw err}finally{busyEnd(fb,failed||(flash.count||0)>nf&&flash.lastBad)}});
-document.addEventListener('change',async e=>{const x=e.target;const d=x.dataset||{};const a=d.a;if(!a)return;
+document.addEventListener('change',async e=>{const x=e.target;const d=x.dataset||{};const a=d.a;if(!a)return;if(a==='smpfor'){S.smpFor=x.value;render();return}
  if(a==='view'){const ls=LS(d.c);if(x.value==='__new'){x.value=ls.view;lvModal(d.c,null);return}ls.view=x.value;ls.sel.clear();render()}
  if(a==='lvfield'||a==='lvop'){lvRead();const i=+d.i;if(a==='lvfield'){S.lvDraft.filters[i]={f:x.value,op:'',v:''}}lvDraw();return}
  else if(a==='sel'){const ls=LS(d.c);x.checked?ls.sel.add(d.id):ls.sel.delete(d.id);render()}
@@ -1003,8 +1011,9 @@ $('#orgsel').onchange=async e=>{const v=e.target.value;if(v==='__new'){e.target.
 $('#ubtn').onclick=e=>{const p=$('#upop');const me=Store.user()||{};p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));p.innerHTML=`<div class="meta"><b>${esc(me.name||'')}</b><br>${esc(me.email||'')}</div><a href="#settings">Setup and team</a><a href="#learn">Learn: guides and glossary</a>${Store.mode==='cloud'?'<button type="button" id="chpwm">Change password</button>':''}<button type="button" id="so">Sign out</button>`;$('#so').onclick=()=>{p.hidden=true;Store.signOut()};const cp=$('#chpwm');if(cp)cp.onclick=()=>{p.hidden=true;changePw()}};
 document.addEventListener('click',e=>{if(!e.target.closest('.umenu'))$('#upop').hidden=true;if(!e.target.closest('.bellw'))$('#bpop').hidden=true});
 const sampleCount=()=>COLS.reduce((a,c)=>a+S.d[c].filter(x=>x.sample).length,0);
-function clearSampleAll(){if(!isAdmin()){flash('Only a System Administrator can clear sample data.');return}const org=(S.orgs.find(o=>o.id===S.org)||{}).name||'this organisation';
- confirmM('Clear sample data for everyone?',`This removes every sample record in <b>${esc(org)}</b> for all users: the made-up companies, people, deals, cases, tasks and sample list views, whoever owns them. Your real records, product lines and settings stay. This can't be undone.`,'Clear for everyone',async()=>{try{const n=await Store.clearSample(S.org);COLS.forEach(c=>{S.d[c]=S.d[c].filter(x=>!x.sample)});render();flash(`Removed ${n} sample record${n===1?'':'s'} for everyone in ${org}.`,1)}catch(err){flash('Could not clear sample data: '+err.message)}})}
+function clearSampleAll(){/* optional arg: user id */if(!isAdmin()){flash('Only a System Administrator can clear sample data.');return}const org=(S.orgs.find(o=>o.id===S.org)||{}).name||'this organisation';
+ const u=arguments[0]||'';const nm_=u?who(u):'';
+ confirmM(u?`Clear ${nm_}'s sample data?`:'Clear sample data for everyone?',u?`This removes the sample records loaded for <b>${esc(nm_)}</b>. Everyone else's records stay. This can't be undone.`:`This removes every sample record in <b>${esc(org)}</b> for all users: the made-up companies, people, deals, cases, tasks and sample list views, whoever owns them. Your real records, product lines and settings stay. This can't be undone.`,u?'Clear':'Clear for everyone',async()=>{try{const n=await Store.clearSample(S.org,u);COLS.forEach(c=>{S.d[c]=S.d[c].filter(x=>!(x.sample&&(!u||x.sampleFor===u)))});render();flash(`Removed ${n} sample record${n===1?'':'s'}${u?' for '+nm_:' for everyone in '+org}.`,1)}catch(err){flash('Could not clear sample data: '+err.message)}})}
 $('#clrS').onclick=e=>{e.preventDefault();clearSampleAll()};
 
 /* ================= prospecting health =================
@@ -1088,6 +1097,7 @@ function reminders(){if(!S.org||!S.me)return [];const P=phv(),out=[],me={mode:'m
   const since=late.length?late.map(o=>dOf(o.closedAt||o.closeDate)).sort()[0]:'';const opened=since?O_.filter(n=>dOf(n.createdAt)>=since).length:0;const needR=repNeed(late.length,me);const unreplaced=opened<needR?late:[];const moreR=Math.max(0,needR-opened);
   if(unreplaced.length)out.push({id:'replace',sig:unreplaced.map(o=>o.id).join(','),u:1,ic:'↻',title:`Open ${moreR} new ${moreR===1?'opportunity':'opportunities'}`,detail:`${unreplaced.slice(0,2).map(o=>o.name).join(', ')}${unreplaced.length>2?'…':''} closed. At your ${winRate(me)}% win rate that needs about ${needR} new ${needR===1?'opportunity':'opportunities'}; ${opened} opened since.`,btn:'Open Hot leads',go:'#sales-lead',view:'hot',law:'Law of Replacement'})}
  const st=phStats(me),sig=phSignals(st,me);
+ {const ns_=sampleCount();if(ns_&&orgLive()&&isAdmin())out.push({id:'sample',sig:to,u:0,ic:'⚠',title:'Clear the sample data',detail:`${ns_} sample records are mixed with ${realCount()} real ${realCount()===1?'one':'ones'}, so reports, targets and pipeline health count both. Clear the sample data now; this reminder returns every day until you do.`,btn:'Review sample data',go:'#settings-sample',law:'Sample data'})}
  if(P.rem_drying&&LINES().length>=2)myLines().forEach(n=>{const lsc=phScope('mine',n),ls=phStats(lsc),lg=phSignals(ls,lsc),lo=phOverall(lg);if(lo==='r'){const bad=lg.filter(x=>x.lvl==='r').map(x=>x.name.toLowerCase());out.push({id:'line_'+n,sig:'w'+wkStart(to),u:2,ic:'▾',title:`${n}: pipeline is drying up`,detail:`Red on ${bad.slice(0,3).join(', ')}. Give ${n} its own prospecting block today.`,btn:'Open '+n,go:'#home',line:n,law:'Product lines'})}});
  if(P.rem_drying&&(st.falling||sig[1].lvl==='r'))out.push({id:'drying',sig:'w'+wkStart(to),u:2,ic:'▾',title:'Your pipeline is drying up',detail:st.falling?'New opportunities have fallen 3 weeks in a row. What you prospect now shows up in about 90 days.':'Deals are closing faster than new ones are being opened.',btn:'Book prospecting blocks',go:'#sales-calendar',law:'30-Day Rule'});
  if(P.rem_coverage&&sig[2].lvl==='r')out.push({id:'coverage',sig:'w'+wkStart(to),u:3,ic:'₦',title:'Pipeline coverage is low',detail:`${ms(st.openAmt)} open against ${ms(st.remaining)} still to win this quarter (under 2×).`,btn:'Open opportunities',go:'#sales-opp',law:'Law of Need'});
@@ -1350,6 +1360,16 @@ function setStages(){const adm=isAdmin(),cfg=S.stDraft||reqCfg(),mode=S.stMode||
  ${OPP_GATES.map(g=>blk(g,'Moving to '+g,g==='Closed Lost'?'Only these, whatever stage it was lost at.':g==='Closed Won'?'Checked when the deal is marked won.':'Checked before the deal can enter this stage.',cfg.opp[g]||[])).join('')}
  ${adm?`<div class="fbar"><button type="button" class="btn" data-a="streset">Use recommended</button><button type="button" class="btn p" data-a="stsave">Save</button></div>`:'<p class="meta">Only a System Administrator can change stage requirements.</p>'}</div>`}
 function stRead(){const cfg={lead:{min:+(($('#st_min')||{}).value||0),items:[]},opp:{}};document.querySelectorAll('.stblk').forEach(b=>{const items=[...b.querySelectorAll('.strow')].map(r=>({id:r.dataset.id,label:r.querySelector('.st_l').value.trim(),rule:r.querySelector('.st_r').value})).filter(x=>x.label);if(b.dataset.s==='__lead')cfg.lead.items=items;else cfg.opp[b.dataset.s]=items});const m=document.querySelector('input[name=stmode]:checked');return {cfg,mode:m?m.value:'free'}}
+
+function sampleCard(){if(!isAdmin())return '<p class="meta">Only a System Administrator can load or clear sample data.</p>';const live=orgLive(),n=sampleCount(),real=realCount();const act=S.members.filter(m=>m.active!==false);
+ const per=u=>COLS.reduce((a,c)=>a+S.d[c].filter(x=>x.sample&&x.sampleFor===u).length,0);const sel=S.smpFor||'';
+ const opts=`<option value="">Everyone (shared sample data)</option>${act.map(m=>`<option value="${esc(m.user_id)}"${sel===m.user_id?' selected':''}>${esc(m.display_name||m.email||'Member')}${per(m.user_id)?` · ${per(m.user_id)} loaded`:''}</option>`).join('')}`;
+ const cnt=sel?per(sel):n;
+ return `<p class="meta">Made-up companies, people and deals, marked so they can be removed in one go. Load them for everyone, or for one person to practise with.</p>
+ ${live?`<div class="smpnote${n?' bad':''}"><b>${n?'Sample data is mixed with your real records':'Loading sample data is off'}</b><span>${n?`${n} sample and ${real} real record${real===1?'':'s'}. Reports, targets and pipeline health include both until the sample data is cleared.`:`Your organisation already has ${real} real record${real===1?'':'s'}. Sample data can only be loaded into a new organisation, so it never mixes with real work.`}</span></div>`:`<div class="smpnote ok"><b>New organisation</b><span>No real records yet, so sample data can be loaded and cleared freely.</span></div>`}
+ <div class="smprow"><label class="fld" for="smp_for"><span>For</span><select id="smp_for" data-a="smpfor">${opts}</select></label>
+ ${live?'':`<button type="button" class="btn p" data-a="loadsample">Load sample data${sel?' for '+esc(who(sel)):''}</button>`}
+ ${cnt?`<button type="button" class="btn${live?' p':''}" data-a="clrall" data-u="${esc(sel)}">Clear ${sel?esc(who(sel))+"'s":'all'} sample data (${cnt})</button>`:`<span class="meta">${sel?'No sample data loaded for this person.':'No sample records in this organisation.'}</span>`}</div>`}
 
 boot();
 }

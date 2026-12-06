@@ -529,3 +529,10 @@ ul.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.plan li{displ
 .stmin{max-width:260px;margin:4px 0 8px}
 @media (max-width:760px){.modes{grid-template-columns:1fr}.strow{grid-template-columns:1fr}.gl{grid-template-columns:1fr}}
 .mode{min-width:0}.mode div{min-width:0}.mode b,.mode small{white-space:normal;display:block}.stmin input{max-width:120px}.stmin{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.stmin span,.stmin small{margin:0}
+/* ---------- sample data controls ---------- */
+.samp.warn{background:#fff4e5;border-bottom:1px solid #f5c27a;color:#7a4b00}.samp.warn .dot{background:#e5484d}.samp.warn b{color:#7a2e00}
+.smpnote{display:flex;flex-direction:column;gap:2px;margin:12px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 60%,var(--panel));font-size:13px}
+.smpnote b{color:var(--head)}.smpnote span{color:var(--mut)}
+.smpnote.ok{border-color:color-mix(in srgb,#12b76a 35%,var(--line));background:color-mix(in srgb,#12b76a 6%,var(--panel))}
+.smpnote.bad{border-color:#f5b4b4;background:#fdecec}.smpnote.bad b{color:#b42318}
+.smprow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.smprow .fld{margin:0;min-width:260px}

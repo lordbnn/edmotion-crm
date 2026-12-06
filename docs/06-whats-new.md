@@ -1,5 +1,11 @@
 # What's new
 
+## December 2026: safer sample data
+
+- Administrators can load or clear sample data for everyone or for one person.
+- Loading is only possible in a new organisation with no real records; after that only Clear is offered.
+- If sample data is still there once real work starts, the banner turns amber and administrators get a daily reminder until it's cleared.
+
 ## December 2026: stage requirements and a truer replacement rule
 
 - **Stage requirements:** a short checklist under the path on every lead and opportunity, so stages mean the same thing for everyone. Leads show *Ready to convert?* (need, decision-maker, budget, timeline). In **Guided** mode, stages can't move forward until the checklist is met; in **Free** mode it's a suggestion. Set up in Setup → Stage Requirements.
