@@ -430,8 +430,8 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 **Meaning:** what must be true before a lead converts or a deal moves to the next stage, for example "Decision maker added as a contact role" before Propose. Some items tick themselves from the record; others you tick by hand.
 **Where:** Setup → Stage Requirements; the checklist under the path on leads and opportunities.
 
-### Free and Guided stages
-**Meaning:** two ways stages can move. *Free*: people move stages by hand and the checklist is a suggestion. *Guided*: a deal can't move forward, and a lead can't convert, until its checklist is met. Moving back is always allowed.
+### Stage requirements
+**Meaning:** the checklist under the path. A deal can't move forward, and a lead can't convert, until its checklist is met. Moving back is always allowed.
 **Where:** Setup → Stage Requirements.
 
 ### Qualified (ready to convert)

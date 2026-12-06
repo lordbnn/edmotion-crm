@@ -213,6 +213,6 @@ Clearing uses the `clear_sample` database function in `supabase/schema.sql`; re-
 
 ## Stage requirements
 
-**Setup → Stage Requirements** sets what must be true before a lead converts or a deal moves stage (How to, section 23). Choose **Free** (checklist is a suggestion) or **Guided** (stages can't move forward until the checklist is met). New organisations start in Free; edMotion Technologies uses Guided. Requirements are stored with the organisation's settings; no database change is needed.
+**Setup → Stage Requirements** sets what must be true before a lead converts or a deal moves stage (How to, section 23). Stages can't move forward, and leads can't convert, until the checklist is met; this applies to every organisation. Requirements are stored with the organisation's settings; no database change is needed.
 
 **Replacement win rate:** in **Setup → Company Information → Prospecting targets and health**, *Win rate for replacement (%)* is blank by default, so the CRM uses your real win rate from the last 6 months. Type a figure to fix it.

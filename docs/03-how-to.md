@@ -452,9 +452,7 @@ Stage requirements make every stage mean the same thing for everyone, so a deal 
 
 **On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. By default every check comes from something recorded: a contact role and a logged meeting (Meet & Present); a Decision Maker, Need and Budget (Propose); a proposal email sent from the record, products added and a future close date (Negotiate); a PO / Agreement Reference (Closed Won); a loss reason (Closed Lost). Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, products added, a future close date, a loss reason). When one is still open, its blue link (for example "Fill in Budget Owner →" or "Add a Decision Maker in Contact Roles →") takes you straight to the right field or window. Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
 
-**Two modes (Setup → Stage Requirements, System Administrator):**
-- **Free:** move stages by hand. The checklist shows as a suggestion.
-- **Guided:** **Mark Stage as Complete** and **Convert** stay greyed out until the checklist is met, and editing the stage directly or dragging on the board is blocked with a message saying what's missing. Moving a deal back is always allowed. **Closed Lost** only needs a loss reason, whatever stage it was lost at; **Closed Won** shows its own checklist in the close window.
+**How stages move:** **Mark Stage as Complete** and **Convert** stay greyed out until the checklist is met, and editing the stage directly or dragging on the board is blocked with a message saying what's missing. Moving a deal back is always allowed. **Closed Lost** only needs a loss reason, whatever stage it was lost at; **Closed Won** shows its own checklist in the close window.
 
 An administrator can change any requirement's wording, choose whether it is ticked by hand or checked automatically, add or remove requirements per stage, change how many qualification checks a lead needs, or click **Use recommended** to restore the defaults.
 
@@ -471,7 +469,7 @@ An administrator can change any requirement's wording, choose whether it is tick
 4. Words in double curly brackets are **merge fields** and are replaced with the record's details: `{{Recipient.FirstName}}`, `{{Company}}`, `{{Opportunity.Amount}}`, `{{Need}}`, `{{Budget}}`, `{{Sender.Name}}` and others. If a detail isn't recorded, you get a gap in square brackets, like **[first name]**, and a message lists every gap to fill before you click **Send**.
 5. If a message is already typed, the CRM asks before replacing it.
 
-**Tip:** in Guided mode, the stage check *Proposal sent by email* opens the Email tab with the **Proposal** template already filled in.
+**Tip:** the stage check *Proposal sent by email* opens the Email tab with the **Proposal** template already filled in.
 
 **Call scripts and message snippets** (in Quick Text)
 1. Go to **Sales → Quick Text** (also under Service). An administrator clicks **Add starter scripts** (Quick Text is read-only for Standard Users). You get 10: a 5-step phone opener, a voicemail, replies to three common objections ("not interested", "send me information", "we train in-house"), WhatsApp messages after a call or an event, a LinkedIn connection note, a warm "do you know anyone?" message and a reply framework.
