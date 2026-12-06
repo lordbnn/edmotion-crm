@@ -439,7 +439,7 @@ Stage requirements make every stage mean the same thing for everyone, so a deal 
 
 **On a lead:** under the path, **Ready to convert?** lists four checks: Need, Decision-maker, Budget and Timeline. Decision-maker ticks itself when Budget Owner is filled in, and Timeline when the Buying Window is within 6 months. Tick Need and Budget yourself when you know them. By default 3 of the 4 are needed.
 
-**On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, courses added as products, a future close date, a loss reason). Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
+**On an opportunity:** under the path, **To move to (next stage)** lists that stage's checks, with a progress bar. Items marked *From the record* tick themselves (a contact role added, a Decision Maker added, courses added as products, a future close date, a loss reason). When one is still open, its blue link (for example "Fill in Budget Owner →" or "Add a Decision Maker in Contact Roles →") takes you straight to the right field or window. Tick the others yourself when they're true. If you select a later stage on the path, the list shows every check up to that stage.
 
 **Two modes (Setup → Stage Requirements, System Administrator):**
 - **Free:** move stages by hand, as in Salesforce. The checklist shows as a suggestion.

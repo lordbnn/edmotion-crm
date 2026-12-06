@@ -536,3 +536,6 @@ ul.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.plan li{displ
 .smpnote.ok{border-color:color-mix(in srgb,#12b76a 35%,var(--line));background:color-mix(in srgb,#12b76a 6%,var(--panel))}
 .smpnote.bad{border-color:#f5b4b4;background:#fdecec}.smpnote.bad b{color:#b42318}
 .smprow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.smprow .fld{margin:0;min-width:260px}
+.glink{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-color:color-mix(in srgb,var(--brand) 35%,transparent)}
+.glink:hover{text-decoration-color:var(--brand)}
+.fld.pulse{animation:fpulse 1.6s ease-out}@keyframes fpulse{0%,40%{box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent);border-radius:10px}100%{box-shadow:0 0 0 0 transparent}}
