@@ -70,15 +70,18 @@ Deno.serve(async (req) => {
 
     const senderName = (m.display_name || caller.user_metadata?.name || caller.email || "edMotion").replace(/["<>]/g, "").trim();
     const replyTo = caller.email || m.email || undefined;
-    const html = `<div style="font-family:Montserrat,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">${esc(text).replace(/\r?\n/g, "<br>")}</div>`;
+    const sg = body.sig && typeof body.sig === "object" ? sigClean(body.sig, senderName, replyTo || "") : null;
+    const html = `<div style="font-family:Montserrat,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">${esc(text).replace(/\r?\n/g, "<br>")}</div>` +
+      (sg ? `<div style="margin-top:20px">${sigHtml(sg)}</div>` : "");
+    const textOut = sg ? `${text}\n\n--\n${sigTextOf(sg)}` : text;
 
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: `${senderName} (edMotion) <${fromAddr}>`,
+        from: `${senderName} (${String(g.name || "CRM").replace(/["<>()]/g, "").trim()}) <${fromAddr}>`,
         to, cc: cc.length ? cc : undefined, bcc: bcc.length ? bcc : undefined,
-        reply_to: replyTo, subject, text, html,
+        reply_to: replyTo, subject, text: textOut, html,
         tags: [{ name: "source", value: "crm_record" }],
       }),
     });
@@ -97,3 +100,33 @@ Deno.serve(async (req) => {
     return json({ error: (e as Error).message || String(e) }, 500);
   }
 });
+
+// ---------- email signature (same layout as the CRM preview) ----------
+type Sig = { logo: string; company: string; website: string; phone: string; address: string; color: string; note: string; name: string; email: string; title: string; uphone: string; linkedin: string };
+function sigClean(raw: Record<string, unknown>, name: string, email: string): Sig {
+  const t = (k: string, n = 200) => String(raw[k] ?? "").trim().slice(0, n);
+  const logo = t("logo", 1000);
+  const color = t("color", 7);
+  return {
+    logo: /^https:\/\//i.test(logo) ? logo : "", company: t("company"), website: t("website"), phone: t("phone", 60),
+    address: t("address", 300), color: /^#[0-9a-f]{6}$/i.test(color) ? color : "#2563eb", note: t("note", 600),
+    name, email, title: t("title", 120), uphone: t("uphone", 60), linkedin: t("linkedin", 300),
+  };
+}
+const webUrl = (w: string) => !w ? "" : /^https?:\/\//i.test(w) ? w : "https://" + w;
+function sigHtml(d: Sig): string {
+  const c = d.color; const ph = d.uphone || d.phone;
+  const line = [ph && esc(ph), d.email && `<a href="mailto:${esc(d.email)}" style="color:#374151;text-decoration:none">${esc(d.email)}</a>`].filter(Boolean).join(" &middot; ");
+  const links = [d.website && `<a href="${esc(webUrl(d.website))}" style="color:${c};text-decoration:none">${esc(d.website.replace(/^https?:\/\//i, ""))}</a>`,
+    d.linkedin && `<a href="${esc(webUrl(d.linkedin))}" style="color:${c};text-decoration:none">LinkedIn</a>`].filter(Boolean).join(" &middot; ");
+  return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#374151"><tr>` +
+    (d.logo ? `<td style="vertical-align:middle;padding-right:14px;border-right:2px solid ${c}"><img src="${esc(d.logo)}" alt="${esc(d.company)}" style="display:block;max-width:130px;max-height:60px;height:auto;width:auto;border:0"></td>` : "") +
+    `<td style="vertical-align:middle;${d.logo ? "padding-left:14px" : ""}"><div style="font-size:14px;font-weight:bold;color:#111827">${esc(d.name)}</div>` +
+    (d.title ? `<div>${esc(d.title)}</div>` : "") + (d.company ? `<div style="color:${c};font-weight:bold">${esc(d.company)}</div>` : "") +
+    (line ? `<div>${line}</div>` : "") + (links ? `<div>${links}</div>` : "") + (d.address ? `<div style="color:#6b7280">${esc(d.address)}</div>` : "") +
+    `</td></tr></table>` + (d.note ? `<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.4;color:#9ca3af;margin-top:10px;max-width:520px">${esc(d.note)}</div>` : "");
+}
+function sigTextOf(d: Sig): string {
+  const ph = d.uphone || d.phone;
+  return [d.name, d.title, d.company, [ph, d.email].filter(Boolean).join(" · "), [d.website, d.linkedin].filter(Boolean).join(" · "), d.address, d.note ? "\n" + d.note : ""].filter(Boolean).join("\n");
+}

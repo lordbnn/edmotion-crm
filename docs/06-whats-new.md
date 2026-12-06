@@ -1,5 +1,12 @@
 # What's new
 
+## December 2026: email signatures
+
+- **Setup → Email Signature**: upload the company logo and set the website, phone, address and brand colour. Each person adds their job title and phone.
+- Emails sent from a record end with the signature (untick **Add my signature** to leave it off).
+- Emails now show the sender as *Your name (your organisation's name)*.
+- The Home headline now says whose target it is, for example "edMotion is ₦31.9M from the company target" or "Byron, you're ₦2M from your target".
+
 ## December 2026: stage checklists always apply
 
 - The Free option is gone. In every organisation, a deal can't move forward and a lead can't convert until its checklist is met. Moving back is always allowed, and administrators can still change the requirements in Setup → Stage Requirements.

@@ -175,7 +175,7 @@ create or replace function public.obj_perms(prof text, mkt boolean, c text) retu
     else coalesce((select p from (values
       ('lead','CRED'),('account','CRED'),('contact','CRED'),('opp','CRED'),('case','CRE'),
       ('campaign','R'),('segment','R'),('product','R'),('pricebook','R'),('article','CRED'),
-      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R'),('listview','CRED'),('emailtpl','CRED')
+      ('quicktext','R'),('invoice','CRED'),('task','CRED'),('event','CRED'),('settings','R'),('member','R'),('listview','CRED'),('emailtpl','CRED'),('mysig','CRED')
     ) as t(k, p) where k = c), 'R') end $$;
 
 -- Is the record owner in a role below mine?
@@ -501,3 +501,17 @@ begin
     execute format('revoke execute on function %s from public, anon, authenticated', f);
   end loop;
 end $$;
+
+-- Company logos for email signatures: a public bucket; only an org's System Administrators can upload to its folder.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('brand', 'brand', true, 524288, array['image/png','image/jpeg','image/gif'])
+  on conflict (id) do update set public = true, file_size_limit = 524288, allowed_mime_types = array['image/png','image/jpeg','image/gif'];
+drop policy if exists brand_admin_insert on storage.objects;
+create policy brand_admin_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));
+drop policy if exists brand_admin_update on storage.objects;
+create policy brand_admin_update on storage.objects for update to authenticated
+  using (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));
+drop policy if exists brand_admin_delete on storage.objects;
+create policy brand_admin_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));

@@ -168,7 +168,8 @@ The **Email** tab on a lead, contact, account, opportunity or case sends real em
 - If sending fails, the email is not logged and the error is shown.
 
 **One-time setup (Supabase → Edge Functions):**
-1. Deploy the `send-email` function from `supabase/functions/send-email/index.ts` and turn **off** *Verify JWT with legacy secret*.
+1. Deploy the `send-email` function from `supabase/functions/send-email/index.ts` and turn **off** *Verify JWT with legacy secret*. Redeploy it whenever that file changes (for example, email signatures need the December 2026 version).
+   Company logos are stored in a public storage bucket called `brand`, created by `schema.sql`.
 2. **Secrets → Add new secret:** name `RESEND_API_KEY`, value: a Resend API key with sending access for your domain.
 3. Optional secrets: `RESEND_FROM` (another verified sender address, e.g. `crm@edmotion.co` once that domain is verified) and `EMAIL_DAILY_CAP`.
 

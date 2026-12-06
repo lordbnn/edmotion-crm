@@ -27,6 +27,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 22. Engaged leads and referrals
 23. Move stages with stage requirements
 24. Email templates and call scripts
+25. Email signature
 
 ---
 
@@ -475,4 +476,22 @@ An administrator can change any requirement's wording, choose whether it is tick
 1. Go to **Sales → Quick Text** (also under Service). An administrator clicks **Add starter scripts** (Quick Text is read-only for Standard Users). You get 10: a 5-step phone opener, a voicemail, replies to three common objections ("not interested", "send me information", "we train in-house"), WhatsApp messages after a call or an event, a LinkedIn connection note, a warm "do you know anyone?" message and a reply framework.
 2. Keep a script open on screen during your phone block. Snippets can also be dropped into an email with **Insert Quick Text**.
 3. Edit them freely. Clicking **Add starter scripts** again only adds ones you've deleted; it never overwrites your edits.
+
+---
+
+## 25. Email signature
+
+**When:** you want every email from the CRM to end with your name, job title, phone and the company logo.
+
+**Company part (System Administrator, once):**
+1. Go to **Setup → Email Signature**.
+2. Click **Upload logo** and choose a PNG or JPG under 500 KB. A wide logo about 300 × 100 pixels looks best.
+3. Fill in the website, main phone, address and brand colour. Add an optional line under the signature, such as a tagline.
+4. Click **Save company signature**. Untick *Add a signature to emails* to switch signatures off for everyone.
+
+**Your part (everyone):**
+1. On the same page, under **Your details**, add your job title, phone and (optional) LinkedIn.
+2. Click **Save my details**. Your name and email come from your user details. The **Preview** shows exactly what people will see.
+
+**When sending:** the **Email** tab on a record shows your signature under the message with **Add my signature** ticked. Untick it for a quick reply without one. Click **Edit signature** to change it.
 

@@ -553,3 +553,9 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .sgate.cswon{display:block;width:100%;box-sizing:border-box}.cswon .gl{grid-template-columns:1fr}.gcl input{width:18px;height:18px;accent-color:var(--brand);flex:none}.gcl{cursor:pointer;min-height:36px}
 .tplsug{margin-left:6px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--brand) 10%,var(--panel));color:var(--brand);font-size:11px;font-weight:600;white-space:nowrap}.tpl0{display:inline-block;margin-top:8px;font-size:13px;font-weight:600}
 @supports (grid-template-columns:subgrid){.lnrows{display:grid;row-gap:6px;column-gap:0;grid-template-columns:minmax(0,max-content) minmax(36px,1fr) auto minmax(30px,auto)}.lnrows .lnr{grid-column:1/-1;grid-template-columns:subgrid}}
+.sigbox{padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:#fff;overflow:auto}
+.sigbox.sm{padding:10px 12px;margin-top:6px;transform-origin:left top}
+.sigrow .chk{display:inline-flex;gap:6px;align-items:center;font-weight:600;color:var(--head)}
+.sglogo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sglogo img{max-height:48px;max-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}.sglogo i{color:var(--mut);font-size:13px}
+.fld.sigrow{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px}.fld.sigrow .sigbox{flex-basis:100%}
+#sg_col{max-width:120px;height:40px;padding:4px}

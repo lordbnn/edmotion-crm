@@ -27,7 +27,7 @@ const OWD_LABEL={lead:'Lead',account:'Account and Order',contact:'Contact',opp:'
 // Defaults as configured for the edMotion org
 const OWD_DEFAULT={lead:'Public Read/Write/Transfer',account:'Public Read/Write',contact:'Controlled by Parent',opp:'Public Read/Write',case:'Public Read/Write/Transfer',campaign:'Public Full Access',activity:'Private',calendar:'Hide Details and Add Events',pricebook:'Use',product:'Public Read/Write',invoice:'Public Read/Write',quicktext:'Private',article:'Public Read/Write',articleHierarchy:true};
 // Standard User profile object permissions (Read, Create, Edit, Delete)
-const STD_PERMS={lead:'CRED',account:'CRED',contact:'CRED',opp:'CRED',case:'CRE',campaign:'R',segment:'R',product:'R',pricebook:'R',article:'CRED',quicktext:'R',invoice:'CRED',task:'CRED',event:'CRED',settings:'R',member:'R',listview:'CRED',emailtpl:'CRED'};
+const STD_PERMS={lead:'CRED',account:'CRED',contact:'CRED',opp:'CRED',case:'CRE',campaign:'R',segment:'R',product:'R',pricebook:'R',article:'CRED',quicktext:'R',invoice:'CRED',task:'CRED',event:'CRED',settings:'R',member:'R',listview:'CRED',emailtpl:'CRED',mysig:'CRED'};
 const SYSADMIN='System Administrator',STANDARD='Standard User';
 const LEVEL={'Private':0,'Public Read Only':1,'Public Read/Write':2,'Public Read/Write/Transfer':3,'Public Full Access':4,'No Access':0,'View Only':1,'Use':1};
 
