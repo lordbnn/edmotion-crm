@@ -515,3 +515,151 @@ create policy brand_admin_update on storage.objects for update to authenticated
 drop policy if exists brand_admin_delete on storage.objects;
 create policy brand_admin_delete on storage.objects for delete to authenticated
   using (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));
+
+-- ---------- Record history, reset and revert (Super Admin → Data Recovery) ----------
+-- Every saved version of every record is kept in record_history, so an organisation can be put back
+-- to how it was at any moment since its history began. Reverts and resets are themselves saved as new
+-- versions, so they can be undone too. Only platform administrators can use these, and only with the
+-- details of a written request from one of the organisation's System Administrators.
+create table if not exists public.record_history (
+  hid bigserial primary key,
+  org_id uuid not null references public.orgs(id) on delete cascade,
+  coll text not null,
+  id text not null,
+  data jsonb not null,
+  deleted boolean not null default false,
+  changed_at timestamptz not null default now(),
+  changed_by uuid
+);
+create index if not exists record_history_lookup on public.record_history(org_id, coll, id, changed_at desc);
+alter table public.record_history enable row level security;
+
+create table if not exists public.history_start (
+  org_id uuid primary key references public.orgs(id) on delete cascade,
+  started_at timestamptz not null default now()
+);
+alter table public.history_start enable row level security;
+
+create table if not exists public.platform_actions (
+  id bigserial primary key,
+  org_id uuid references public.orgs(id) on delete set null,
+  org_name text,
+  action text not null,
+  detail jsonb not null default '{}'::jsonb,
+  request jsonb not null default '{}'::jsonb,
+  done_by uuid default auth.uid(),
+  done_by_email text,
+  done_at timestamptz not null default now()
+);
+alter table public.platform_actions enable row level security;
+
+create or replace function public.log_record_version() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and new.data is not distinct from old.data and new.deleted = old.deleted then return new; end if;
+  insert into record_history(org_id, coll, id, data, deleted, changed_at, changed_by)
+    values (new.org_id, new.coll, new.id, new.data, new.deleted, new.updated_at, new.updated_by);
+  return new;
+end $$;
+drop trigger if exists records_history on public.records;
+create trigger records_history after insert or update on public.records for each row execute function public.log_record_version();
+
+-- First run: record the current state of every organisation as its starting point.
+do $$
+begin
+  insert into history_start(org_id, started_at) select id, now() from orgs on conflict do nothing;
+  insert into record_history(org_id, coll, id, data, deleted, changed_at, changed_by)
+    select r.org_id, r.coll, r.id, r.data, r.deleted, least(r.updated_at, now()), r.updated_by from records r
+    where not exists (select 1 from record_history h where h.org_id = r.org_id and h.coll = r.coll and h.id = r.id);
+end $$;
+create or replace function public.org_history_start() returns trigger language plpgsql security definer set search_path = public as $$
+begin insert into history_start(org_id, started_at) values (new.id, now()) on conflict do nothing; return new; end $$;
+drop trigger if exists orgs_history_start on public.orgs;
+create trigger orgs_history_start after insert on public.orgs for each row execute function public.org_history_start();
+
+-- The written request: who asked (must be one of the org's active System Administrators), when, and what it says.
+create or replace function public.check_written_request(o uuid, req jsonb) returns void language plpgsql stable security definer set search_path = public as $$
+begin
+  if coalesce(trim(req->>'name'), '') = '' or coalesce(trim(req->>'email'), '') = '' or coalesce(trim(req->>'date'), '') = ''
+     or length(coalesce(trim(req->>'text'), '')) < 20 then
+    raise exception 'Fill in the written request: who sent it, their email, the date, and the request itself (at least 20 characters).';
+  end if;
+  if not exists (select 1 from org_members m where m.org_id = o and m.active and m.profile = 'System Administrator'
+                 and lower(m.email) = lower(trim(req->>'email'))) then
+    raise exception 'The request must come from one of this organisation''s active System Administrators. % is not one.', req->>'email';
+  end if;
+end $$;
+
+create or replace function public.platform_history_info(o uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can see this.'; end if;
+  return jsonb_build_object(
+    'started', (select coalesce(s.started_at, g.created_at) from orgs g left join history_start s on s.org_id = g.id where g.id = o),
+    'records', (select count(*) from records where org_id = o and not deleted),
+    'versions', (select count(*) from record_history where org_id = o),
+    'admins', (select coalesce(jsonb_agg(m.email order by m.email), '[]'::jsonb) from org_members m where m.org_id = o and m.active and m.profile = 'System Administrator'),
+    'actions', (select coalesce(jsonb_agg(jsonb_build_object('action', a.action, 'detail', a.detail, 'request', a.request, 'by', a.done_by_email, 'at', a.done_at) order by a.done_at desc), '[]'::jsonb)
+                from (select * from platform_actions where org_id = o order by done_at desc limit 20) a));
+end $$;
+
+-- What a revert to "at" would change, without changing anything.
+create or replace function public.platform_restore_preview(o uuid, at timestamptz) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare st timestamptz; n_change integer; n_remove integer; n_back integer;
+begin
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can do this.'; end if;
+  select coalesce(s.started_at, g.created_at) into st from orgs g left join history_start s on s.org_id = g.id where g.id = o;
+  if at < st then raise exception 'History for this organisation starts on %. Choose a later date.', to_char(st, 'DD Mon YYYY HH24:MI'); end if;
+  if at > now() then raise exception 'Choose a date in the past.'; end if;
+  with t as (select distinct on (coll, id) coll, id, data, deleted from record_history where org_id = o and changed_at <= at order by coll, id, changed_at desc, hid desc)
+  select count(*) filter (where not r.deleted and not t.deleted and r.data is distinct from t.data),
+         count(*) filter (where t.deleted and not r.deleted),
+         count(*) filter (where r.deleted and not t.deleted)
+    into n_change, n_remove, n_back from records r join t on t.coll = r.coll and t.id = r.id where r.org_id = o;
+  n_remove := n_remove + (select count(*) from records r where r.org_id = o and not r.deleted
+    and not exists (select 1 from record_history h where h.org_id = o and h.coll = r.coll and h.id = r.id and h.changed_at <= at));
+  return jsonb_build_object('changed', n_change, 'removed', n_remove, 'brought_back', n_back);
+end $$;
+
+create or replace function public.platform_restore_org(o uuid, at timestamptz, req jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare pv jsonb;
+begin
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can do this.'; end if;
+  perform check_written_request(o, req);
+  pv := platform_restore_preview(o, at);
+  create temp table if not exists _restore_target (coll text, id text, data jsonb, deleted boolean) on commit drop;
+  delete from _restore_target;
+  insert into _restore_target select distinct on (coll, id) coll, id, data, deleted from record_history
+    where org_id = o and changed_at <= at order by coll, id, changed_at desc, hid desc;
+  update records r set data = t.data, deleted = t.deleted from _restore_target t
+    where r.org_id = o and r.coll = t.coll and r.id = t.id and (r.data is distinct from t.data or r.deleted <> t.deleted);
+  update records r set data = '{}'::jsonb, deleted = true where r.org_id = o and not r.deleted
+    and not exists (select 1 from _restore_target t where t.coll = r.coll and t.id = r.id);
+  insert into platform_actions(org_id, org_name, action, detail, request, done_by_email)
+    values (o, (select name from orgs where id = o), 'revert', pv || jsonb_build_object('to', at), req, (select email from auth.users where id = auth.uid()));
+  return pv;
+end $$;
+
+create or replace function public.platform_reset_org(o uuid, keep_settings boolean, req jsonb) returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if not is_platform_admin() then raise exception 'Only edMotion platform administrators can do this.'; end if;
+  perform check_written_request(o, req);
+  update records set data = '{}'::jsonb, deleted = true
+    where org_id = o and not deleted and (not keep_settings or coll not in ('settings', 'emailtpl', 'quicktext', 'mysig'));
+  get diagnostics n = row_count;
+  insert into platform_actions(org_id, org_name, action, detail, request, done_by_email)
+    values (o, (select name from orgs where id = o), 'reset', jsonb_build_object('removed', n, 'kept_settings', keep_settings), req, (select email from auth.users where id = auth.uid()));
+  return n;
+end $$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['public.platform_history_info(uuid)','public.platform_restore_preview(uuid,timestamptz)',
+    'public.platform_restore_org(uuid,timestamptz,jsonb)','public.platform_reset_org(uuid,boolean,jsonb)'] loop
+    execute format('revoke execute on function %s from public, anon', f);
+    execute format('grant execute on function %s to authenticated', f);
+  end loop;
+  foreach f in array array['public.log_record_version()','public.org_history_start()','public.check_written_request(uuid,jsonb)'] loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;

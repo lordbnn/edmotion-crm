@@ -23,12 +23,22 @@ function LocalStore(){
  const getter=org=>(c,id)=>{const d=((db.records[org]||{})[c]||{})[id];return d?{id,...d}:null};
  const canSee=(org,c,d)=>A.level(ctxFor(org),c,d,getter(org))>=1;
  const guard=(org,c,id,data)=>{const old=((db.records[org]||{})[c]||{})[id]||null;const err=A.check(ctxFor(org),c,old,data,getter(org));if(err)throw new Error(err)};
+ const hist=(org,coll,id,data)=>{db.hist=db.hist||{};(db.hist[org]=db.hist[org]||[]).push({c:coll,id,d:data?JSON.parse(JSON.stringify(data)):null,at:now()});if(db.hist[org].length>5000)db.hist[org]=db.hist[org].slice(-5000)};
+ const histStart=org=>{db.histStart=db.histStart||{};db.hist=db.hist||{};if(!db.histStart[org]){const t=now();db.histStart[org]=t;const r=db.records[org]||{};db.hist[org]=[];for(const c in r)for(const id in r[c])db.hist[org].push({c,id,d:JSON.parse(JSON.stringify(r[c][id])),at:t})}return db.histStart[org]};
+ const reqOk=(org,req)=>{if(!req||!req.name||!req.email||!req.date||String(req.text||'').trim().length<20)throw new Error('Fill in the written request: who sent it, their email, the date, and the request itself (at least 20 characters).');if(!db.members.some(m=>m.org_id===org&&m.active!==false&&m.profile===A.SYSADMIN&&String(m.email||'').toLowerCase()===String(req.email).trim().toLowerCase()))throw new Error(`The request must come from one of this organisation's active System Administrators. ${req.email} is not one.`)};
+ const target=(org,at)=>{const t={};for(const h of (db.hist[org]||[]))if(h.at<=at)t[h.c+'\u0001'+h.id]=h;return t};
+ const preview=(org,at)=>{const st=histStart(org);if(at<st)throw new Error('History for this organisation starts on '+st.slice(0,16).replace('T',' ')+'. Choose a later date.');if(at>now())throw new Error('Choose a date in the past.');const t=target(org,at),r=db.records[org]||{};let changed=0,removed=0,back=0;const seen=new Set();for(const c in r)for(const id in r[c]){const k=c+'\u0001'+id;seen.add(k);const h=t[k];if(!h||!h.d)removed++;else if(JSON.stringify(h.d)!==JSON.stringify(r[c][id]))changed++}for(const k in t)if(!seen.has(k)&&t[k].d)back++;return {changed,removed,brought_back:back}};
+ const act=(org,action,detail,req)=>{db.pact=db.pact||[];db.pact.unshift({org,action,detail,request:req,by:(db.users[db.session]||{}).email||'',at:now()})};
  const api={
   mode:'local',allowSignUp:true,needsPassword:false,
   async init(){},
   async setPassword(){},
   async isPlatformAdmin(){return true},
   async platformOrgs(){return Object.entries(db.orgs).map(([id,o])=>({id,name:o.name,status:o.status||'active',created_at:o.created_at,users:db.members.filter(m=>m.org_id===id&&m.active!==false).length,admins:db.members.filter(m=>m.org_id===id&&m.profile===A.SYSADMIN).map(m=>m.email).join(', '),pending_invites:db.invites.filter(i=>i.org_id===id).length}))},
+  async historyInfo(org){const st=histStart(org);save();const r=db.records[org]||{};let n=0;for(const c in r)n+=Object.keys(r[c]).length;return {started:st,records:n,versions:(db.hist[org]||[]).length,admins:db.members.filter(m=>m.org_id===org&&m.active!==false&&m.profile===A.SYSADMIN).map(m=>m.email),actions:(db.pact||[]).filter(a=>a.org===org).slice(0,20)}},
+  async restorePreview(org,at){return preview(org,at)},
+  async restoreOrg(org,at,req){reqOk(org,req);const pv=preview(org,at);const t=target(org,at);const r=db.records[org]=db.records[org]||{};for(const c in r)for(const id in r[c]){const h=t[c+'\u0001'+id];if(!h||!h.d){delete r[c][id];hist(org,c,id,null)}else if(JSON.stringify(h.d)!==JSON.stringify(r[c][id])){r[c][id]=JSON.parse(JSON.stringify(h.d));hist(org,c,id,h.d)}}for(const k in t){const h=t[k];if(h.d&&!((r[h.c]||{})[h.id])){(r[h.c]=r[h.c]||{})[h.id]=JSON.parse(JSON.stringify(h.d));hist(org,h.c,h.id,h.d)}}act(org,'revert',{...pv,to:at},req);save();subs.forEach(x=>x.push());return pv},
+  async resetOrg(org,keep,req){reqOk(org,req);histStart(org);const r=db.records[org]||{};let n=0;const KEEP=['settings','emailtpl','quicktext','mysig'];for(const c in r){if(keep&&KEEP.includes(c))continue;for(const id in r[c]){delete r[c][id];hist(org,c,id,null);n++}}act(org,'reset',{removed:n,kept_settings:!!keep},req);save();subs.forEach(x=>x.push());return n},
   async setOrgStatus(org,st){if(db.orgs[org]){db.orgs[org].status=st;save();subs.forEach(x=>x.push())}},
   async publicSetting(key){return ((db.settings||{})[key]||{}).value||''},
   async platformSettings(){return Object.entries(db.settings||{}).map(([key,v])=>({key,...v}))},
@@ -72,10 +82,10 @@ function LocalStore(){
   async removeMember(org,user){if(user!==db.session)must(org,1);const m=db.members.find(m=>m.org_id===org&&m.user_id===user);if(m&&m.profile===A.SYSADMIN&&!db.members.some(x=>x.org_id===org&&x.user_id!==user&&x.profile===A.SYSADMIN&&x.active!==false))throw new Error('Keep at least one active System Administrator');db.members=db.members.filter(m=>!(m.org_id===org&&m.user_id===user));save();subs.forEach(s=>s.push())},
   async acceptInvites(){const u=api.user();if(!u)return 0;const mine=db.invites.filter(i=>i.email===u.email);for(const i of mine){if(!db.members.some(m=>m.org_id===i.org_id&&m.user_id===u.id))db.members.push({org_id:i.org_id,user_id:u.id,profile:i.profile||A.STANDARD,role_id:i.role_id||null,marketing_user:!!i.marketing_user,active:true,display_name:u.name,email:u.email,joined_at:now()})}db.invites=db.invites.filter(i=>i.email!==u.email);save();return mine.length},
   subscribe(org,onBatch){must(org);const s={push(){const r=db.records[org]||{};onBatch(Object.fromEntries(Object.entries(r).map(([c,docs])=>[c,Object.entries(docs).filter(([id,d])=>canSee(org,c,d)).map(([id,d])=>({id,...d}))])),true)}};subs.add(s);setTimeout(()=>s.push(),0);return ()=>subs.delete(s)},
-  async put(org,coll,id,data){must(org);guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
-  async clearSample(org,u){must(org);const r=db.records[org]||{};let n=0;for(const c in r)for(const id in r[c])if(r[c][id]&&r[c][id].sample&&(!u||r[c][id].sampleFor===u)){delete r[c][id];n++}save();subs.forEach(s=>s.push());return n},
-  async putMany(org,items){must(org);for(const [coll,id,data] of items)guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};for(const [coll,id,data] of items)(r[coll]=r[coll]||{})[id]=data;save();subs.forEach(s=>s.push())},
-  async del(org,coll,id){must(org);if(((db.records[org]||{})[coll]||{})[id])guard(org,coll,id,null);const r=(db.records[org]||{})[coll];if(r)delete r[id];save();subs.forEach(s=>s.push())}
+  async put(org,coll,id,data){must(org);guard(org,coll,id,data);histStart(org);const r=db.records[org]=db.records[org]||{};(r[coll]=r[coll]||{})[id]=data;hist(org,coll,id,data);save();subs.forEach(s=>s.push())},
+  async clearSample(org,u){must(org);const r=db.records[org]||{};let n=0;for(const c in r)for(const id in r[c])if(r[c][id]&&r[c][id].sample&&(!u||r[c][id].sampleFor===u)){histStart(org);delete r[c][id];hist(org,c,id,null);n++}save();subs.forEach(s=>s.push());return n},
+  async putMany(org,items){must(org);for(const [coll,id,data] of items)guard(org,coll,id,data);const r=db.records[org]=db.records[org]||{};histStart(org);for(const [coll,id,data] of items){(r[coll]=r[coll]||{})[id]=data;hist(org,coll,id,data)}save();subs.forEach(s=>s.push())},
+  async del(org,coll,id){must(org);if(((db.records[org]||{})[coll]||{})[id])guard(org,coll,id,null);histStart(org);const r=(db.records[org]||{})[coll];if(r&&r[id]){delete r[id];hist(org,coll,id,null)}save();subs.forEach(s=>s.push())}
  };
  return api;
 }
@@ -110,6 +120,10 @@ function CloudStore(cfg){
   async setPassword(password,name){chk(await sb.auth.updateUser(name?{password,data:{name}}:{password}));api.needsPassword=false;try{history.replaceState(null,'',location.pathname)}catch(e){}},
   async isPlatformAdmin(){try{return !!chk(await sb.rpc('is_platform_admin'))}catch(e){return false}},
   async platformOrgs(){return chk(await sb.rpc('platform_orgs'))},
+  async historyInfo(org){return chk(await sb.rpc('platform_history_info',{o:org}))},
+  async restorePreview(org,at){return chk(await sb.rpc('platform_restore_preview',{o:org,at}))},
+  async restoreOrg(org,at,req){return chk(await sb.rpc('platform_restore_org',{o:org,at,req}))},
+  async resetOrg(org,keep,req){return chk(await sb.rpc('platform_reset_org',{o:org,keep_settings:!!keep,req}))},
   async setOrgStatus(org,st){chk(await sb.rpc('platform_set_status',{o:org,new_status:st}))},
   async publicSetting(key){try{const r=await sb.from('platform_settings').select('value').eq('key',key).maybeSingle();return (r.data&&r.data.value)||''}catch(e){return ''}},
   async platformSettings(){return chk(await sb.from('platform_settings').select('*'))},

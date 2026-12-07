@@ -577,3 +577,5 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .fx-ans{max-width:60%}
 @media (max-width:900px){.fx-main{grid-template-columns:1fr}.fx-prog{justify-self:start;max-width:none}.fx-ask,.fx-ans{max-width:none}.fx-top .eyebrow{max-width:100%;white-space:normal}}
 .lmto{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.lmto span{padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--brand) 8%,var(--panel));color:var(--head);font-size:12.5px}
+.btn.danger{background:var(--red,#d92d20);border-color:var(--red,#d92d20);color:#fff}.btn.danger:hover{filter:brightness(.95)}.btn.danger:disabled{opacity:.5}
+.pvbox{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--brand) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--brand) 20%,var(--line))}
