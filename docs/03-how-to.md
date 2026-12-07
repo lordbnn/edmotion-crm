@@ -528,5 +528,10 @@ An administrator can change any requirement's wording, choose whether it is tick
    - For custom dates, pick the start and end dates (for example a 10-week campaign).
 3. Check **Current period** shows what you expect, enter the **Company target for the period**, and click **Save**.
 
+**Setting targets ahead of time (for example Q1 next year, while it's still December):**
+1. On the same page, under **Upcoming targets**, type the company target next to the coming period (for example **Q1 2027**) and click **Save**.
+2. For personal targets, go to **Setup → Users**, choose the period in **Targets for** at the top (for example *Q1 2027*), and type each person's figure.
+3. Until that period starts, Home shows the coming target and how many days until it starts, plus the open deals due to close in it. On the first day of the period it switches over by itself and starts counting down.
+
 Company, team, personal and product-line targets all use the same period, so they add up. Home counts down to the end of the period and works out how much is needed per day. When you change the period, check the target amounts too: a monthly target is usually much smaller than a yearly one.
 

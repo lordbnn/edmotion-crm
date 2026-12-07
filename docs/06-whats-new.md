@@ -3,6 +3,7 @@
 ## December 2026: target periods and data recovery
 
 - **Target period** (Setup → Company Information): monthly, quarterly, half-yearly, yearly (with your own financial-year start) or custom dates. Home, forecasts, reminders and reports all follow it.
+- **Upcoming targets**: set targets for coming periods ahead of time (company targets on Company Information, personal ones in Setup → Users). Each takes over automatically when its period starts.
 - **Super Admin → Data Recovery**: revert an organisation to an earlier date, or reset its data, with a written request from its System Administrator. Every change is kept, so both can be undone.
 
 ## December 2026: emailing several people
