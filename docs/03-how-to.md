@@ -29,6 +29,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 24. Email templates and call scripts
 25. Email signature
 26. Email several people at once
+27. Choose the target period (monthly, quarterly, half-yearly, yearly or custom)
 
 ---
 
@@ -217,7 +218,7 @@ Everyone in an organisation sees the same records. What makes the work personal 
 - **All** views and the **Kanban** show every record, with an Owner column.
 - Home and Analytics show team totals by default. Click **Show only mine** to see just your deals against your personal target.
 
-### Quarterly targets
+### Targets (for the chosen period: see section 27)
 
 | Who | Target used on Home |
 |---|---|
@@ -227,9 +228,9 @@ Everyone in an organisation sees the same records. What makes the work personal 
 
 **Setting targets**
 - **Your own:** on Home, switch to **Show only mine** and click **Set my target**.
-- **Anyone's (System Administrators):** **Setup → Users**, type the figure in the **Quarterly target** column. It saves when you leave the box.
+- **Anyone's (System Administrators):** **Setup → Users**, type the figure in the target column (named after the period, e.g. **Monthly target**). It saves when you leave the box.
 - **Company target (System Administrators):** **Setup → Company**. Leave it empty to use everyone's targets added up.
-- **Lock it down:** in **Setup → Company**, untick **Let users set their own quarterly target**. Then only System Administrators can change targets, and the database enforces it.
+- **Lock it down:** in **Setup → Company**, untick **Let users set their own target**. Then only System Administrators can change targets, and the database enforces it.
 - Timelines show who did what; each record's **History** shows who created and last changed it.
 
 **A simple team rhythm**
@@ -421,7 +422,7 @@ If your organisation sells more than one product line, give each line its own pr
 
 **Set up (System Administrator)**
 1. **Setup → Product Lines → ＋ Add product line**. Use the same names as **Product Family** on your products, for example *Corporate Training*, *edMotion LMS*, *edMotion CRM*.
-2. For each line set **touches per person per day**, the **coverage goal**, the **top-of-pyramid goal** and the **quarterly target (₦)**.
+2. For each line set **touches per person per day**, the **coverage goal**, the **top-of-pyramid goal** and the **target for the period (₦)**.
 3. Under **Who sells each line**, tick the lines each person prospects for. Their daily touch target is the sum of their lines: three lines at 100 touches each means 300 a day. A line with nobody ticked counts everyone.
 4. Click **Save**.
 
@@ -514,4 +515,18 @@ An administrator can change any requirement's wording, choose whether it is tick
 **Good to know:**
 - Up to 50 people at a time. Each email counts towards your daily sending limit (50 a day unless your administrator changed it).
 - People without an email address, or with **Email Opt Out** ticked, are skipped. Tick **Email Opt Out** on a lead or contact when someone asks not to be emailed.
+
+---
+
+## 27. Choose the target period (monthly, quarterly, half-yearly, yearly or custom)
+
+**Who:** System Administrator.
+
+1. Go to **Setup → Company Information**.
+2. Under **Target period**, choose **Monthly**, **Quarterly**, **Half-yearly**, **Yearly** or **Custom dates**.
+   - For half-yearly and yearly, pick the month your year starts in (for example April for an April–March financial year).
+   - For custom dates, pick the start and end dates (for example a 10-week campaign).
+3. Check **Current period** shows what you expect, enter the **Company target for the period**, and click **Save**.
+
+Company, team, personal and product-line targets all use the same period, so they add up. Home counts down to the end of the period and works out how much is needed per day. When you change the period, check the target amounts too: a monthly target is usually much smaller than a yearly one.
 

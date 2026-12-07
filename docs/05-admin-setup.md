@@ -102,7 +102,7 @@ The database enforces all of this (`access_level` and `put_records` in `schema.s
 **Upgrading:** running the current `schema.sql` again converts databases from the earlier version (owner/admin become System Administrator) without losing records.
 
 ### First-week checklist
-- [ ] Set each person's **quarterly target** (Setup → Users), and decide whether people may set their own (Setup → Company). Leave the company target empty to use the total, or type a company figure.
+- [ ] Choose the **target period** (Setup → Company Information) and set each person's **target** (Setup → Users), and decide whether people may set their own (Setup → Company). Leave the company target empty to use the total, or type a company figure.
 - [ ] Create your real **products** and the **Standard Price Book** with list prices.
 - [ ] Decide which **automations** you want (Automation).
 - [ ] Write 5 **Knowledge** articles for the questions you get most.
@@ -217,3 +217,12 @@ Clearing uses the `clear_sample` database function in `supabase/schema.sql`; re-
 **Setup → Stage Requirements** sets what must be true before a lead converts or a deal moves stage (How to, section 23). Stages can't move forward, and leads can't convert, until the checklist is met; this applies to every organisation. Requirements are stored with the organisation's settings; no database change is needed.
 
 **Replacement win rate:** in **Setup → Company Information → Prospecting targets and health**, *Win rate for replacement (%)* is blank by default, so the CRM uses your real win rate from the last 6 months. Type a figure to fix it.
+
+### Data Recovery (Super Admin)
+
+**Super Admin → Data Recovery** puts an organisation's records back to how they were at an earlier date and time, or clears them completely.
+- Both need a written request from one of that organisation's active System Administrators. Enter who sent it, their email, the date and the text of the request. The CRM refuses the action if the email isn't one of the organisation's System Administrators.
+- **Check what would change** shows how many records would change, be removed or come back, before anything happens. You then type the organisation's name to confirm.
+- **Reset data** removes every record. Tick *Keep settings* to keep targets, stages, product lines, templates, scripts and signatures. Users and sign-in are not affected.
+- Every version of every record is kept from the day history was switched on, so a revert or reset can be undone by reverting to just before it. Every action is listed under *History of resets and reverts*.
+
