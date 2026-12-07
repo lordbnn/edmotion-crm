@@ -13,7 +13,7 @@ const fdate=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{day:'2-digi
 const fdt=s=>{if(!s)return '';const t=String(s).slice(11,16);return fdate(s)+(t?', '+t:'')};
 const mon=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'No date'};
 const money=n=>(n===''||n==null||isNaN(+n))?'':'₦'+(+n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
-const ms=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?'₦'+(n/1e9).toFixed(2)+'B':a>=1e6?'₦'+(n/1e6).toFixed(2)+'M':a>=1e3?'₦'+(a%1e3?(n/1e3).toFixed(1):(n/1e3).toFixed(0))+'K':'₦'+Math.round(n)};
+const ms=n=>{n=+n||0;const a=Math.abs(n),t=(v,d)=>String(+v.toFixed(d));return a>=1e9?'₦'+t(n/1e9,2)+'B':a>=1e6?'₦'+t(n/1e6,2)+'M':a>=1e3?'₦'+t(n/1e3,1)+'K':'₦'+Math.round(n)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pn=r=>[r.firstName,r.lastName].filter(Boolean).join(' ');
 const num=v=>v===''||v==null?0:(+v||0);
