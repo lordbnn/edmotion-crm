@@ -421,7 +421,7 @@ If your organisation sells more than one product line, give each line its own pr
 
 **Set up (System Administrator)**
 1. **Setup → Product Lines → ＋ Add product line**. Use the same names as **Product Family** on your products, for example *Corporate Training*, *edMotion LMS*, *edMotion CRM*.
-2. For each line set **daily touches per salesperson**, the **coverage goal**, the **top-of-pyramid goal** and the **target for the period (₦)**.
+2. For each line set **touches per person per day**, the **coverage goal**, the **top-of-pyramid goal** and the **target for the period (₦)**.
 3. Under **Who sells each line**, tick the lines each person prospects for. Their daily touch target is the sum of their lines: three lines at 100 touches each means 300 a day. A line with nobody ticked counts everyone.
 4. Click **Save**.
 
