@@ -319,7 +319,7 @@ One contact can be marked **Primary**; emails from the deal go to them by defaul
 | **Related list** | A list on a record page of records linked to it (an account's contacts, deals, cases). |
 | **Import** | Add many records at once from a CSV file (a spreadsheet saved as CSV). The first row must hold column names that match field names, for example *First Name, Last Name, Company, Email*. |
 | **Mass action** | Tick several rows, then Change Owner, Add to Campaign, Change Stage or Delete. |
-| **Duplicate** | Two records for the same person or company. Avoid by searching first. |
+| **Duplicate** | Two records for the same person, company or deal. The CRM warns on save, flags them on the record and in Setup → Duplicate Management, and lets you merge them. |
 | **Sample data** | Made-up records marked *sample*. Remove them all with **Clear sample data**. |
 
 ---

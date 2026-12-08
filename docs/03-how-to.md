@@ -30,6 +30,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 25. Email signature
 26. Email several people at once
 27. Choose the target period (monthly, quarterly, half-yearly, yearly or custom)
+28. Spot and merge duplicates
 
 ---
 
@@ -535,3 +536,22 @@ An administrator can change any requirement's wording, choose whether it is tick
 
 Company, team, personal and product-line targets all use the same period, so they add up. Home counts down to the end of the period and works out how much is needed per day. When you change the period, check the target amounts too: a monthly target is usually much smaller than a yearly one.
 
+
+---
+
+## 28. Spot and merge duplicates
+
+**How the CRM matches records**
+- Leads and contacts: the same email, the same phone number, or the same name at the same company. A lead also matches an existing contact, and a lead's company matches an existing account.
+- Accounts: the same name (ignoring words like *Ltd*, *Limited*, *Plc*), website or phone.
+- Opportunities: the same name on the same account.
+
+**When it shows up**
+1. **When saving:** if a new or edited record matches an existing one, the form shows *This looks like a duplicate* with the matches and who owns them. Open a match to check, or click **Save anyway**.
+2. **On the record:** a *Potential duplicates* card lists the matches. Click **Merge…** to combine them.
+3. **Setup → Duplicate Management** lists every group of likely duplicates in the organisation, with **Merge…** next to each.
+4. **Imports** skip rows that match existing records (untick *Skip rows that match existing records* to import them anyway). Skipped rows are listed with the match.
+
+**Merging:** the older record is kept. For each field that differs, choose which value to keep. Activities, related records and campaign history move to the kept record, and the other record is deleted. You need permission to edit the kept record and delete the other.
+
+Matches only include records you can see. If sharing is private, someone else's duplicate may not show for you.

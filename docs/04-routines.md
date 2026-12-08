@@ -53,7 +53,7 @@ Open **Analytics → Prospecting Report** (Whole company or My team, last 7 days
 - **Leads by Source**: put more effort into the sources that convert.
 - **Campaign ROI**: stop or fix campaigns that cost more than they bring.
 - **Knowledge**: archive outdated articles; write articles for the top Case Reasons.
-- **Clean-up**: merge duplicates by hand (move activity, delete the extra record), mark dead leads *Unqualified*.
+- **Clean-up**: merge duplicates in Setup → Duplicate Management, mark dead leads *Unqualified*.
 
 ## Pipeline hygiene rules
 

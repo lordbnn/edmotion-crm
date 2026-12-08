@@ -1,5 +1,11 @@
 # What's new
 
+## December 2026: duplicate management
+
+- Warns when you save a lead, contact, account or opportunity that matches an existing one (email, phone, name + company, website, or name + account).
+- *Potential duplicates* card on records, **Merge** with a field-by-field choice, and **Setup → Duplicate Management** listing every group.
+- Imports skip rows that match existing records.
+
 ## December 2026: digest schedules
 
 - The email digest is no longer fixed to Tuesday: admins choose weekly, every 2 weeks or monthly, the day, time and time zone, and can give individual people their own schedule (Setup → Users → Digest).

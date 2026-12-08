@@ -99,7 +99,7 @@ Everything is linked. Open an account and you see its contacts, deals, cases and
 2. **Every open deal has a next step and a close date** that are honest. A close date in the past means the deal is either dead or needs a new date.
 3. **One owner per record.** The owner is the person responsible. If you hand something over, change the owner.
 4. **Use tasks, not memory.** If you promise to follow up on Thursday, create a task due Thursday.
-5. **Search before you create.** Duplicate records split the history. Search first.
+5. **Search before you create.** Duplicate records split the history. The CRM warns you when a record looks like one that exists.
 6. **Close what is finished.** Lost deals get *Closed Lost* with a reason. Solved cases get *Closed* with a note. A clean pipeline is a truthful pipeline.
 
 Next: **Glossary: every term explained.**
