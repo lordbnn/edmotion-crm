@@ -232,3 +232,9 @@ Clearing uses the `clear_sample` database function in `supabase/schema.sql`; re-
 **Setup → Users → Digest** gives any person their own schedule, for example Monday 08:00 for someone whose week starts on Monday. Each person can still turn their own digest off. The report covers their period (7, 14 or about 30 days).
 After changing `supabase/functions/weekly-digest/index.ts`, redeploy it, then run `supabase/digest-schedule.sql` so it runs every hour.
 
+### Top-of-pyramid goal: per salesperson or combined
+
+**Setup → Company Information → Top-of-pyramid goal counts** decides how the goal (Hot leads or buying within 60 days) is measured:
+- **For everyone combined** (default): the number is the total for whoever is in view. "Whole company" with five salespeople still aims for 10.
+- **Per salesperson**: the number is multiplied by the people in view. Five salespeople aim for 50 combined; each person's own view aims for 10. Product-line goals multiply by the people who sell that line.
+

@@ -1,5 +1,7 @@
 # What's new
 
+- The top-of-pyramid goal can count per salesperson or for everyone combined (Setup → Company Information).
+
 ## December 2026: duplicate management
 
 - Warns when you save a lead, contact, account or opportunity that matches an existing one (email, phone, name + company, website, or name + account).
