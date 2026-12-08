@@ -167,17 +167,16 @@ Write one whenever you answer the same question a second time.
 2. Add rules: pick a **Field**, an **Operator** (equals, not equal to, contains, greater than, less than, is blank, is not blank) and a **Value** → **Add Rule**. Members must match *all* rules.
 3. The member list updates live. Click **Add All to Campaign** to target them.
 
-Examples: *Rating equals Hot* + *Status not equal to Converted*; *Title contains Data*; *No. of Employees greater than 200*.
+Examples: *Rating equals Hot* + *Status not equal to Converted*; *Title contains Data*; *No. of Employees equals 201–500*.
 
 ---
 
 ## 10. Import records from a spreadsheet
 
-1. In your spreadsheet, put column names in the first row that match field labels: for leads, *First Name, Last Name, Company, Email, Phone, Title, Lead Source*. A single *Name* column also works for leads and contacts.
-2. Save as **CSV**.
-3. Open the list (Leads, Contacts, Accounts, Products, Opportunities, Campaigns or Cases) → **Import** → choose the file (or paste) → **Import**.
-4. For contacts and opportunities, an *Account Name* column links to an existing account with exactly that name.
-5. Up to 500 rows per import. Imported records belong to you; reassign with **Change Owner**.
+1. Open the list (Leads, Contacts, Accounts, Products, Opportunities, Campaigns or Cases) → **Import** → **Download Excel template**.
+2. Fill in the sheet. Columns with a **\*** are required. Picklists, Yes/No fields, owners and linked records (such as *Account Name*) have dropdowns; dates must be real dates.
+3. Save it, then **Import** → choose the file → **Import**. CSV files (or pasted CSV) still work too.
+4. Up to 500 rows per import. Rows missing a required field, or breaking a stage requirement (for example a new deal at *Propose* without a contact role), are skipped and listed so you can fix them. Imported records belong to you; reassign with **Change Owner**.
 
 ---
 

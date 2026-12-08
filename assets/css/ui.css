@@ -586,3 +586,5 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .pltab{max-width:760px}.pltab td:last-child{white-space:nowrap;text-align:right}.pltab input{max-width:220px}
 #pabody .card>h1+.form,.card>h1+.form{margin-top:12px}
 #sg_col{max-width:72px;height:38px;padding:3px;cursor:pointer}
+.imtpl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--brand) 5%,var(--panel))}
+.imskip{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto;font-size:13px}

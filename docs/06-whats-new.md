@@ -1,5 +1,11 @@
 # What's new
 
+## December 2026: Excel import templates
+
+- **Import → Download Excel template**: a sheet for each object with dropdowns for picklists, Yes/No, owners and linked records. Import accepts the filled .xlsx directly.
+- Skipped import rows are now listed with the reason.
+- **No. of Employees** on leads and accounts is now a range (1–10, 11–50, 51–200 …). Existing numbers are shown as their range.
+
 ## December 2026: target periods and data recovery
 
 - **Target period** (Setup → Company Information): monthly, quarterly, half-yearly, yearly (with your own financial-year start) or custom dates. Home, forecasts, reminders and reports all follow it.
