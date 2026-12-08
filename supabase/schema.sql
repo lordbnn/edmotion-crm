@@ -508,13 +508,16 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
   on conflict (id) do update set public = true, file_size_limit = 524288, allowed_mime_types = array['image/png','image/jpeg','image/gif'];
 drop policy if exists brand_admin_insert on storage.objects;
 create policy brand_admin_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));
+  with check (bucket_id = 'brand' and (public.is_admin(((storage.foldername(name))[1])::uuid) or public.is_platform_admin()));
+drop policy if exists brand_admin_select on storage.objects;
+create policy brand_admin_select on storage.objects for select to authenticated
+  using (bucket_id = 'brand' and (public.is_admin(((storage.foldername(name))[1])::uuid) or public.is_platform_admin()));
 drop policy if exists brand_admin_update on storage.objects;
 create policy brand_admin_update on storage.objects for update to authenticated
-  using (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));
+  using (bucket_id = 'brand' and (public.is_admin(((storage.foldername(name))[1])::uuid) or public.is_platform_admin()));
 drop policy if exists brand_admin_delete on storage.objects;
 create policy brand_admin_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'brand' and public.is_admin(((storage.foldername(name))[1])::uuid));
+  using (bucket_id = 'brand' and (public.is_admin(((storage.foldername(name))[1])::uuid) or public.is_platform_admin()));
 
 -- ---------- Record history, reset and revert (Super Admin → Data Recovery) ----------
 -- Every saved version of every record is kept in record_history, so an organisation can be put back
