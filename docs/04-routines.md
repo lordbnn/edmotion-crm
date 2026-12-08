@@ -32,7 +32,7 @@ A CRM only works if people use it a little every day. These routines take 15–2
 
 ## Every Wednesday (30 minutes, as a team)
 
-Open **Analytics → Prospecting Report** (Whole company or My team, last 7 days) on the screen and walk through it. Everyone receives their own summary by email on Tuesday evening, so come prepared. Then use the checklist below.
+Open **Analytics → Prospecting Report** (Whole company or My team, last 7 days) on the screen and walk through it. Everyone receives their own summary by email on on its schedule, so come prepared. Then use the checklist below.
 
 | Check | Where | What good looks like |
 |---|---|---|

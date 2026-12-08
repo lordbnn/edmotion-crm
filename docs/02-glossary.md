@@ -414,7 +414,7 @@ These terms describe the prospecting method edMotion uses and the CRM features b
 **Meaning:** a prompt under the bell at the top of the screen that tells you one thing to do, such as "Open 3 new opportunities". It clears itself once you've done it. You can snooze it for a day or dismiss it.
 
 ### Weekly digest
-**Meaning:** a Tuesday-evening email with your week's numbers and top three actions, before the Wednesday review. You can turn yours off in Setup → Company Information.
+**Meaning:** an email with your numbers and top three actions for the period, on the schedule your administrator sets (weekly, every 2 weeks or monthly). You can turn yours off in Setup → Company Information.
 
 ### Prospecting Report
 **Meaning:** the full story of your prospecting for 7, 30 or 90 days, for you, your team or the company, with a chart, a "so what" and a next step in each section. **Download PDF** makes a printable copy.

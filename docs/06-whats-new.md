@@ -1,5 +1,9 @@
 # What's new
 
+## December 2026: digest schedules
+
+- The email digest is no longer fixed to Tuesday: admins choose weekly, every 2 weeks or monthly, the day, time and time zone, and can give individual people their own schedule (Setup → Users → Digest).
+
 ## December 2026: Excel import templates
 
 - **Import → Download Excel template**: a sheet for each object with dropdowns for picklists, Yes/No, owners and linked records. Import accepts the filled .xlsx directly.

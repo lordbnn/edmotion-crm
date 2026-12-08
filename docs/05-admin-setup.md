@@ -226,3 +226,9 @@ Clearing uses the `clear_sample` database function in `supabase/schema.sql`; re-
 - **Reset data** removes every record. Tick *Keep settings* to keep targets, stages, product lines, templates, scripts and signatures. Users and sign-in are not affected.
 - Every version of every record is kept from the day history was switched on, so a revert or reset can be undone by reverting to just before it. Every action is listed under *History of resets and reverts*.
 
+### Email digest schedule
+
+**Setup → Company Information → Email digest** sets the company default: **Weekly**, **Every 2 weeks**, **Monthly** or **Off**, plus the day (or day of the month), time and time zone.
+**Setup → Users → Digest** gives any person their own schedule, for example Monday 08:00 for someone whose week starts on Monday. Each person can still turn their own digest off. The report covers their period (7, 14 or about 30 days).
+After changing `supabase/functions/weekly-digest/index.ts`, redeploy it, then run `supabase/digest-schedule.sql` so it runs every hour.
+
