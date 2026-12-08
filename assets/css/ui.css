@@ -588,3 +588,9 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 #sg_col{max-width:72px;height:38px;padding:3px;cursor:pointer}
 .imtpl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--brand) 5%,var(--panel))}
 .imskip{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto;font-size:13px}
+.dupcard{border-left:4px solid var(--warn,#d99a06);padding:14px 18px}.duphd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.duplist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.duplist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.dupic{width:20px;height:20px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.dupwarn{border:1px solid color-mix(in srgb,var(--warn,#d99a06) 45%,var(--line));background:color-mix(in srgb,var(--warn,#d99a06) 8%,var(--panel));border-radius:10px;padding:10px 12px;color:var(--text);display:grid;gap:6px}.dupwarn .btn{justify-self:start}
+.mgt td{vertical-align:top}.mgt label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.mgt{table-layout:fixed;width:100%}.mgt th:first-child,.mgt td:first-child{width:28%}.mgt td{overflow-wrap:anywhere;white-space:normal}
