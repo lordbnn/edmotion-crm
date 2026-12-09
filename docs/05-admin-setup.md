@@ -238,3 +238,8 @@ After changing `supabase/functions/weekly-digest/index.ts`, redeploy it, then ru
 - **For everyone combined** (default): the number is the total for whoever is in view. "Whole company" with five salespeople still aims for 10.
 - **Per salesperson**: the number is multiplied by the people in view. Five salespeople aim for 50 combined; each person's own view aims for 10. Product-line goals multiply by the people who sell that line.
 
+### Set-up checklist (first run)
+
+New organisations see a **Set up** card on Home (administrators only) with six steps: target period and target, product lines (optional), invite the team, stage requirements (optional), email signature and templates, and importing records. Each step ticks itself off when done; optional steps can be skipped. **Hide** removes the card for everyone. Values that came from sample data don't count as done.
+New team members see a one-time **Welcome** card linking to Start here, their leads, their target and their signature.
+

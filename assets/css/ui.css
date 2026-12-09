@@ -594,3 +594,13 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .dupwarn{border:1px solid color-mix(in srgb,var(--warn,#d99a06) 45%,var(--line));background:color-mix(in srgb,var(--warn,#d99a06) 8%,var(--panel));border-radius:10px;padding:10px 12px;color:var(--text);display:grid;gap:6px}.dupwarn .btn{justify-self:start}
 .mgt td{vertical-align:top}.mgt label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
 .mgt{table-layout:fixed;width:100%}.mgt th:first-child,.mgt td:first-child{width:28%}.mgt td{overflow-wrap:anywhere;white-space:normal}
+/* first-run set-up checklist and welcome */
+.card.setup{padding:18px 22px}.suhd{display:flex;justify-content:space-between;align-items:center;gap:12px}.suhd h3{margin:0}.suhd h3 .meta{font-weight:500;margin-left:6px}
+.subar{height:5px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 6px}.subar i{display:block;height:100%;background:var(--brand);border-radius:inherit}
+.sulist{list-style:none;margin:0;padding:0;display:grid}.sulist li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.sulist li:first-child{border-top:0}
+.sulist li div{display:flex;flex-direction:column;min-width:0}.sulist li div .meta{margin:0;font-size:12.5px}
+.suck{width:22px;height:22px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--brand) 45%,var(--line));display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.sulist li.ok .suck{background:var(--green,#12a150);border:0}.sulist li.ok b{color:var(--mut);font-weight:600}
+.suact{display:flex;gap:10px;align-items:center}
+.wlgo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.card.setup a.btn{text-decoration:none}

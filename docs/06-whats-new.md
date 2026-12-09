@@ -1,5 +1,7 @@
 # What's new
 
+- **Set-up checklist** on Home for administrators of a new organisation, and a one-time **Welcome** card for new team members.
+
 - The top-of-pyramid goal can count per salesperson or for everyone combined (Setup → Company Information).
 
 ## December 2026: duplicate management
