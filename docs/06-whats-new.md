@@ -1,5 +1,7 @@
 # What's new
 
+- **Sales Teams** (Setup → Sales Teams): named teams with a manager, members and their own target per period. Home lets you switch between the company, each team and your own numbers.
+
 - **Set-up checklist** on Home for administrators of a new organisation, and a one-time **Welcome** card for new team members.
 
 - The top-of-pyramid goal can count per salesperson or for everyone combined (Setup → Company Information).

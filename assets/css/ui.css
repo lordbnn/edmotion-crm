@@ -604,3 +604,8 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .suact{display:flex;gap:10px;align-items:center}
 .wlgo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .card.setup a.btn{text-decoration:none}
+.fxsel{background:#ffffff1f;color:#fff;border:1px solid #ffffff4d;border-radius:8px;padding:3px 26px 3px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 9px) 55%;background-size:4px 4px;background-repeat:no-repeat;vertical-align:middle}
+.fxsel option{color:#111827}
+.fx-top .eyebrow{overflow:visible}
+.tmmem{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;padding:8px 0}.tmmem label{display:flex;gap:6px;align-items:center;font-size:13.5px}
+.tmtg td{padding:4px 8px}.tmtg input{max-width:200px}

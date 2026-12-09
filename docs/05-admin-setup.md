@@ -243,3 +243,9 @@ After changing `supabase/functions/weekly-digest/index.ts`, redeploy it, then ru
 New organisations see a **Set up** card on Home (administrators only) with six steps: target period and target, product lines (optional), invite the team, stage requirements (optional), email signature and templates, and importing records. Each step ticks itself off when done; optional steps can be skipped. **Hide** removes the card for everyone. Values that came from sample data don't count as done.
 New team members see a one-time **Welcome** card linking to Start here, their leads, their target and their signature.
 
+### Sales Teams and targets
+
+- **Individual targets:** Setup → Users → target column (choose the period at the top for coming periods).
+- **Sales Teams:** Setup → Sales Teams → **New Team**. Give it a name, a manager and members, and a target for the current and next four periods. Leave a period blank to use the sum of the members' personal targets.
+- On Home, administrators pick **Whole company**, any team, or **Only mine** in the banner. Managers and members see their team or only their own numbers. Team views count the deals owned by the team's manager and members.
+
