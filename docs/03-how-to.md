@@ -32,6 +32,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 27. Choose the target period (monthly, quarterly, half-yearly, yearly or custom)
 28. Spot and merge duplicates
 29. Make touches count for the right product line
+30. Choose your currency
 
 ---
 
@@ -284,7 +285,7 @@ Whatever the settings, the **owner** of a record always has full access, and onl
 
 1. **Sales → Products → New** for each thing you sell: name, code, **Product Family**, Active.
 2. **Sales → Price Books → New** → name it (e.g. "Standard Price Book"), tick **Active** and **Is Standard Price Book**.
-3. On the price book, **Add Products**: pick a product, enter its **List Price** in Naira, Save. Repeat.
+3. On the price book, **Add Products**: pick a product, enter its **List Price** in your company currency, Save. Repeat.
 4. For special pricing (partners, NGOs), create another price book with different list prices. Choose it on the deal via **Products → Actions → Choose Price Book**.
 
 ## 14. Passwords
@@ -423,7 +424,7 @@ If your organisation sells more than one product line, give each line its own pr
 
 **Set up (System Administrator)**
 1. **Setup → Product Lines → ＋ Add product line**. Use the same names as **Product Family** on your products, for example *Corporate Training*, *edMotion LMS*, *edMotion CRM*.
-2. For each line set **touches per person per day**, the **coverage goal**, the **top-of-pyramid goal** and the **target for the period (₦)**.
+2. For each line set **touches per person per day**, the **coverage goal**, the **top-of-pyramid goal** and the **target for the period**.
 3. Under **Who sells each line**, tick the lines each person prospects for. Their daily touch target is the sum of their lines: three lines at 100 touches each means 300 a day. A line with nobody ticked counts everyone.
 4. Click **Save**.
 
@@ -526,7 +527,7 @@ An administrator can change any requirement's wording, choose whether it is tick
 1. Go to **Setup → Company Information**.
 2. Under **Target period**, choose **Monthly**, **Quarterly**, **Half-yearly**, **Yearly** or **Custom dates**.
    - For half-yearly and yearly, pick the month your year starts in (for example April for an April–March financial year).
-   - For custom dates, pick the start and end dates (for example a 10-week campaign).
+   - For custom dates, pick the start and end dates (for example a 10-week campaign) and, if you like, give the period a **Period name** (for example *Harmattan Push*). The name replaces the dates on Home, in reports and in target labels. Upcoming custom periods can have their own names too.
 3. Check **Current period** shows what you expect, enter the **Company target for the period**, and click **Save**.
 
 **Setting targets ahead of time (for example Q1 next year, while it's still December):**
@@ -567,4 +568,16 @@ A touch is one logged call, email, WhatsApp or LinkedIn message. It counts for a
 - Someone assigned to only one product line (Setup → Product Lines) has unlinked touches counted for that line automatically.
 - Home shows *N touches today not linked to a product line* when some aren't counted anywhere.
 
+---
+
+## 30. Choose your currency
+
+**Who:** System Administrator.
+
+1. Go to **Setup → Company Information**.
+2. Under **Currency**, choose your company's currency (for example *US Dollar (USD)*, *Kenyan Shilling (KES)* or *Euro (EUR)*) and click **Save**.
+
+Every amount in the CRM then shows in that currency: opportunity amounts, products and price books, invoices, targets, campaign costs and ROI, reports, dashboards, Home and the email digest. The symbol, its position, the thousands separator and the number of decimals follow the currency (for example ₦8,400,000.00, $8,400,000.00, 8 400 000 F CFA).
+
+**Important:** changing the currency does **not** convert amounts. A deal entered as 8,400,000 stays 8,400,000 in the new currency. If you switch after entering data, update your price book prices and targets.
 

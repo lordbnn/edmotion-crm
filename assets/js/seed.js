@@ -10,7 +10,7 @@ window.EDM_SEED=function(ME){
  add('member',T,{label:'Tola (sample)'});add('member',C,{label:'Chidi (sample)'});
  const P=[['p1','Data Literacy for Everyone','DLE','Corporate Training',150000,'Sample price per trained seat'],['p2','Presenting with Data','PWD','Corporate Training',180000,'Sample price per trained seat'],['p3','SQL and Excel for Analysts','SQLX','Corporate Training',250000,'Sample price per trained seat'],['p4','AI at Work','AIW','Corporate Training',120000,'Sample price per trained seat'],['p5','Automation: More Time for Real Work','AUTO','Corporate Training',200000,'Sample price per trained seat']];
  P.forEach(p=>add('product',p[0],{name:p[1],code:p[2],family:p[3],active:true,description:p[5]}));
- add('pricebook','pb1',{name:'Standard Price Book',active:true,isStandard:true,description:'List prices in Naira',entries:P.map(p=>({productId:p[0],price:p[4],active:true}))});
+ add('pricebook','pb1',{name:'Standard Price Book',active:true,isStandard:true,description:'List prices in the company currency',entries:P.map(p=>({productId:p[0],price:p[4],active:true}))});
  const pr=Object.fromEntries(P.map(p=>[p[0],p]));
  const L=(pid,q)=>({id:'ln'+pid+q,productId:pid,name:pr[pid][1],qty:q,price:pr[pid][4],date:'',desc:''});
  [['a1','Kestrel Microfinance Bank','Customer','Banking',ME],['a2','Orinda Health HMO','Prospect','Healthcare',ME],['a3','Lagoon Freight Logistics','Prospect','Logistics',C],['a4','Bluepalm Insurance','Customer','Insurance',ME],['a5','Tradewind FMCG Distributors','Customer','Consumer Goods',C],['a6','Paygate Africa','Prospect','Fintech',ME],['a7','Unity Data Academy','Partner','Education',ME]]

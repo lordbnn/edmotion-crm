@@ -87,7 +87,7 @@ Each term has a plain-English meaning, an **edMotion example**, and **where you 
 **Meaning:** how likely the deal is to close, as a percentage. It is set automatically from the stage (see the table), and you may adjust it.
 
 ### Amount
-**Meaning:** the value of the deal in Naira. If the deal has products, the amount is calculated from them (quantity × sales price, added up). If not, type it in.
+**Meaning:** the value of the deal in your company currency (Setup → Company Information → Currency). Examples in this glossary use Naira (₦). If the deal has products, the amount is calculated from them (quantity × sales price, added up). If not, type it in.
 
 ### Close Date
 **Meaning:** when you honestly expect the customer to decide. Not a wish. Update it whenever it changes. When a deal closes, the close date becomes the actual date.

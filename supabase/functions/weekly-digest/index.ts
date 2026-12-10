@@ -20,7 +20,9 @@ const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const addD = (s: string, n: number) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return day(d); };
 const isoWeek = (d: Date) => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-W${String(Math.ceil(((+t - +y) / 864e5 + 1) / 7)).padStart(2, "0")}`; };
-const naira = (v: number) => "₦" + (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(Math.round(v)));
+// amounts in the organisation's currency (Setup → Company Information → Currency); same list as the app
+const CUR_LOC: Record<string, string> = { NGN: "en-NG", GHS: "en-GH", KES: "en-KE", ZAR: "en-ZA", EGP: "en-EG", MAD: "fr-MA", XOF: "fr-SN", XAF: "fr-CM", UGX: "en-UG", TZS: "en-TZ", RWF: "en-RW", ETB: "en-ET", USD: "en-US", CAD: "en-CA", EUR: "en-IE", GBP: "en-GB", CHF: "de-CH", AED: "en-AE", SAR: "en-SA", INR: "en-IN", CNY: "zh-CN", JPY: "ja-JP", SGD: "en-SG", AUD: "en-AU", BRL: "pt-BR", MXN: "es-MX" };
+const moneyFmt = (code = "NGN") => { try { const f = new Intl.NumberFormat(CUR_LOC[code] || "en-US", { style: "currency", currency: code, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v: number) => f.format(v || 0); } catch (_) { return (v: number) => code + " " + Math.round(v || 0).toLocaleString(); } };
 const TOUCH = ["Call", "Email", "WhatsApp", "LinkedIn"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 type Sched = { freq: string; dow: number; dom: number | "last"; hour: number; tz: string };
@@ -73,6 +75,7 @@ Deno.serve(async (req) => {
       const { data: recs } = await db.from("records").select("coll, id, data").eq("org_id", org.id).eq("deleted", false).in("coll", ["task", "opp", "lead", "settings", "event"]);
       const R = (c: string) => (recs || []).filter((r) => r.coll === c).map((r) => ({ id: r.id, ...(r.data as Record<string, any>) }));
       const settings = R("settings").find((s) => s.id === "main") || {};
+      const naira = moneyFmt(settings.currency || "NGN");
       const dc = settings.digestCfg || {};
       const base: Sched = { freq: settings.digest === false ? "off" : (dc.freq || "weekly"), dow: dc.dow ?? 2, dom: dc.dom ?? 1, hour: dc.hour ?? 18, tz: dc.tz || "Africa/Lagos" };
       const people: Record<string, Partial<Sched>> = settings.digestPeople || {};

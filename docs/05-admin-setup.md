@@ -102,6 +102,7 @@ The database enforces all of this (`access_level` and `put_records` in `schema.s
 **Upgrading:** running the current `schema.sql` again converts databases from the earlier version (owner/admin become System Administrator) without losing records.
 
 ### First-week checklist
+- [ ] Choose your **currency** (Setup → Company Information). Do this before entering prices and targets: changing it later changes the symbol, not the amounts.
 - [ ] Choose the **target period** (Setup → Company Information) and set each person's **target** (Setup → Users), and decide whether people may set their own (Setup → Company). Leave the company target empty to use the total, or type a company figure.
 - [ ] Create your real **products** and the **Standard Price Book** with list prices.
 - [ ] Decide which **automations** you want (Automation).

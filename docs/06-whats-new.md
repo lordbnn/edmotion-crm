@@ -1,5 +1,9 @@
 # What's new
 
+- **Currency** (Setup → Company Information): each organisation chooses its own currency from 26, and every amount follows it, including reports and the email digest. It is also the first item on the set-up checklist.
+
+- **Named custom periods**: a custom target period can have a name (for example *Harmattan Push*), shown on Home, in reports and on targets instead of the dates. Upcoming custom periods can be named too.
+
 - **Sales Teams** (Setup → Sales Teams): named teams with a manager, members and their own target per period. Home lets you switch between the company, each team and your own numbers.
 
 - **Set-up checklist** on Home for administrators of a new organisation, and a one-time **Welcome** card for new team members.
