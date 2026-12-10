@@ -31,6 +31,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 26. Email several people at once
 27. Choose the target period (monthly, quarterly, half-yearly, yearly or custom)
 28. Spot and merge duplicates
+29. Make touches count for the right product line
 
 ---
 
@@ -555,3 +556,15 @@ Company, team, personal and product-line targets all use the same period, so the
 **Merging:** the older record is kept. For each field that differs, choose which value to keep. Activities, related records and campaign history move to the kept record, and the other record is deleted. You need permission to edit the kept record and delete the other.
 
 Matches only include records you can see. If sharing is private, someone else's duplicate may not show for you.
+
+---
+
+## 29. Make touches count for the right product line
+
+A touch is one logged call, email, WhatsApp or LinkedIn message. It counts for a product line through the record it's logged on:
+- **Leads and accounts:** *Product Interest*. **Contacts and opportunities:** *Product Line* (or their account's).
+- If the record has none, **Log a Call** (and the call/WhatsApp pop-up) shows a **Product line** box. Pick one: the touch counts for it, and the record's field is filled so future touches count too.
+- Someone assigned to only one product line (Setup → Product Lines) has unlinked touches counted for that line automatically.
+- Home shows *N touches today not linked to a product line* when some aren't counted anywhere.
+
+
