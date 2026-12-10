@@ -428,7 +428,7 @@ ul.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.plan li{displ
 .nba:hover{transform:translateY(-1px);box-shadow:0 10px 22px -14px #1b3a6b55;background:var(--panel)}
 .nbp{flex:none;width:50px;height:50px;border-radius:13px;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--panel)),color-mix(in srgb,#13b5d8 10%,var(--panel)));border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .nbp b{font-size:14px;color:var(--brand);line-height:1.1}.nbp small{font-size:9.5px;color:var(--mut)}
-.nbt{flex:1;min-width:0}.nbt a{display:block;font-weight:600;font-size:14px;color:var(--head);text-decoration:none}.nbt a:hover{color:var(--brand)}.nbt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nbt{flex:1;min-width:0}.nbt .nbo{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:1px 8px 1px 6px;border-radius:99px;background:color-mix(in srgb,var(--brand) 7%,transparent);color:var(--mut);font-size:11.5px;font-weight:500;line-height:1.6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbt .nbo svg{flex:none;opacity:.75}.nbt a{display:block;font-weight:600;font-size:14px;color:var(--head);text-decoration:none}.nbt a:hover{color:var(--brand)}.nbt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .nba .btn{flex:none;text-decoration:none}
 .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.feed li{display:flex;gap:12px;align-items:flex-start}.feed i{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
 .feed i.g{background:#12b76a;box-shadow:0 0 0 4px #12b76a22}.feed i.r{background:#e5484d;box-shadow:0 0 0 4px #e5484d22}.feed p{margin:0;font-size:13px;color:var(--head);line-height:1.45}.feed small{font-size:11.5px;color:var(--mut)}
@@ -610,3 +610,31 @@ button.gitem:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .tmmem{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;padding:8px 0}.tmmem label{display:flex;gap:6px;align-items:center;font-size:13.5px}
 .tmtg td{padding:4px 8px}.tmtg input{max-width:200px}
 .lnun{margin:8px 2px 0;font-size:12.5px;color:var(--warn-ink,#9a6700)}
+
+/* ---------- mobile and pop-up polish ---------- */
+/* the header "Demo mode" pill: hide where the header is tight (id beats the .mode option-card rule above) */
+@media(max-width:1024px){.top #mode{display:none}}
+.brief.fade{opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+/* checklist ticks in pop-ups: box beside the text, never on top of it */
+.cswon .gl li{display:flex;align-items:flex-start;gap:10px}.cswon .gl li .gbox{flex:none;margin-top:1px}
+.gl .gcl{display:flex;align-items:flex-start;gap:10px;line-height:1.4}
+.gl .gcl input[type=checkbox]{flex:none;width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;position:static}
+@media(max-width:700px){
+ /* leave room under the content for the To Do button and the bottom menu */
+ #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+ /* To Do List: compact pill at the right, above the bottom menu */
+ .todobar{left:auto;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));height:38px;padding:0 16px;border:1px solid var(--line);border-radius:99px;box-shadow:0 6px 18px #0f1b2d24;font-size:13px}
+ /* bottom menu: soft fade on the side that has more sections */
+ .rail.more-r{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+ .rail.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+ .rail.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+ /* morning summary: slides up above the bottom menu instead of covering the page header */
+ .brief{top:auto;bottom:calc(78px + env(safe-area-inset-bottom));animation:sheet .32s var(--ease)}
+ .brief.fade{transform:translateY(8px)}
+ /* pop-up footers with a field (e.g. Status on Add Members): field on its own row, buttons share the next */
+ .modal .fbar>.fld{flex:1 1 100%;margin-right:0!important;justify-content:space-between}
+ .modal .fbar>.fld select{flex:1;max-width:60%}
+ /* inputs inside card-style table rows: full width of their half */
+ .modal .t td input:not([type=checkbox]),.modal .t td select{width:58%!important;max-width:58%}
+ .modal .t td[data-label="Line Description"] input,.modal .t td[data-label="Product"]{text-align:right}
+}

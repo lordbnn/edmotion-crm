@@ -22,6 +22,8 @@ const addD = (s: string, n: number) => { const d = new Date(s + "T12:00:00Z"); d
 const isoWeek = (d: Date) => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-W${String(Math.ceil(((+t - +y) / 864e5 + 1) / 7)).padStart(2, "0")}`; };
 // amounts in the organisation's currency (Setup → Company Information → Currency); same list as the app
 const CUR_LOC: Record<string, string> = { NGN: "en-NG", GHS: "en-GH", KES: "en-KE", ZAR: "en-ZA", EGP: "en-EG", MAD: "fr-MA", XOF: "fr-SN", XAF: "fr-CM", UGX: "en-UG", TZS: "en-TZ", RWF: "en-RW", ETB: "en-ET", USD: "en-US", CAD: "en-CA", EUR: "en-IE", GBP: "en-GB", CHF: "de-CH", AED: "en-AE", SAR: "en-SA", INR: "en-IN", CNY: "zh-CN", JPY: "ja-JP", SGD: "en-SG", AUD: "en-AU", BRL: "pt-BR", MXN: "es-MX" };
+// default digest time zone from the organisation's country (Setup → Company Information → Country); same list as the app
+const CTRY_TZ: Record<string, string> = { NG: "Africa/Lagos", GH: "Africa/Accra", KE: "Africa/Nairobi", ZA: "Africa/Johannesburg", EG: "Africa/Cairo", MA: "Africa/Casablanca", SN: "Africa/Dakar", CI: "Africa/Abidjan", CM: "Africa/Douala", UG: "Africa/Kampala", TZ: "Africa/Dar_es_Salaam", RW: "Africa/Kigali", ET: "Africa/Addis_Ababa", US: "America/New_York", CA: "America/Toronto", GB: "Europe/London", IE: "Europe/Dublin", DE: "Europe/Berlin", FR: "Europe/Paris", NL: "Europe/Amsterdam", CH: "Europe/Zurich", AE: "Asia/Dubai", SA: "Asia/Riyadh", IN: "Asia/Kolkata", CN: "Asia/Shanghai", JP: "Asia/Tokyo", SG: "Asia/Singapore", AU: "Australia/Sydney", BR: "America/Sao_Paulo", MX: "America/Mexico_City" };
 const moneyFmt = (code = "NGN") => { try { const f = new Intl.NumberFormat(CUR_LOC[code] || "en-US", { style: "currency", currency: code, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v: number) => f.format(v || 0); } catch (_) { return (v: number) => code + " " + Math.round(v || 0).toLocaleString(); } };
 const TOUCH = ["Call", "Email", "WhatsApp", "LinkedIn"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -77,7 +79,7 @@ Deno.serve(async (req) => {
       const settings = R("settings").find((s) => s.id === "main") || {};
       const naira = moneyFmt(settings.currency || "NGN");
       const dc = settings.digestCfg || {};
-      const base: Sched = { freq: settings.digest === false ? "off" : (dc.freq || "weekly"), dow: dc.dow ?? 2, dom: dc.dom ?? 1, hour: dc.hour ?? 18, tz: dc.tz || "Africa/Lagos" };
+      const base: Sched = { freq: settings.digest === false ? "off" : (dc.freq || "weekly"), dow: dc.dow ?? 2, dom: dc.dom ?? 1, hour: dc.hour ?? 18, tz: dc.tz || CTRY_TZ[settings.country] || "Africa/Lagos" };
       const people: Record<string, Partial<Sched>> = settings.digestPeople || {};
       const daily = Number(settings.dailyTouches ?? 60) || 60;
       const tasks = R("task"), opps = R("opp"), leads = R("lead"), events = R("event");
