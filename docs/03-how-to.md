@@ -32,7 +32,7 @@ Each workflow says **when** to use it, then the exact clicks. Words in **bold** 
 27. Choose the target period (monthly, quarterly, half-yearly, yearly or custom)
 28. Spot and merge duplicates
 29. Make touches count for the right product line
-30. Choose your currency
+30. Choose your country, currency and date format
 
 ---
 
@@ -570,14 +570,20 @@ A touch is one logged call, email, WhatsApp or LinkedIn message. It counts for a
 
 ---
 
-## 30. Choose your currency
+## 30. Choose your country, currency and date format
 
 **Who:** System Administrator.
 
 1. Go to **Setup → Company Information**.
-2. Under **Currency**, choose your company's currency (for example *US Dollar (USD)*, *Kenyan Shilling (KES)* or *Euro (EUR)*) and click **Save**.
+2. Choose your **Country**. This suggests the usual currency and date format for that country (you can change both), and sets the dialling code for phone numbers.
+3. Check the **Date format**: Day/Month/Year (31/12/2026), Month/Day/Year (12/31/2026) or Year-Month-Day (2026-12-31). Every date in the CRM follows it.
+4. Under **Currency**, choose your company's currency (for example *US Dollar (USD)*, *Kenyan Shilling (KES)* or *Euro (EUR)*) and click **Save**.
 
 Every amount in the CRM then shows in that currency: opportunity amounts, products and price books, invoices, targets, campaign costs and ROI, reports, dashboards, Home and the email digest. The symbol, its position, the thousands separator and the number of decimals follow the currency (for example ₦8,400,000.00, $8,400,000.00, 8 400 000 F CFA).
+
+**Phone numbers:** a number saved without a country code (for example 0803 555 1001) is treated as a number in your country, so the Call and WhatsApp buttons dial it correctly. A number saved with a + (for example +44 20 7946 0000) is always used as it is, so save international contacts with their + code.
+
+**Importing amounts:** in CSV and Excel imports, amounts can use your currency's own separators (1,234.56 or 1.234,56).
 
 **Important:** changing the currency does **not** convert amounts. A deal entered as 8,400,000 stays 8,400,000 in the new currency. If you switch after entering data, update your price book prices and targets.
 

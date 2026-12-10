@@ -1,5 +1,11 @@
 # What's new
 
+- **Country and date format** (Setup → Company Information): the country sets the dialling code for Call and WhatsApp buttons on numbers saved without one, and suggests a currency and date format. Every date follows the chosen format. The email digest's default time zone follows the country too.
+
+- **Next best actions** on Home show who owns each lead or deal, and recent touches read "today" or "yesterday".
+
+- **Phones and small screens:** the To Do List button, bottom menu, morning summary and several pop-ups (Edit Products, Close Opportunity, Add Members) were reworked so nothing overlaps.
+
 - **Currency** (Setup → Company Information): each organisation chooses its own currency from 26, and every amount follows it, including reports and the email digest. It is also the first item on the set-up checklist.
 
 - **Named custom periods**: a custom target period can have a name (for example *Harmattan Push*), shown on Home, in reports and on targets instead of the dates. Upcoming custom periods can be named too.
